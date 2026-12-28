@@ -3,6 +3,7 @@ import { Editor } from '../../components/Editor'
 import { ToolPage } from '../../components/Layout'
 import { CopyButton, markUsed, Note, PanelHead, Tabs } from '../../components/ui'
 import { bytes } from '../../lib/bytes'
+import { readShare } from '../../lib/share'
 import { format, parse } from '../json/parse'
 import { blockedHeaders, blocker, buildHeaders, buildUrl, forHistory, hasBody, METHODS, readHistory, RequestError, toCurl, type Draft, type Entry, type Method, type Pair } from './request'
 
@@ -55,6 +56,8 @@ export default function ApiPlayground() {
   const abort = useRef<AbortController>(null)
 
   useEffect(() => {
+    const s = readShare(['url'] as const)
+    if (s?.url) setD({ ...EMPTY, url: s.url })
     try {
       setHistory(readHistory(localStorage.getItem(STORE)))
     } catch {

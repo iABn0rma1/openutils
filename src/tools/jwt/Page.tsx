@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ToolPage } from '../../components/Layout'
 import { CopyButton, Note, PanelHead } from '../../components/ui'
 import { useNow } from '../../lib/hooks'
+import { readShare } from '../../lib/share'
 import { relative } from '../../lib/time'
 import { format, parse } from '../json/parse'
 import { CLAIMS, clean, decode, findings, JwtError, sampleToken, status, TIME_CLAIMS, type Decoded } from './decode'
@@ -24,6 +25,10 @@ const utc = (s: number) => {
 export default function JwtInspector() {
   const [token, setToken] = useState('')
   const now = useNow()
+  useEffect(() => {
+    const s = readShare(['token'] as const)
+    if (s?.token) setToken(s.token)
+  }, [])
   const result = useMemo(() => {
     if (!token.trim()) return null
     try {

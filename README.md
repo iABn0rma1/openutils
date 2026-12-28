@@ -9,6 +9,7 @@ Free developer tools that run in your browser. No account, no uploads.
 | Tool | What it does |
 |---|---|
 | [JSON Studio](https://openutils.vercel.app/json-studio) | Format, validate, minify, compare, explore as a tree, query with JSONPath, convert to CSV |
+| [Markdown Studio](https://openutils.vercel.app/markdown-studio) | Write Markdown as a finished page, with diagrams, a table maker, four styles, and PDF and HTML export |
 | [JWT Inspector](https://openutils.vercel.app/jwt-inspector) | Decode a token, read its claims and find out why it was rejected |
 | [Regex Playground](https://openutils.vercel.app/regex-playground) | Live matches, plain-language explanations, replacements and test cases |
 | [Cron Builder](https://openutils.vercel.app/cron-builder) | Build a schedule visually and see its next runs in any timezone |
@@ -17,7 +18,7 @@ Free developer tools that run in your browser. No account, no uploads.
 
 ## Why another set of tools
 
-- **Your input stays with you.** Every page except API Playground ships a [content security policy](scripts/prerender.mjs) that makes the browser block connections to other sites. API Playground sends requests straight to the API you choose, never through a server of ours.
+- **Your input stays with you.** Every page except API Playground ships a [content security policy](scripts/prerender.mjs) that stops scripts from connecting to other sites. Markdown Studio may also load pictures your document links to. API Playground sends requests straight to the API you choose, never through a server of ours.
 - **Your data is not changed.** JSON Studio has its own parser, so `12345678901234567890` stays exactly that. Formatters built on `JSON.parse` round it.
 - **Runaway code gets stopped.** Patterns and queries run in a worker and are stopped if they take too long.
 - **No guessing.** The SQL converter lists what it could not convert instead of producing something that looks right.
@@ -56,7 +57,6 @@ The logic in each tool folder does not depend on React, so it can be tested and 
 
 Planned, roughly in this order. [Open an issue](https://github.com/iABn0rma1/openutils/issues/new/choose) to suggest something or argue for a different order.
 
-- Markdown Studio: live preview, tables, Mermaid diagrams, export
 - Mock API Generator: define endpoints and export a runnable mock server
 - Design Toolkit: palettes, gradients, contrast, shadows, SVG optimizer
 - GitHub Profile Analyzer

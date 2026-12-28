@@ -33,20 +33,20 @@ export function Shell({ current, children }: { current?: ToolId; children: React
             <img src="/favicon.svg" alt="" width="24" height="24" />
             {site.name}
           </a>
-          <div className="ml-auto flex items-center gap-2 lg:order-last">
+          <div className="ml-auto flex items-center gap-2 xl:order-last">
             <a href={site.repo} className="btn">Star on GitHub</a>
             <ThemeButton />
           </div>
           <nav
             aria-label="Tools"
-            className="-mx-4 flex w-[calc(100%+2rem)] overflow-x-auto px-2 sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-4 lg:mx-0 lg:w-auto lg:px-0"
+            className="-mx-4 flex w-[calc(100%+2rem)] overflow-x-auto px-2 sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-4 xl:mx-0 xl:w-auto xl:px-0"
           >
             {tools.map((t) => (
               <a
                 key={t.id}
                 href={t.path}
                 aria-current={t.id === current ? 'page' : undefined}
-                className="flex min-h-11 items-center px-2.5 text-sm whitespace-nowrap text-soft -outline-offset-2 hover:text-ink aria-[current]:font-semibold aria-[current]:text-accent lg:min-h-14"
+                className="flex min-h-11 items-center px-2.5 text-sm whitespace-nowrap text-soft -outline-offset-2 hover:text-ink aria-[current]:font-semibold aria-[current]:text-accent xl:min-h-14"
               >
                 {t.name}
               </a>

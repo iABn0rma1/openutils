@@ -1,21 +1,87 @@
+import { useEffect, useRef, useState } from 'react'
 import { Shell } from '../components/Layout'
-import { site, tools } from '../site'
+import { openTool } from '../lib/share'
+import { site, toolById, tools } from '../site'
+import type { Answer } from './detect'
+import { EXAMPLES, FIRST } from './examples'
+
+const TONE = { good: 'bg-[#7fe0b0]', warn: 'bg-[#ffd479]', bad: 'bg-[#ff9d94]' }
+
+function AskAnything() {
+  const [text, setText] = useState(EXAMPLES[0].text)
+  const [answer, setAnswer] = useState<Answer | null>(FIRST)
+  const touched = useRef(false)
+  useEffect(() => {
+    if (!touched.current) return
+    let live = true
+    const t = setTimeout(async () => {
+      const { detect } = await import('./detect')
+      if (live) setAnswer(detect(text, Date.now(), Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'))
+    }, 120)
+    return () => {
+      live = false
+      clearTimeout(t)
+    }
+  }, [text])
+  const put = (s: string) => {
+    touched.current = true
+    setText(s)
+  }
+  return (
+    <div className="min-w-0">
+      <div className="overflow-hidden rounded-xl bg-[#071733] shadow-[0_30px_80px_#00102e80] ring-1 ring-white/20 focus-within:ring-2 focus-within:ring-white">
+        <textarea
+          aria-label="Paste anything" value={text} spellCheck={false} autoCapitalize="off" autoComplete="off"
+          onChange={(e) => put(e.target.value)} onFocus={(e) => !touched.current && e.target.select()}
+          placeholder="JSON, a token, a query, a schedule, a pattern, some notes…"
+          className="block h-52 w-full resize-none bg-transparent p-5 font-mono text-[15px] leading-relaxed text-white outline-none placeholder:text-[#9db7df]"
+        />
+        <div className="min-h-44 border-t border-white/15 bg-[#0b2149] p-5" aria-live="polite">
+          {answer ? (
+            <div key={answer.headline} className="answer">
+              <p className="flex items-baseline gap-3 text-xl font-bold text-white">
+                <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${TONE[answer.tone]}`} />
+                <span className="min-w-0 break-words">{answer.headline}</span>
+              </p>
+              <p className="mt-1.5 line-clamp-3 leading-relaxed break-words text-[#c3d5f0]">{answer.detail}</p>
+              <button type="button" className="mt-4 min-h-10 rounded-md bg-white px-4 text-sm font-bold text-[#0a2c63] hover:bg-[#dcecfd]" onClick={() => openTool(toolById(answer.tool).path, answer.state)}>
+                Open in {toolById(answer.tool).name}
+              </button>
+            </div>
+          ) : <p className="text-[#c3d5f0]">Paste something above, or try one of the examples.</p>}
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Examples">
+        {EXAMPLES.map((x) => (
+          <button key={x.name} type="button" aria-pressed={x.text === text} onClick={() => put(x.text)}
+            className="min-h-9 rounded-md px-3 text-sm font-medium text-white ring-1 ring-white/40 hover:bg-white/15 aria-pressed:bg-white aria-pressed:text-[#0a2c63]">{x.name}</button>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export default function Home() {
   return (
     <Shell>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="max-w-3xl py-14 sm:py-20">
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">Paste something in. Get an answer out.</h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-soft">
-            Six free tools for the small jobs that interrupt real work. They run in your browser, need no account and are open source.
-          </p>
+      <section className="hero text-white">
+        <div className="mx-auto grid max-w-7xl items-center gap-x-14 gap-y-10 px-4 py-14 sm:px-6 lg:min-h-[calc(100dvh-6rem)] lg:grid-cols-[1fr_1.05fr] lg:py-16">
+          <div>
+            <h1 className="text-[2.3rem] leading-[1.04] font-extrabold tracking-tight sm:text-6xl lg:text-5xl xl:text-[3.5rem]"><span className="block">Paste something in.</span> <span className="block">Get an answer out.</span></h1>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-[#dbe9ff]">
+              Try it here. This box works out what you pasted and tells you what matters. Seven free tools take it from there, all in your browser.
+            </p>
+          </div>
+          <AskAnything />
         </div>
+      </section>
+      <div className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
+        <h2 className="mb-6 text-3xl font-extrabold tracking-tight">Seven tools, no sign-up</h2>
         <ul className="border-t border-line">
           {tools.map((t) => (
             <li key={t.id} className="border-b border-line">
               <a href={t.path} className="group -mx-4 grid gap-x-8 gap-y-3 px-4 py-6 hover:bg-panel md:grid-cols-[13rem_1fr] lg:grid-cols-[15rem_1fr_1fr]">
-                <h2 className="text-xl font-bold group-hover:text-accent">{t.name}</h2>
+                <h3 className="text-xl font-bold group-hover:text-accent">{t.name}</h3>
                 <p className="leading-relaxed text-soft">{t.lead}</p>
                 <div className="min-w-0 font-mono text-sm md:col-start-2 lg:col-start-3">
                   <p className="break-words text-soft">{t.sample[0]}</p>
@@ -25,22 +91,29 @@ export default function Home() {
             </li>
           ))}
         </ul>
-        <section className="prose-tool mt-16 max-w-2xl">
-          <h2>Your input stays with you</h2>
-          <p>
-            People paste production tokens and customer data into tools like these. On every page except API Playground, a
-            security policy tells your browser to block connections to any other site, so your input has nowhere to go. You can
-            check it in your browser's network panel or <a href={site.repo}>read the code</a>.
-          </p>
-          <p>
-            Share links keep their contents after the <code>#</code>, a part of the address that browsers do not send to servers.
-          </p>
-          <h2>Something missing?</h2>
-          <p>
-            <a href={`${site.repo}/issues/new/choose`}>Open an issue</a> with the job you were trying to do. The{' '}
-            <a href={`${site.repo}#roadmap`}>roadmap</a> lists what is planned next.
-          </p>
-        </section>
+        <div className="mt-16 grid gap-x-16 gap-y-12 lg:grid-cols-2">
+          <section className="prose-tool max-w-2xl">
+            <h2>Your input stays with you</h2>
+            <p>
+              People paste production tokens and customer data into tools like these. On every page except API Playground, a
+              security policy stops scripts from connecting to any other site. You can check it in your browser's network panel
+              or <a href={site.repo}>read the code</a>. Markdown Studio also loads pictures your document links to.
+            </p>
+            <p>
+              Share links keep their contents after the <code>#</code>, a part of the address that browsers do not send to servers.
+            </p>
+          </section>
+          <section className="prose-tool max-w-2xl">
+            <h2>Built in the open, by one developer</h2>
+            <p>
+              Every tool is free and complete. {site.supportUrl ? <><a href={site.supportUrl}>Support from people who use them</a> pays for the next one.</> : <>If one saves you time, <a href={site.repo}>a star on GitHub</a> helps other people find it.</>}
+            </p>
+            <p>
+              Something missing? <a href={`${site.repo}/issues/new/choose`}>Open an issue</a> with the job you were trying to do, or see what is
+              next on the <a href={`${site.repo}#roadmap`}>roadmap</a>.
+            </p>
+          </section>
+        </div>
       </div>
     </Shell>
   )

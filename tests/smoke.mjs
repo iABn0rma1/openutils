@@ -1,5 +1,6 @@
 // Drives every page in a real browser. Usage: node tests/smoke.mjs [base URL] [screenshot folder]
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 
 const base = process.argv[2] ?? 'http://localhost:4173'
@@ -8,7 +9,16 @@ const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 
 
 const checks = {
   '/': async (p) => {
-    assert.equal(await p.locator('main li a').count(), 6)
+    assert.equal(await p.locator('main li a').count(), 7)
+    await p.getByRole('button', { name: 'A risky query' }).click()
+    await p.getByText('There is no WHERE').waitFor()
+    await p.getByRole('textbox', { name: 'Paste anything' }).fill('0 0 * * 0')
+    await p.getByText('only on Sunday').waitFor()
+    await p.getByRole('button', { name: 'A login token' }).click()
+    await p.getByRole('button', { name: 'Open in JWT Inspector' }).click()
+    await p.getByText('user_4821').first().waitFor()
+    assert.ok(!p.url().includes('#'), 'the token reached the address bar')
+    await p.goto(base)
   },
   '/json-studio': async (p) => {
     await p.getByRole('button', { name: 'Sample' }).click()
@@ -35,6 +45,72 @@ const checks = {
     const editor = p.getByRole('textbox', { name: 'JSON input' })
     await editor.fill('{"id":7,"tags":["a","b"],}')
     await p.getByText('Line 1, column 25.').waitFor()
+  },
+  '/markdown-studio': async (p) => {
+    // First visit: the page writes itself, and any key skips to the end.
+    await p.locator('.sheet-lean').waitFor()
+    await p.keyboard.press('Shift')
+    await p.locator('.sheet-lean').waitFor({ state: 'detached' })
+    const page = p.getByRole('region', { name: 'Finished page' })
+    await page.getByRole('heading', { name: 'Write plainly. Publish beautifully.' }).waitFor()
+    await page.locator('.diagram svg').waitFor({ timeout: 15000 })
+    if (shots) await p.waitForTimeout(1600), await p.screenshot({ path: `${shots}/markdown-press.png` })
+
+    // Ticking a box changes the text, and the document is saved.
+    await page.getByRole('checkbox').nth(1).click()
+    const text = p.getByRole('textbox', { name: 'Markdown text' })
+    await p.waitForFunction(() => document.querySelectorAll('.paper input:checked').length === 2)
+    await p.getByText('Saved in this browser', { exact: true }).waitFor()
+    await p.reload()
+    await p.getByRole('button', { name: 'Documents (1)' }).waitFor()
+    assert.equal(await page.locator('input:checked').count(), 2)
+
+    // Exports.
+    const save = async (name) => {
+      const [d] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name, exact: true }).click()])
+      return [d.suggestedFilename(), await readFile(await d.path(), 'utf8')]
+    }
+    await page.locator('.diagram svg').waitFor()
+    const [name, file] = await save('HTML')
+    assert.equal(name, 'write-plainly-publish-beautifully.html')
+    assert.ok(file.includes('<svg') && file.includes('font/woff2;base64') && !file.includes('<script'), 'HTML export is incomplete')
+    await p.getByText('Your page is ready to go').waitFor()
+    await p.getByRole('button', { name: 'Close', exact: true }).click()
+    const pdf = await p.pdf({ path: shots && `${shots}/press.pdf`, preferCSSPageSize: true })
+    assert.ok(pdf.length > 20000)
+
+    // Hostile input does nothing.
+    await p.getByRole('button', { name: 'New', exact: true }).click()
+    await text.fill('# Safe\n\n<img src=x onerror="window.hacked=1"><script>window.hacked=1</script>\n\n[x](javascript:window.hacked=1)\n\n<a href="https://x.test">out</a>')
+    await page.getByRole('heading', { name: 'Safe' }).waitFor()
+    assert.equal(await page.locator('script, [onerror], a[href^="javascript"]').count(), 0)
+    assert.equal(await page.getByRole('link', { name: 'out' }).getAttribute('target'), '_blank')
+
+    // Tools.
+    await text.fill('word')
+    await text.press('ControlOrMeta+a')
+    await p.getByRole('button', { name: 'Bold' }).click()
+    await page.locator('strong', { hasText: 'word' }).waitFor()
+    await p.getByRole('button', { name: 'Table', exact: true }).click()
+    await p.getByRole('textbox', { name: 'Heading 1' }).fill('City')
+    await p.getByRole('button', { name: 'Insert table' }).click()
+    await page.getByRole('columnheader', { name: 'City' }).waitFor()
+    for (const [i, kind] of ['Flowchart', 'Sequence', 'Timeline (Gantt)', 'Data model', 'State', 'Pie chart'].entries()) {
+      await p.getByLabel('Insert a diagram').selectOption({ label: kind })
+      await p.waitForFunction((n) => document.querySelectorAll('.sheet .diagram svg').length === n, i + 1)
+    }
+    await p.getByRole('button', { name: 'Documents (2)' }).click()
+    await p.getByRole('button', { name: /^Write plainly/ }).click()
+    for (const s of ['README', 'Blueprint', 'Night']) {
+      await p.getByRole('button', { name: s, exact: true }).click()
+      if (shots) await p.waitForTimeout(900), await p.screenshot({ path: `${shots}/markdown-${s.toLowerCase()}.png` })
+    }
+    if (shots) await p.pdf({ path: `${shots}/night.pdf`, preferCSSPageSize: true })
+    await p.getByRole('button', { name: 'Full screen' }).click()
+    await p.keyboard.press('Escape')
+    await p.getByRole('button', { name: 'Use Press' }).click()
+    if (shots) await p.screenshot({ path: `${shots}/markdown-whole.png`, fullPage: true })
+    p.expected = /\/x\b|404/
   },
   '/jwt-inspector': async (p) => {
     await p.getByRole('button', { name: 'Sample' }).click()
@@ -141,6 +217,7 @@ async function visit(path, check) {
   }
 }
 
-const results = await Promise.all(Object.entries(checks).map(([path, check]) => visit(path, check)))
+const only = process.env.ONLY
+const results = await Promise.all(Object.entries(checks).filter(([path]) => !only || path === '/' + only).map(([path, check]) => visit(path, check)))
 await browser.close()
 process.exit(results.every(Boolean) ? 0 : 1)

@@ -34,15 +34,16 @@ function preloads(file) {
 }
 
 /**
- * The privacy promise, enforced: apart from API Playground, pages can only talk
+ * The privacy promise, enforced: apart from API Playground, scripts can only talk
  * to this site, so the browser itself blocks sending your input anywhere else.
+ * Markdown Studio may also show pictures that a document links to.
  */
 function policy(tool) {
   return [
     `default-src 'self'`,
     `script-src 'self'`,
     `style-src 'self' 'unsafe-inline'`,
-    `img-src 'self' data: blob:`,
+    `img-src 'self' data: blob:${tool?.images ? ' https:' : ''}`,
     `connect-src 'self'${tool?.network === 'any' ? ' https: http:' : ''}`,
     `worker-src 'self'`,
     `object-src 'none'`,

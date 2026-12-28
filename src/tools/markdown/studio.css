@@ -1,0 +1,57 @@
+/* The desk sets the site's colour variables, so every control inside follows the chosen style. */
+.desk {
+  color-scheme: dark; color: var(--ink);
+  --bg: #0a1a37; --panel: #11264c; --sunk: #17305d; --line: #2c4677; --ink: #eef4fc; --soft: #a9bcd8;
+  --accent: #6cb8ff; --on-accent: #06182b; --wash: #20498a;
+  --t-key: #8ecbff; --t-str: #9be0bf; --t-num: #f6bd8f; --t-atom: #d6b3f3;
+  --light: #2f6fc4;
+  background: radial-gradient(70rem 46rem at 78% 8%, color-mix(in srgb, var(--light) 60%, transparent), transparent 70%), var(--bg);
+  transition: background-color 0.5s;
+}
+.desk-readme {
+  color-scheme: light;
+  --bg: #d9e2ec; --panel: #ffffff; --sunk: #e6ecf3; --line: #b7c4d3; --ink: #17202c; --soft: #46556a; --accent: #0059b3; --on-accent: #ffffff; --wash: #bcd9f7;
+  --t-key: #0059b3; --t-str: #0b6143; --t-num: #953700; --t-atom: #6f2a9a; --light: #ffffff;
+}
+.desk-blueprint { --bg: #03204f; --panel: #0a3273; --sunk: #0d3d8a; --line: #3567b3; --soft: #b5cff3; --wash: #1f5cb8; --accent: #9fd0ff; --light: #0b52b5; }
+.desk-night { --bg: #05080e; --panel: #101723; --sunk: #182231; --line: #2a374a; --soft: #9dadc1; --wash: #1c3f66; --light: #17375c; }
+
+.desk-full { position: fixed; inset: 0; z-index: 40; }
+.desk .cm-editor { background: transparent; font-size: 15px; }
+.desk .cm-editor .cm-content { padding: 2rem 0 40vh; }
+.desk .cm-editor .cm-line { padding: 0 clamp(1rem, 3vw, 2.5rem); }
+.desk .cm-editor .cm-activeLine { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.desk .cm-host:focus-within { box-shadow: none; }
+
+.stage { perspective: 1800px; }
+.sheet {
+  max-width: 46rem; min-height: calc(100% - 3rem); margin: 0 auto 3rem; padding: clamp(1.5rem, 5vw, 4.25rem);
+  border-radius: 3px; box-shadow: 0 1px 2px #0003, 0 10px 24px -4px #0004, 0 28px 44px -20px #0006;
+  transform-origin: 50% 0; transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.4s;
+}
+/* While the page writes itself it leans back; when it is done it lies flat. */
+.sheet-lean { transform: rotateY(-13deg) rotateX(5deg) scale(0.93); }
+.sheet-set > .block:last-child > * { animation: set 0.35s ease-out; }
+@keyframes set { from { opacity: 0; transform: translateY(8px); } }
+
+/* First visit: theme.js adds this before paint. If scripts fail, the page shows itself after 4 seconds. */
+.md-intro .sheet > * > *, .md-wait .sheet > * > * { opacity: 0; animation: reveal 0s 4s forwards; }
+.md-intro .sheet { transform: rotateY(-13deg) rotateX(5deg) scale(0.93); }
+@keyframes reveal { to { opacity: 1; } }
+
+.mini { height: 21rem; overflow: hidden; border-radius: 4px; text-align: left; transition: transform 0.3s; }
+.mini .paper { width: 200%; min-height: 200%; padding: 3.5rem; transform: scale(0.5); transform-origin: 0 0; pointer-events: none; }
+.group:hover .mini { transform: translateY(-6px); }
+
+#print { display: none; }
+@media print {
+  body:has(> #print) { background: none; }
+  body:has(> #print) > :not(#print) { display: none !important; }
+  #print { display: block; }
+  #print > table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  #print > table > * > tr > td { padding: 0 17mm; }
+  #print > table > thead > tr > td, #print > table > tfoot > tr > td { height: 17mm; }
+  #print .paper { background: none; }
+  #print .print-back { position: fixed; inset: 0; z-index: -1; background: var(--p-bg); }
+}
+@page { margin: 0; }

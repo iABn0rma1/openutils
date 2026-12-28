@@ -11,7 +11,7 @@ export const site = {
   supportUrl: '',
 }
 
-export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api'
+export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api' | 'markdown'
 
 export interface Tool {
   id: ToolId
@@ -26,6 +26,8 @@ export interface Tool {
   sample: [string, string]
   /** Hosts the page may contact. Everything else is blocked by its security policy. */
   network?: 'any'
+  /** Loads pictures that the visitor's document links to. */
+  images?: boolean
 }
 
 export const tools: Tool[] = [
@@ -38,6 +40,17 @@ export const tools: Tool[] = [
       'Format, validate, minify and compare JSON, explore it as a tree, query it with JSONPath and convert it to CSV. Runs in your browser; nothing is uploaded.',
     lead: 'Format, check, explore, query, compare and convert JSON.',
     sample: ['{"id":7,"tags":["a","b"],}', 'Line 1, column 25: remove the trailing comma'],
+  },
+  {
+    id: 'markdown',
+    path: '/markdown-studio',
+    name: 'Markdown Studio',
+    title: 'Markdown Editor with Live Preview, PDF and Diagrams',
+    description:
+      'Write Markdown and watch it become a finished page. GitHub-flavoured, with diagrams, a table maker, four page styles, and PDF and HTML export. Free, no account.',
+    lead: 'Write plain text and watch it become a finished page.',
+    sample: ['# Field notes', 'A typeset page, a PDF or one HTML file'],
+    images: true,
   },
   {
     id: 'jwt',

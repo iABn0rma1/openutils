@@ -1,0 +1,87 @@
+/* The finished page. Also copied into exported HTML, so it must stand alone. */
+.paper {
+  --p-bg: #ffffff; --p-ink: #1f2328; --p-soft: #59636e; --p-line: #d1d9e0; --p-sunk: #f3f6f9; --p-link: #0062c4;
+  --p-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  --p-head: var(--p-body); --p-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --c-key: #cf222e; --c-str: #0a3069; --c-num: #0550ae; --c-fn: #6639ba; --c-note: #59636e;
+  --a-note: #0969da; --a-tip: #1a7f37; --a-important: #8250df; --a-warning: #9a6700; --a-caution: #d1242f;
+  background: var(--p-bg); color: var(--p-ink); font: 16px/1.6 var(--p-body); overflow-wrap: break-word;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.paper-press {
+  --p-bg: #fdfdfe; --p-ink: #14202f; --p-soft: #526174; --p-line: #cdd7e2; --p-sunk: #eff3f7;
+  --p-body: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif; --p-mono: 'Commit Mono', ui-monospace, Consolas, monospace;
+  font-size: 19px; line-height: 1.58;
+}
+.paper-blueprint {
+  --p-bg: #0b52b5; --p-ink: #ffffff; --p-soft: #cfe4ff; --p-line: #6ea6ee; --p-sunk: #0a469c; --p-link: #ffffff;
+  --p-body: 'Commit Mono', ui-monospace, Consolas, monospace; --p-mono: var(--p-body);
+  --c-key: #ffe08a; --c-str: #b9f2d6; --c-num: #ffc9a3; --c-fn: #ffffff; --c-note: #cfe4ff;
+  --a-note: #ffffff; --a-tip: #b9f2d6; --a-important: #e6d1ff; --a-warning: #ffe08a; --a-caution: #ffc9c4;
+  font-size: 15px; line-height: 1.7;
+  background-image: linear-gradient(#ffffff12 1px, transparent 1px), linear-gradient(90deg, #ffffff12 1px, transparent 1px); background-size: 24px 24px;
+}
+.paper-night {
+  --p-bg: #131b28; --p-ink: #e2e9f2; --p-soft: #9dadc1; --p-line: #2e3b4e; --p-sunk: #0d131c; --p-link: #7cc3ff;
+  --p-body: 'Schibsted Grotesk Variable', system-ui, sans-serif; --p-mono: 'Commit Mono', ui-monospace, Consolas, monospace;
+  --c-key: #7cc3ff; --c-str: #7fd6a9; --c-num: #f3a872; --c-fn: #cfa3f0; --c-note: #9dadc1;
+  --a-note: #7cc3ff; --a-tip: #69d3a2; --a-important: #cfa3f0; --a-warning: #f0be5b; --a-caution: #ff9a91;
+  font-size: 17px; line-height: 1.65;
+}
+.paper .block { display: contents; }
+.paper h1, .paper h2, .paper h3, .paper h4, .paper h5, .paper h6 { font-family: var(--p-head); font-weight: 650; line-height: 1.22; margin: 1.6em 0 0.6em; text-wrap: balance; }
+.paper h1 { font-size: 2em; } .paper h2 { font-size: 1.5em; } .paper h3 { font-size: 1.22em; } .paper h4, .paper h5, .paper h6 { font-size: 1em; } .paper h6 { color: var(--p-soft); }
+.paper > .block:first-child > :first-child { margin-top: 0; }
+.paper p, .paper ul, .paper ol, .paper pre, .paper blockquote, .paper .table-box, .paper .alert, .paper .diagram { margin: 0 0 1em; }
+.paper a { color: var(--p-link); text-decoration: underline; text-underline-offset: 0.15em; text-decoration-thickness: 1px; }
+.paper strong { font-weight: 700; }
+.paper ul { list-style: disc; } .paper ol { list-style: decimal; }
+.paper ul, .paper ol { padding-left: 1.7em; }
+.paper li { margin: 0.25em 0; } .paper li > ul, .paper li > ol { margin: 0.25em 0; }
+.paper li:has(> input[type='checkbox']), .paper li:has(> p > input[type='checkbox']) { list-style: none; }
+.paper input[type='checkbox'] { width: 1em; height: 1em; margin: 0 0.35em 0 -1.45em; vertical-align: -0.12em; accent-color: var(--p-link); cursor: pointer; }
+.paper-blueprint input[type='checkbox'] { accent-color: #03204f; }
+.paper code { font-family: var(--p-mono); font-size: 0.86em; background: var(--p-sunk); border-radius: 4px; padding: 0.15em 0.35em; }
+.paper pre { background: var(--p-sunk); border-radius: 6px; padding: 1em 1.1em; overflow-x: auto; line-height: 1.55; }
+.paper pre code { background: none; padding: 0; font-size: 0.82em; }
+.paper kbd { font: 0.8em var(--p-mono); border: 1px solid var(--p-line); border-bottom-width: 2px; border-radius: 4px; padding: 0.1em 0.4em; }
+.paper blockquote { border-left: 0.2em solid var(--p-line); padding-left: 1em; color: var(--p-soft); }
+.paper hr { border: 0; border-top: 1px solid var(--p-line); margin: 2em 0; }
+.paper img { max-width: 100%; height: auto; display: inline-block; }
+.paper sup { font-size: 0.7em; line-height: 0; vertical-align: super; } .paper sup a { padding: 0 0.2em; }
+.paper .table-box { overflow-x: auto; }
+.paper table { border-collapse: collapse; }
+.paper th, .paper td { border: 1px solid var(--p-line); padding: 0.4em 0.8em; text-align: left; }
+.paper [align='center'] { text-align: center; } .paper [align='right'] { text-align: right; }
+.paper th { font-weight: 650; background: var(--p-sunk); }
+.paper .alert { --a: var(--a-note); border-left: 0.2em solid var(--a); padding: 0.1em 0 0.1em 1em; }
+.paper .alert > :last-child { margin-bottom: 0; }
+.paper .alert-title { color: var(--a); font-weight: 650; margin-bottom: 0.2em; }
+.paper .alert-tip { --a: var(--a-tip); } .paper .alert-important { --a: var(--a-important); } .paper .alert-warning { --a: var(--a-warning); } .paper .alert-caution { --a: var(--a-caution); }
+.paper .diagram { display: flex; justify-content: center; }
+.paper .diagram svg { max-width: 100%; height: auto; }
+.paper .notes { margin-top: 2.5em; border-top: 1px solid var(--p-line); padding-top: 1em; font-size: 0.88em; color: var(--p-soft); }
+.paper .hljs-comment, .paper .hljs-quote { color: var(--c-note); font-style: italic; }
+.paper .hljs-keyword, .paper .hljs-selector-tag, .paper .hljs-literal, .paper .hljs-deletion, .paper .hljs-name { color: var(--c-key); }
+.paper .hljs-string, .paper .hljs-regexp, .paper .hljs-addition { color: var(--c-str); }
+.paper .hljs-number, .paper .hljs-attr, .paper .hljs-attribute, .paper .hljs-symbol, .paper .hljs-variable { color: var(--c-num); }
+.paper .hljs-title, .paper .hljs-built_in, .paper .hljs-type, .paper .hljs-section, .paper .hljs-meta { color: var(--c-fn); }
+
+/* README keeps GitHub's ruled headings; Press and Blueprint have their own. */
+.paper-readme h1, .paper-readme h2 { border-bottom: 1px solid var(--p-line); padding-bottom: 0.3em; }
+.paper-press h1 { font-size: 2.75em; font-weight: 500; line-height: 1.04; letter-spacing: -0.025em; margin-bottom: 0.45em; }
+.paper-press h2 { font-size: 1.6em; font-weight: 550; letter-spacing: -0.012em; }
+.paper-press table { border-top: 2px solid var(--p-ink); border-bottom: 1px solid var(--p-ink); width: 100%; font-size: 0.92em; }
+.paper-press th, .paper-press td { border: 0; border-top: 1px solid var(--p-line); padding-left: 0; background: none; }
+.paper-blueprint h1 { font-size: 1.9em; border: 2px solid #fff; padding: 0.5em 0.6em; }
+.paper-blueprint h2 { font-size: 1.25em; border-bottom: 1px dashed var(--p-line); padding-bottom: 0.35em; }
+.paper-blueprint pre, .paper-blueprint .alert { border: 1px solid var(--p-line); border-radius: 0; padding: 0.9em 1em; }
+.paper-night h1 { font-size: 2.3em; font-weight: 800; letter-spacing: -0.025em; }
+
+@media print {
+  .paper { font-size: 11pt; } .paper-press { font-size: 12pt; } .paper-blueprint { font-size: 9.5pt; } .paper-night { font-size: 10.5pt; }
+  .paper h1, .paper h2, .paper h3, .paper h4 { break-after: avoid; }
+  .paper pre, .paper .diagram, .paper .alert, .paper tr, .paper img { break-inside: avoid; }
+  .paper pre { white-space: pre-wrap; }
+  .paper .table-box { overflow: visible; }
+}

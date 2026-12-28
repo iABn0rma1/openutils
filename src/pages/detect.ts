@@ -1,0 +1,97 @@
+import { relative } from '../lib/time'
+import { toolById, type ToolId } from '../site'
+import { CronError, describe, nextRuns, parseCron } from '../tools/cron/cron'
+import { JsonError, parse } from '../tools/json/parse'
+import { clean, decode, JwtError, status } from '../tools/jwt/decode'
+import { explain } from '../tools/regex/explain'
+import { explainSql } from '../tools/sql/explain'
+
+export interface Answer {
+  tool: ToolId
+  tone: 'good' | 'warn' | 'bad'
+  /** What it is and the main finding. */
+  headline: string
+  detail: string
+  /** Passed to the tool when it opens. */
+  state: Record<string, string>
+}
+
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
+
+/** Works out what someone pasted and says the most useful thing about it. */
+export function detect(input: string, now: number, zone: string): Answer | null {
+  const text = input.trim()
+  if (!text) return null
+
+  if (/^(authorization:\s*)?(bearer\s+)?["']?ey[\w-]+\.[\w-]*(\.[\w-]*)*["']?$/i.test(text)) {
+    const state = { token: clean(text) }
+    try {
+      const d = decode(text)
+      const s = status(d.payload, now)
+      const who = Object.keys(d.payload).length
+      const when = s === 'expired' || s === 'current' ? relative((d.payload.exp as number) * 1000, now) : ''
+      return {
+        tool: 'jwt', tone: s === 'current' ? 'good' : s === 'expired' || s === 'unreadable' ? 'bad' : 'warn', state,
+        headline: s === 'expired' ? `This token expired ${when}` : s === 'current' ? `This token expires ${when}` : s === 'early' ? 'This token is not valid yet' : s === 'no-expiry' ? 'This token never expires' : 'This token has an unreadable expiry',
+        detail: `It carries ${count(who, 'claim')}. The signature has not been checked.`,
+      }
+    } catch (e) {
+      if (e instanceof JwtError) return { tool: 'jwt', tone: 'bad', state, headline: 'This token is damaged', detail: e.message }
+      throw e
+    }
+  }
+
+  if (/^[[{]/.test(text) && !/^\[[^\]\n]*\]\(/.test(text) && !/^\[[ x]\]/i.test(text)) {
+    const state = { text: input }
+    try {
+      const { root, warnings } = parse(input)
+      const size = root.type === 'object' ? count(root.members.length, 'top-level key') : root.type === 'array' ? count(root.items.length, 'item') : ''
+      return warnings.length
+        ? { tool: 'json', tone: 'warn', state, headline: 'Valid JSON, with something to check', detail: warnings[0].message }
+        : { tool: 'json', tone: 'good', state, headline: `Valid JSON with ${size}`, detail: 'Format it, explore it as a tree, query it or turn it into CSV.' }
+    } catch (e) {
+      if (e instanceof JsonError) return { tool: 'json', tone: 'bad', state, headline: `Broken at line ${e.at.line}, column ${e.at.column}`, detail: e.message }
+      throw e
+    }
+  }
+
+  if (/^@[a-z]+$/i.test(text) || (/^[\d*/,\-?LW#a-z ]+$/i.test(text) && /^[\d*]/.test(text) && !/[a-z]{4}/i.test(text) && text.split(/\s+/).length === 5)) {
+    const state = { text }
+    try {
+      const c = parseCron(text)
+      const next = nextRuns(c.text, zone, now, 1)[0]
+      return { tool: 'cron', tone: next ? 'good' : 'bad', state, headline: describe(c.text), detail: next ? `Next run ${relative(next, now)}, in ${zone.replaceAll('_', ' ')} time.` : 'This schedule never runs. The day does not exist in those months.' }
+    } catch (e) {
+      if (e instanceof CronError) return { tool: 'cron', tone: 'bad', state, headline: 'This schedule will not run', detail: e.message }
+      throw e
+    }
+  }
+
+  if (/^https?:\/\/\S+$/i.test(text) && URL.canParse(text))
+    return { tool: 'api', tone: 'good', state: { url: text }, headline: `An address at ${new URL(text).hostname}`, detail: 'Send it a request and read what comes back. Nothing has been sent yet.' }
+
+  if (/^(select|with|insert\s+into|update|delete\s+from)\b[\s\S]*\b(select|from|set|values)\b|^delete\s+from\s+\S/i.test(text)) {
+    const x = explainSql(text, 'postgresql')
+    if (x)
+      return x.warnings.length
+        ? { tool: 'sql', tone: 'warn', state: { sql: input, tab: 'explain' }, headline: 'Check this query before you run it', detail: x.warnings[0] }
+        : { tool: 'sql', tone: 'good', state: { sql: input, tab: 'explain' }, headline: `A query in ${count(x.steps.length, 'step')}`, detail: x.steps.map((s) => s.title).join(', then ').replace(/, then (\w)/g, (_, c: string) => `, then ${c.toLowerCase()}`) + '.' }
+  }
+
+  const literal = /^\/(.+)\/([a-z]*)$/s.exec(text)
+  const pattern = literal?.[1] ?? text
+  if (literal || (!/\s{2}|\n/.test(text) && /\\[dwsbDWSB]|\(\?|\[[^\]]+\][+*{?]|^\^.*\$$/.test(text))) {
+    const flags = [...new Set(literal?.[2] ?? '')].filter((f) => 'gimsuy'.includes(f)).join('')
+    const state = { source: pattern, flags: literal ? flags : 'g', text: '' }
+    try {
+      const lines = explain(pattern, flags).filter((l) => l.depth === 0)
+      const more = lines.length > 4
+      return { tool: 'regex', tone: 'good', state, headline: 'A regular expression', detail: `${lines.slice(0, 4).map((l, i) => (i ? l.text[0].toLowerCase() + l.text.slice(1) : l.text)).join('; ')}${more ? '; and more' : ''}.` }
+    } catch (e) {
+      return { tool: 'regex', tone: 'bad', state, headline: 'This pattern is not valid', detail: `${(e as Error).message.replace(/^Invalid regular expression: .*\/[a-z]*: /, '')}.` }
+    }
+  }
+
+  const words = text.split(/\s+/).length
+  return { tool: 'markdown', tone: 'good', state: { text: input }, headline: /^#{1,6} |\n#{1,6} |^[-*] |\*\*|\]\(/.test(text) ? 'Markdown, ready to be a page' : 'Words, ready to be a page', detail: `${count(words, 'word')}. ${toolById('markdown').name} turns them into something worth sending.` }
+}
