@@ -19,7 +19,7 @@ Free developer tools that run in your browser. No account, no uploads.
 
 - **Your input stays with you.** Every page except API Playground ships a [content security policy](scripts/prerender.mjs) that makes the browser block connections to other sites. API Playground sends requests straight to the API you choose, never through a server of ours.
 - **Your data is not changed.** JSON Studio has its own parser, so `12345678901234567890` stays exactly that. Formatters built on `JSON.parse` round it.
-- **Nothing freezes.** Patterns and queries run in a worker and are stopped if they take too long.
+- **Runaway code gets stopped.** Patterns and queries run in a worker and are stopped if they take too long.
 - **No guessing.** The SQL converter lists what it could not convert instead of producing something that looks right.
 
 ## Run it locally
