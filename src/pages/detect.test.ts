@@ -9,12 +9,12 @@ const d = (s: string) => detect(s, now, 'UTC')
 it.each<[string, string, string]>([
   ['{"a":1}', 'json', '1 top-level key'], ['[1,]', 'json', 'line 1, column 3'], ['{"id":12345678901234567890}', 'json', 'check'],
   ['*/5 * * * *', 'cron', 'Every 5 minutes'], ['0 0 30 2 *', 'cron', 'February'], ['61 * * * *', 'cron', 'will not run'], ['@daily', 'cron', '12:00 AM'],
-  ['https://api.test/x?y=1', 'api', 'api.test'], ['DELETE FROM users', 'sql', 'Check'], ['select a from t', 'sql', '2 steps'],
+  ['https://api.test/x?y=1', 'markdown', 'api.test'], ['DELETE FROM users', 'sql', 'Check'], ['select a from t', 'sql', '2 steps'],
   ['/^\\d+$/g', 'regex', 'regular'], ['^[a-z]+$', 'regex', 'regular'], ['/(/', 'regex', 'not valid'], ['\\bfoo\\b', 'regex', 'regular'],
   ['# Hi\n\nthere', 'markdown', 'Markdown'], ['Just a sentence here now', 'markdown', 'Words'], ['[link](http://x.test) and more', 'markdown', 'Markdown'],
   ['#ffcc00', 'design', 'Black text'], ['rgb(10, 20, 30)', 'design', 'White text'], ['<svg><g/></svg>', 'design', '15 bytes'], ['#12345', 'markdown', 'Words'],
-  ['https://github.com/torvalds', 'github', 'torvalds'], ['https://github.com/torvalds/linux', 'api', 'github.com'],
-  ['Tell me about {{topic}}', 'prompt', '1 blank'], ['{{who}} asks {{who}} for {{what}}', 'prompt', '2 blanks'], ['{{"a":1}}', 'json', 'Broken'],
+  ['https://github.com/torvalds', 'github', 'torvalds'], ['https://github.com/torvalds/linux', 'markdown', 'github.com'],
+  ['Tell me about {{topic}}', 'markdown', 'Words'], ['{{who}} asks {{who}} for {{what}}', 'markdown', 'Words'], ['{{"a":1}}', 'json', 'Broken'],
   ['Select a seat from the list and set it', 'sql', ''], ['5 people came to dinner', 'markdown', 'Words'], ['a.b.c', 'markdown', 'Words'],
 ])('%s is %s', (s, tool, head) => {
   expect(d(s)?.tool).toBe(tool)

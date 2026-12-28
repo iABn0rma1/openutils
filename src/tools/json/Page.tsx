@@ -114,7 +114,7 @@ export default function JsonStudio({ view }: { view?: View }) {
   ) : null
 
   return (
-    <ToolPage id="json" view={view} headline="See the shape of your data." pitch="No account, no file limit to pay your way past, no number quietly changed." band="#14120a" docs={GUIDES[view?.path ?? ''] ?? <Docs />}>
+    <ToolPage id="json" view={view} headline="See the shape of your data." docs={GUIDES[view?.path ?? ''] ?? <Docs />}>
       <div className="grid gap-4 lg:grid-cols-2">
         <section
           className="panel flex flex-col"

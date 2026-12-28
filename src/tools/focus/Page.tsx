@@ -213,7 +213,7 @@ export default function FocusDashboard() {
   }, [d.log])
 
   return (
-    <ToolPage id="focus" headline="Start the timer. Let the noise set." pitch="No account, no streak to buy back, and nobody watching how you spend your day." band="#071a33" demo={tour.on} docs={<Docs />}>
+    <ToolPage id="focus" headline="Start the timer. Let the noise set." demo={tour.on} docs={<Docs />}>
       <section ref={stage} aria-label="Timer" tabIndex={-1} className="horizon">
         <Scene face={face} caption={caption} />
         <div aria-hidden="true" className="night" data-smooth={running && !tour.on ? '' : undefined} style={{ clipPath: `inset(${((1 - night) * 100).toFixed(3)}% 0 0 0)` }}><Scene face={face} caption={caption} /></div>

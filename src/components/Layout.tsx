@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { RELATED, site, toolById, tools, views, type Tool, type ToolId, type View } from '../site'
-import { SupportBand, Thanks, useThanks } from './Support'
+import { Thanks, useThanks } from './Support'
 import { USED_EVENT } from './ui'
 import './worlds.css'
 
@@ -115,8 +115,8 @@ export function Shell({ current, view, children }: { current?: ToolId; view?: Vi
 }
 
 /** A tool in a world of its own: a headline, the tool itself, then what is worth knowing about it. */
-export function ToolPage({ id, view, headline, pitch, band, demo, children, docs }: {
-  id: ToolId; /** Set when the page is for one job of the tool. Its words replace the tool's own. */ view?: View; headline: string; /** Starts the "Free, without the catch" section. */ pitch: string; /** Color of that section. */ band: string
+export function ToolPage({ id, view, headline, demo, children, docs }: {
+  id: ToolId; /** Set when the page is for one job of the tool. Its words replace the tool's own. */ view?: View; headline: string
   demo?: boolean; children: ReactNode; docs: ReactNode
 }) {
   const tool = toolById(id)
@@ -145,7 +145,6 @@ export function ToolPage({ id, view, headline, pitch, band, demo, children, docs
         {thanks.open && <Thanks title="Glad that helped" name={tool.name} onClose={thanks.close} />}
       </section>
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <SupportBand color={band}>{pitch}</SupportBand>
         <div className="prose-tool mt-20 max-w-2xl">{docs}</div>
       </div>
     </Shell>

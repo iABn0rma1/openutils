@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Shell, Title } from '../../components/Layout'
-import { SupportBand, Thanks, useThanks } from '../../components/Support'
+import { Thanks, useThanks } from '../../components/Support'
 import { ShareButton } from '../../components/ui'
 import { readShare } from '../../lib/share'
 import { toolById, type View } from '../../site'
@@ -205,7 +205,7 @@ export default function DesignToolkit({ view }: { view?: View }) {
         <Ribbon l={l} />
         {thanks.open && <Thanks title="Yours to use anywhere" name="Design Toolkit" onClose={thanks.close} />}
       </section>
-      <Below color={l.brand[10]} view={view} />
+      <Below view={view} />
     </Shell>
   )
 }
@@ -302,10 +302,9 @@ function Ribbon({ l }: { l: Look }) {
   )
 }
 
-function Below({ color, view }: { color: string; view?: View }) {
+function Below({ view }: { view?: View }) {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
-      <SupportBand color={color}>No account, no saved-palette limit, no export behind a paywall.</SupportBand>
       <div className="prose-tool mt-20 max-w-2xl">
         {GUIDES[view?.path ?? ''] ?? <Docs />}
       </div>

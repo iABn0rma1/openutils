@@ -122,7 +122,7 @@ export default function SqlStudio({ view }: { view?: View }) {
   }
 
   return (
-    <ToolPage id="sql" view={view} headline="A real database. Nothing to install." pitch="No account, no server to rent, no row limit behind a paywall." band="#0a3d29" demo={tour.on} docs={GUIDES[view?.path ?? ''] ?? <Docs />}>
+    <ToolPage id="sql" view={view} headline="A real database. Nothing to install." demo={tour.on} docs={GUIDES[view?.path ?? ''] ?? <Docs />}>
       {(!view || tab === 'run') && <div className="mb-5"><Tables tables={tables} sql={settled} dialect={dialect} /></div>}
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-4">

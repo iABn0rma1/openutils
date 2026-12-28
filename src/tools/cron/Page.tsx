@@ -121,7 +121,7 @@ export default function CronBuilder() {
   const fmt = useMemo(() => new Intl.DateTimeFormat('en-GB', { timeZone: zone, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }), [zone])
 
   return (
-    <ToolPage id="cron" headline="Know exactly when it will run." pitch="No account, no job limit, no email needed to see your next run." band="#0b0f30" demo={tour.on} docs={<Docs />}>
+    <ToolPage id="cron" headline="Know exactly when it will run." demo={tour.on} docs={<Docs />}>
       <section className="panel mb-4" aria-label="Expression">
         <div className="flex flex-wrap items-end gap-3 p-4">
           <label className="min-w-0 flex-1 basis-72">

@@ -6,7 +6,6 @@ import { CronError, describe, nextRuns, parseCron } from '../tools/cron/cron'
 import { JsonError, parse } from '../tools/json/parse'
 import { clean, decode, JwtError, status } from '../tools/jwt/decode'
 import { explain } from '../tools/regex/explain'
-import { blanks, parseTemplate } from '../tools/prompt/template'
 import { explainSql } from '../tools/sql/explain'
 
 export interface Answer {
@@ -56,15 +55,8 @@ export function detect(input: string, now: number, zone: string): Answer | null 
     }
   }
 
-  const holes = blanks(parseTemplate(text)).map((b) => b.name)
-  const prompt: Answer = {
-    tool: 'prompt', tone: 'good', state: { text: input }, headline: `A prompt with ${count(holes.length, 'blank')}`,
-    detail: `Fill in ${holes.slice(0, 3).join(', ')}${holes.length > 3 ? ` and ${holes.length - 3} more` : ''}, then copy the result. Keep it to use again.`,
-  }
-  // Two braces and a name are never JSON.
-  if (holes.length && text.startsWith('{{')) return prompt
-
-  if (/^[[{]/.test(text) && !/^\[[^\]\n]*\]\(/.test(text) && !/^\[[ x]\]/i.test(text)) {
+  // Two braces and a name are a template, never JSON.
+  if (/^[[{]/.test(text) && !/^\{\{\s*[a-z]/i.test(text) && !/^\[[^\]\n]*\]\(/.test(text) && !/^\[[ x]\]/i.test(text)) {
     const state = { text: input }
     try {
       const { root, warnings } = parse(input)
@@ -95,7 +87,7 @@ export function detect(input: string, now: number, zone: string): Answer | null 
     return { tool: 'github', tone: 'good', state: { user: account[1] }, headline: `The GitHub account ${account[1]}`, detail: 'See its years, projects and languages as tree rings. Nothing has been requested yet.' }
 
   if (/^https?:\/\/\S+$/i.test(text) && URL.canParse(text))
-    return { tool: 'api', tone: 'good', state: { url: text }, headline: `An address at ${new URL(text).hostname}`, detail: 'Send it a request and read what comes back. Nothing has been sent yet.' }
+    return { tool: 'markdown', tone: 'good', state: { text }, headline: `A link to ${new URL(text).hostname}`, detail: 'Nothing has been requested. Start a page with it.' }
 
   if (/^(select|with|insert\s+into|update|delete\s+from)\b[\s\S]*\b(select|from|set|values)\b|^delete\s+from\s+\S/i.test(text)) {
     const x = explainSql(text, 'postgresql')
@@ -118,8 +110,6 @@ export function detect(input: string, now: number, zone: string): Answer | null 
       return { tool: 'regex', tone: 'bad', state, headline: 'This pattern is not valid', detail: `${(e as Error).message.replace(/^Invalid regular expression: .*\/[a-z]*: /, '')}.` }
     }
   }
-
-  if (holes.length) return prompt
 
   const words = text.split(/\s+/).length
   return { tool: 'markdown', tone: 'good', state: { text: input }, headline: /^#{1,6} |\n#{1,6} |^[-*] |\*\*|\]\(/.test(text) ? 'Markdown, ready to be a page' : 'Words, ready to be a page', detail: `${count(words, 'word')}. ${toolById('markdown').name} turns them into something worth sending.` }

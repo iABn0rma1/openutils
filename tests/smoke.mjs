@@ -9,11 +9,9 @@ const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 
 
 const checks = {
   '/': async (p) => {
-    assert.equal(await p.locator('main li a:has(h3)').count(), 13)
+    assert.equal(await p.locator('main li a:has(h3)').count(), 11)
     assert.equal(await p.locator('main li p > a').count(), 12)
     assert.equal(await p.getByRole('heading', { level: 1 }).textContent(), 'Free online developer tools')
-    await p.getByRole('button', { name: 'A prompt' }).click()
-    await p.getByText('A prompt with 3 blanks').waitFor()
     await p.getByRole('button', { name: 'A risky query' }).click()
     await p.getByText('There is no WHERE').waitFor()
     await p.getByRole('textbox', { name: 'Paste anything' }).fill('0 0 * * 0')
@@ -326,81 +324,6 @@ const checks = {
     await p.getByText('signature may be missing').waitFor()
     await p.getByRole('button', { name: 'Sample' }).click()
   },
-  '/prompt-studio': async (p) => {
-    if (shots) await p.screenshot({ path: `${shots}/prompt-first.png` })
-    await p.getByText('Demo running').waitFor()
-    const topic = p.getByRole('textbox', { name: 'topic' })
-    await p.waitForFunction(() => /^how b/.test(document.querySelector('textarea.blank').value))
-    await p.keyboard.press('Shift')
-    await p.waitForFunction(() => document.querySelector('textarea.blank').value === 'how black holes form')
-    await p.getByText('Demo running').waitFor({ state: 'hidden' })
-    assert.equal(await p.evaluate(() => localStorage.getItem('openutils:prompts')), null, 'the demo was saved')
-    const clip = () => p.evaluate(() => navigator.clipboard.readText())
-
-    // Filling in, and the warning about what is missing.
-    await topic.fill('tides\nand the moon')
-    await p.getByLabel('world').selectOption('music')
-    await p.getByRole('button', { name: 'Copy prompt' }).click()
-    await p.getByText('Glad that helped').waitFor()
-    assert.match(await clip(), /^Teach me tides\r?\nand the moon\. I already know school physics\.[\s\S]*from music,/)
-    await topic.fill('')
-    await p.getByText('Still empty: topic.').waitFor()
-    await p.getByRole('button', { name: 'Close' }).click()
-
-    // Versions: word by word, and back again without losing the newer text.
-    await p.getByRole('button', { name: 'Code review' }).click()
-    await p.getByRole('tab', { name: 'Versions (2)' }).click()
-    await p.locator('.compare ins', { hasText: 'senior' }).waitFor()
-    if (shots) await p.screenshot({ path: `${shots}/prompt-versions.png` })
-    await p.getByRole('tab', { name: 'Edit' }).click()
-    const editor = p.getByRole('textbox', { name: 'Prompt text' })
-    await editor.fill('Be brief. {{code}} and {{code}}')
-    await p.getByRole('tab', { name: 'Versions (2)' }).click()
-    await p.getByRole('button', { name: 'Go back to this' }).last().click()
-    await p.getByRole('tab', { name: 'Versions (3)' }).waitFor()
-    await p.getByRole('button', { name: 'Go back to this' }).first().click()
-    await p.getByRole('tab', { name: 'Fill in' }).click()
-    await p.getByRole('textbox', { name: 'code', exact: true }).fill('x = 1')
-    assert.equal(await p.getByRole('textbox', { name: 'code, repeated' }).inputValue(), 'x = 1')
-
-    // A new prompt survives a reload, and what was typed into blanks does not.
-    await p.getByRole('button', { name: 'New', exact: true }).click()
-    await p.getByRole('textbox', { name: 'Prompt name' }).fill('Haiku')
-    await editor.fill('Write a haiku about winter')
-    await editor.press('Control+Shift+ArrowLeft')
-    await p.getByRole('button', { name: 'Make a blank' }).click()
-    await p.locator('.cm-blank', { hasText: '{{winter}}' }).waitFor()
-    await p.waitForFunction(() => localStorage.getItem('openutils:prompts')?.includes('{{winter}}'))
-    assert.ok(!(await p.evaluate(() => localStorage.getItem('openutils:prompts'))).includes('x = 1'), 'a filled-in value was saved')
-    await p.reload()
-    await p.getByRole('button', { name: 'Haiku' }).click()
-    await p.getByRole('textbox', { name: 'winter' }).waitFor()
-
-    // Share link, delete and undo, export and import.
-    await p.getByRole('button', { name: 'Copy share link' }).click()
-    await p.getByText('Link copied').waitFor()
-    const link = await clip()
-    const other = await browser.newContext()
-    const guest = await other.newPage()
-    await guest.goto(link)
-    await guest.getByRole('textbox', { name: 'winter' }).waitFor()
-    assert.ok(!guest.url().includes('#'))
-    await other.close()
-    const [file] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Export all' }).click()])
-    const saved = await readFile(await file.path(), 'utf8')
-    assert.equal(JSON.parse(saved).prompts.length, 7)
-    await p.getByRole('button', { name: 'Delete' }).click()
-    await p.getByRole('button', { name: 'Haiku' }).waitFor({ state: 'detached' })
-    await p.getByRole('button', { name: 'Undo' }).click()
-    await p.getByRole('button', { name: 'Haiku' }).waitFor()
-    await p.getByRole('button', { name: 'Delete' }).click()
-    await p.locator('input[type=file]').setInputFiles({ name: 'prompts.json', mimeType: 'application/json', buffer: Buffer.from(saved) })
-    await p.getByText('Added 1 of 7.').waitFor()
-    assert.equal(await p.getByRole('button', { name: 'Undo' }).count(), 0, 'undo would add a second copy')
-    await p.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('nope') })
-    await p.getByText('x.json is not a JSON file').waitFor()
-    await p.evaluate(() => scrollTo(0, 0))
-  },
   '/architecture-diagram-builder': async (p) => {
     const part = (name) => p.locator('.arch-canvas').getByRole('button', { name })
     await p.getByText('Demo running').waitFor()
@@ -667,27 +590,6 @@ const checks = {
     await p.getByRole('button', { name: 'Run query' }).click()
     await p.getByText('5 rows').waitFor()
   },
-  '/api-playground': async (p) => {
-    await p.route('https://api.example.test/**', (r) =>
-      r.request().url().includes('blocked') ? r.abort() : r.fulfill({ status: 201, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, json: { got: r.request().postData() } }),
-    )
-    if (shots) await p.screenshot({ path: `${shots}/api-first.png` })
-    await p.getByLabel('Method').selectOption('POST')
-    await p.getByRole('textbox', { name: 'URL' }).fill('api.example.test/orders')
-    await p.getByRole('tab', { name: 'Query', exact: true }).waitFor()
-    await p.getByRole('tab', { name: 'Body' }).first().click()
-    await p.getByRole('textbox', { name: 'Request body' }).fill('{"qty":2}')
-    await p.getByRole('button', { name: 'Send' }).click()
-    await p.getByText('back in').waitFor()
-    await p.getByText('got').waitFor()
-    await p.reload()
-    await p.getByRole('button', { name: /POST api.example.test/ }).click()
-    await p.getByText("--data-raw '{\"qty\":2}'").waitFor()
-    await p.getByRole('textbox', { name: 'URL' }).fill('api.example.test/blocked')
-    await p.getByRole('button', { name: 'Send' }).click()
-    await p.getByText('could not get a response').waitFor()
-    if (!p.expected) p.expected = /ERR_FAILED/
-  },
 }
 
 // Pages about one job open the tool ready for it.
@@ -791,7 +693,7 @@ async function readable(page, path) {
   assert.equal((await page.request.get(base + new URL(r.image).pathname)).status(), 200, 'no preview picture')
   assert.ok(r.h1?.trim(), 'no heading')
   assert.ok(path === '/' ? r.data[0]['@type'] === 'WebSite' : r.data[1].itemListElement.at(-1).item.endsWith(path))
-  assert.equal(r.dead, 25)
+  assert.equal(r.dead, 23)
 }
 
 async function visit(path, check) {
@@ -808,10 +710,8 @@ async function visit(path, check) {
     await page.goto(base + path, { waitUntil: 'networkidle' })
     await readable(page, path)
     await check(page)
-    if (path !== '/api-playground') {
-      const leaked = await page.evaluate(() => fetch('https://example.com', { mode: 'no-cors' }).then(() => true, () => false))
-      assert.equal(leaked, false, 'the page could contact another site')
-    }
+    const leaked = await page.evaluate(() => fetch('https://example.com', { mode: 'no-cors' }).then(() => true, () => false))
+    assert.equal(leaked, false, 'the page could contact another site')
     const real = problems.filter((x) => !page.expected?.test(x) && !x.includes('example.com'))
     assert.deepEqual(real, [], 'console problems')
     if (shots) {

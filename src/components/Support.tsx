@@ -22,20 +22,3 @@ export function Thanks({ title, name, onClose }: { title: string; name: string; 
     </aside>
   )
 }
-
-export function SupportBand({ color, children }: { color: string; children: string }) {
-  return (
-    <section style={{ background: color }} className="mt-20 grid items-center gap-x-16 gap-y-6 rounded-xl px-6 py-10 text-white sm:px-12 md:grid-cols-[1fr_auto]">
-      <div className="max-w-xl">
-        <h2 className="text-3xl font-extrabold tracking-tight">Free, without the catch</h2>
-        <p className="mt-3 text-lg leading-relaxed text-white/80">
-          {children} One developer builds these tools in the open. {site.supportUrl ? 'Support from people who use them pays for the next one.' : 'If you like this one, telling someone about it is the best help there is.'}
-        </p>
-      </div>
-      <div className="flex flex-wrap gap-3">
-        {site.supportUrl && <a className="btn btn-main min-h-12 px-5 text-base" href={site.supportUrl}>Buy me a coffee</a>}
-        <a className="btn min-h-12 border-transparent bg-white px-5 text-base text-[#0a1a37]" href={site.repo}>Star on GitHub</a>
-      </div>
-    </section>
-  )
-}

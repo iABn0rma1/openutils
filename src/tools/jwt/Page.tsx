@@ -42,7 +42,7 @@ export default function JwtInspector() {
   }, [token])
 
   return (
-    <ToolPage id="jwt" headline="Papers, please. Read any token at a glance." pitch="No account, no token stored, nothing sent anywhere." band="#4d1029" docs={<Docs />}>
+    <ToolPage id="jwt" headline="Papers, please. Read any token at a glance." docs={<Docs />}>
       <div className="grid gap-4 lg:grid-cols-[2fr_3fr]">
         <section className="panel self-start" aria-label="Token">
           <PanelHead title="Token">

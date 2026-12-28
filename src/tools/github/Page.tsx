@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Shell, Title } from '../../components/Layout'
 import { toolById, type View } from '../../site'
-import { SupportBand, Thanks, useThanks } from '../../components/Support'
+import { Thanks, useThanks } from '../../components/Support'
 import { CopyButton, Note } from '../../components/ui'
 import { readShare } from '../../lib/share'
 import { recall, remember } from './cache'
@@ -145,7 +145,6 @@ export default function GitHubProfileAnalyzer({ view }: { view?: View }) {
       </section>
       {view ? (
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <SupportBand color="#2a1a10">No account, no token to paste, no GitHub sign-in.</SupportBand>
           <div className="prose-tool mt-20 max-w-2xl">{GUIDES[view.path]}</div>
         </div>
       ) : (
@@ -283,7 +282,6 @@ function Details({ profile, report }: { profile: Profile; report: Report }) {
         </div>
       </details>
 
-      <SupportBand color="#2a1a10">No account, no GitHub sign-in, no access to anything private.</SupportBand>
       <div className="prose-tool mt-20 max-w-2xl">
         <h2>How to read the rings</h2>
         <p>The first year is in the middle and this year is the bark. A ring is wider in years with more new repositories. January is at the top and the year runs clockwise. Bigger dots have more stars, on a scale where ten times the stars adds the same amount each time.</p>

@@ -5,7 +5,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, ty
 import { Editor } from '../../components/Editor'
 import { Shell, Title } from '../../components/Layout'
 import { toolById } from '../../site'
-import { SupportBand, Thanks, useThanks } from '../../components/Support'
+import { Thanks, useThanks } from '../../components/Support'
 import { CopyButton, ShareButton } from '../../components/ui'
 import { download } from '../../lib/download'
 import { readShare } from '../../lib/share'
@@ -454,8 +454,6 @@ function Below({ onChoose, text }: { onChoose: (s: StyleId) => void; text: strin
           ))}
         </ul>
       </section>
-
-      <SupportBand color="#0a1a37">No account, no watermark, no paid tier waiting behind an export button.</SupportBand>
 
       <div className="prose-tool mt-20 max-w-2xl">
         <h2>What it supports</h2>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Editor } from '../../components/Editor'
 import { Shell, Title } from '../../components/Layout'
 import { toolById } from '../../site'
-import { SupportBand, Thanks, useThanks } from '../../components/Support'
+import { Thanks, useThanks } from '../../components/Support'
 import { CopyButton, Note, ShareButton } from '../../components/ui'
 import { download } from '../../lib/download'
 import { readShare } from '../../lib/share'
@@ -387,7 +387,6 @@ function Below({ path }: { path: string }) {
         </div>
         <pre className="board overflow-x-auto rounded-xl p-6 font-mono text-sm leading-loose shadow-xl"><span className="text-soft">$ </span>{command}{'\n'}<span className="text-soft">Running at </span>http://localhost:4000{'\n\n'}<span className="text-good">200</span>  <span className="m-GET">GET</span>    {path}?limit=5{'\n'}<span className="text-good">201</span>  <span className="m-POST">POST</span>   {path}{'\n'}<span className="text-bad">404</span>  <span className="m-GET">GET</span>    {path}/9999</pre>
       </section>
-      <SupportBand color="#04282b">No account, no request limits, no hosted plan to upgrade to.</SupportBand>
       <div className="prose-tool mt-20 max-w-2xl">
         <h2>What you get for each kind of data</h2>
         <p>Paste one record and six endpoints appear: list, create, read, replace, update and delete. They remember changes, so a record you create shows up in the list until the server restarts or you reset it.</p>

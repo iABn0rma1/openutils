@@ -123,7 +123,7 @@ export default function RegexPlayground() {
   const literal = `/${source.replace(/(^|[^\\])((?:\\\\)*)\//g, '$1$2\\/')}/${flags}`
 
   return (
-    <ToolPage id="regex" headline="Watch the pattern find its words." pitch="No account, no saved-pattern limit, no ads beside your regex." band="#4d0a2c" demo={tour.on} docs={<Docs />}>
+    <ToolPage id="regex" headline="Watch the pattern find its words." demo={tour.on} docs={<Docs />}>
       <section className="panel mb-4" aria-label="Pattern">
         <div className="flex flex-wrap items-end gap-3 p-3">
           <label className="min-w-0 flex-1 basis-80">

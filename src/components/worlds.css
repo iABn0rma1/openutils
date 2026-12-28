@@ -14,8 +14,6 @@
 .w-sql { --stage: #0c5c3b; --stage-ink: #f0fff6; --accent: #0b6b46; --on-accent: #ffffff; --wash: #d3f0e0; }
 .dark .w-sql { --accent: #69d3a2; --on-accent: #06281a; --wash: #14402e; }
 
-.w-api { --stage: #ff6a3d; --stage-ink: #1c0a04; --accent: #b03210; --on-accent: #ffffff; --wash: #ffe2d8; }
-.dark .w-api { --accent: #ff9470; --on-accent: #2b0c02; --wash: #4d2416; }
 
 .w-cron {
   color-scheme: dark; --stage: #0b0f30; --stage-ink: #f1f2ff;
@@ -51,39 +49,6 @@
 /* SQL: rows are written into the ledger from the top down. */
 .ledger tbody tr { animation: ledger 0.3s ease-out both; animation-delay: calc(min(var(--n), 14) * 45ms); }
 @keyframes ledger { from { opacity: 0; transform: translateY(-8px); } }
-
-/* API: the request travels along the line and back. */
-.wire { height: 3px; background: repeating-linear-gradient(90deg, currentColor 0 8px, transparent 8px 16px); }
-.packet { position: absolute; top: 50%; left: 0; width: 1.1rem; height: 1.1rem; translate: -50% -50%; border-radius: 50%; background: var(--stage-ink); }
-.packet[data-state='busy'] { animation: packet 0.9s ease-in-out infinite alternate; }
-.packet[data-state='done'] { left: 0; transition: left 0.4s; }
-.packet[data-state='failed'] { left: 50%; transition: left 0.4s; }
-@keyframes packet { from { left: 0; } to { left: 100%; } }
-
-/* Prompts: a card from the deck, with the blanks as live fields in the sentence. */
-.w-prompt { --stage: #b9f227; --stage-ink: #121a04; --accent: #3f6100; --on-accent: #ffffff; --wash: #e4f9ae; }
-.dark .w-prompt { --accent: #b9f227; --on-accent: #121a04; --wash: #34490e; }
-.deck { position: relative; }
-.deck::before, .deck::after { content: ''; position: absolute; inset: 0; border-radius: 0.5rem; background: var(--stage-ink); rotate: 1.1deg; }
-.deck::after { background: #6f9c00; rotate: -0.8deg; }
-.deck > * { z-index: 1; }
-.fill-in { line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 500; }
-.blank {
-  display: inline-block; vertical-align: baseline; field-sizing: content; max-width: 100%; max-height: 40vh; min-width: 2ch; padding: 0 0.3em; border-radius: 0.25em;
-  font: inherit; line-height: 1.4; color: var(--ink); background: var(--wash); box-shadow: inset 0 -2px var(--accent); resize: none; appearance: none; overflow: auto;
-}
-.blank[data-empty] { background: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
-.blank::placeholder { color: var(--accent); opacity: 1; }
-/* Lined up by the top, because a text area has no baseline of its own. */
-textarea.blank { vertical-align: top; margin-block: 0.125em; }
-select.blank { padding-right: 1.15em; background: linear-gradient(45deg, #0000 50%, var(--accent) 50%) no-repeat right 0.55em top 55% / 0.27em 0.27em, linear-gradient(-45deg, #0000 50%, var(--accent) 50%) no-repeat right 0.29em top 55% / 0.27em 0.27em, var(--wash); }
-select.blank option { font-size: 1rem; background: var(--panel); }
-.w-prompt .cm-blank { background: var(--wash); border-radius: 3px; font-weight: 600; }
-.w-prompt .prompt-text .cm-editor { font-size: 1rem; }
-.w-prompt .prompt-text .cm-scroller { font-family: var(--font-sans); padding-inline: 0.75rem; }
-.compare { white-space: pre-wrap; overflow-wrap: anywhere; }
-.compare ins { background: var(--good-wash); color: var(--good); border-radius: 2px; }
-.compare del { background: var(--bad-wash); color: var(--bad); border-radius: 2px; }
 
 /* Architecture: cards land on the canvas, then traffic starts to flow. */
 .w-arch { --stage: #14c8b6; --stage-ink: #04211d; --accent: #00655b; --on-accent: #ffffff; --wash: #cdf5ef; }

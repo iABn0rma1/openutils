@@ -10,7 +10,6 @@ Free developer tools that run in your browser. No account, no uploads.
 |---|---|
 | [JSON Studio](https://openutils.vercel.app/json-studio) | See the shape of your data as a map, format, validate, minify, compare, explore as a tree, query with JSONPath, convert to CSV |
 | [Markdown Studio](https://openutils.vercel.app/markdown-studio) | Write Markdown as a finished page, with diagrams, a table maker, four styles, and PDF and HTML export |
-| [Prompt Studio](https://openutils.vercel.app/prompt-studio) | Keep AI prompts as templates with fill-in blanks, compare versions word by word, export as Markdown or JSON |
 | [Architecture Diagram Builder](https://openutils.vercel.app/architecture-diagram-builder) | Draw a system, switch it between AWS, Google Cloud and Azure, see what breaks when a part fails, export PNG, SVG, JSON or Mermaid |
 | [Design Toolkit](https://openutils.vercel.app/design-toolkit) | Turn one color into a palette, gradient, readable text, shadow and corners, as CSS or Tailwind, and shrink SVG files |
 | [GitHub Profile Analyzer](https://openutils.vercel.app/github-profile-analyzer) | See any GitHub account as tree rings, with languages, activity and a score that shows its working. Put your own on your profile, in one of six designs |
@@ -20,13 +19,12 @@ Free developer tools that run in your browser. No account, no uploads.
 | [Regex Playground](https://openutils.vercel.app/regex-playground) | Live matches, plain-language explanations, replacements and test cases |
 | [Cron Builder](https://openutils.vercel.app/cron-builder) | Build a schedule visually and see every run of the week ahead, in any timezone |
 | [SQL Studio](https://openutils.vercel.app/sql-studio) | Format, explain and convert queries, and run them on SQLite in the browser |
-| [API Playground](https://openutils.vercel.app/api-playground) | Send HTTP requests, inspect responses, export as cURL |
 
 Some jobs have a page of their own: [JSON Diff](https://openutils.vercel.app/json-diff), [JSON to CSV](https://openutils.vercel.app/json-to-csv), [JSONPath Tester](https://openutils.vercel.app/jsonpath-tester), [GitHub Profile Widget](https://openutils.vercel.app/github-profile-widget), [SQL Formatter](https://openutils.vercel.app/sql-formatter), [SQL Converter](https://openutils.vercel.app/sql-converter), [Color Palette Generator](https://openutils.vercel.app/color-palette-generator), [CSS Gradient Generator](https://openutils.vercel.app/css-gradient-generator), [Contrast Checker](https://openutils.vercel.app/contrast-checker), [Box Shadow Generator](https://openutils.vercel.app/box-shadow-generator), [Border Radius Generator](https://openutils.vercel.app/border-radius-generator) and [SVG Optimizer](https://openutils.vercel.app/svg-optimizer).
 
 ## Why another set of tools
 
-- **Your input stays with you.** Every page ships a [content security policy](scripts/prerender.mjs) that stops scripts from connecting to other sites, with two exceptions: API Playground, and GitHub Profile Analyzer, which may only contact GitHub's public API. Markdown Studio may also load pictures your document links to. API Playground sends requests straight to the API you choose, never through a server of ours. One picture is drawn on a server: the [profile widget](api/card.ts), because GitHub has to load it from somewhere. It reads public numbers only.
+- **Your input stays with you.** Every page ships a [content security policy](scripts/prerender.mjs) that stops scripts from connecting to other sites, with one exception: GitHub Profile Analyzer, which may only contact GitHub's public API. Markdown Studio may also load pictures your document links to. One picture is drawn on a server: the [profile widget](api/card.ts), because GitHub has to load it from somewhere. It reads public numbers only.
 - **Your data is not changed.** JSON Studio has its own parser, so `12345678901234567890` stays exactly that. Formatters built on `JSON.parse` round it.
 - **Runaway code gets stopped.** Patterns and queries run in a worker and are stopped if they take too long.
 - **No guessing.** The SQL converter lists what it could not convert instead of producing something that looks right. The SVG optimizer compares the picture before and after, and tells you if it changed.

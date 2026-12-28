@@ -322,7 +322,7 @@ export default function ArchitectureBuilder() {
   const found = PART_IDS.filter((p) => [serviceName(p, cloud), PARTS[p].any, serviceName(p, 'aws'), serviceName(p, 'gcp'), serviceName(p, 'azure')].join(' ').toLowerCase().includes(q))
 
   return (
-    <ToolPage id="arch" headline="Draw the system. Then knock a piece out." pitch="No account, no limit on diagrams, and no watermark on the pictures you save." band="#00443d" demo={tour.on} docs={<Docs />}>
+    <ToolPage id="arch" headline="Draw the system. Then knock a piece out." demo={tour.on} docs={<Docs />}>
       <section className="panel" aria-label="Diagram">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-3 py-2">
           <input aria-label="Diagram title" className="min-h-10 min-w-0 flex-1 basis-40 rounded bg-transparent px-1 text-lg font-bold" value={doc.title} maxLength={80} onChange={(e) => edit({ ...doc, title: e.target.value }, 'title')} />

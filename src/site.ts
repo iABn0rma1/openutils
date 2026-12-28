@@ -11,7 +11,7 @@ export const site = {
   supportUrl: '',
 }
 
-export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api' | 'markdown' | 'mock' | 'design' | 'github' | 'prompt' | 'arch' | 'focus'
+export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'markdown' | 'mock' | 'design' | 'github' | 'arch' | 'focus'
 
 export interface Tool {
   id: ToolId
@@ -29,7 +29,7 @@ export interface Tool {
   /** The before and after pair shown on the home page. */
   sample: [string, string]
   /** Hosts the page may contact. Everything else is blocked by its security policy. */
-  network?: 'any' | 'https://api.github.com'
+  network?: 'https://api.github.com'
   /** Where pictures may load from. Markdown documents can link to any site. */
   images?: string
 }
@@ -59,18 +59,6 @@ export const tools: Tool[] = [
     lead: 'Write plain text and watch it become a finished page.',
     sample: ['# Field notes', 'A typeset page, a PDF or one HTML file'],
     images: 'https:',
-  },
-  {
-    id: 'prompt',
-    path: '/prompt-studio',
-    name: 'Prompt Studio',
-    short: 'Prompts',
-    what: 'AI prompt templates with variables',
-    title: 'AI Prompt Manager: Templates and Variables',
-    description:
-      'Save AI prompts as templates with fill-in variables. Keep a library, compare versions word by word, and export as Markdown or JSON. Free, no account.',
-    lead: 'Keep your best AI prompts, fill in the blanks and copy the result.',
-    sample: ['Explain {{topic}} to {{reader}}', 'Explain black holes to a ten-year-old'],
   },
   {
     id: 'arch',
@@ -182,28 +170,15 @@ export const tools: Tool[] = [
     lead: 'Format, explain and convert queries, then run them on a real SQLite database.',
     sample: ['SELECT TOP 5 [name] FROM users', 'SELECT "name" FROM users LIMIT 5'],
   },
-  {
-    id: 'api',
-    path: '/api-playground',
-    name: 'API Playground',
-    short: 'API',
-    what: 'online REST API client',
-    title: 'Online REST API Client: Send HTTP Requests',
-    description:
-      'Send GET, POST, PUT, PATCH and DELETE requests from your browser. Set headers and a JSON body, read the response and copy it as cURL. Free, no account.',
-    lead: 'Send a request, read the response and copy it as cURL.',
-    sample: ['POST /orders  {"qty":2}', "curl -X POST … --data-raw '{\"qty\":2}'"],
-    network: 'any',
-  },
 ]
 
 export const toolById = (id: ToolId) => tools.find((t) => t.id === id)!
 
 /** Tools that people tend to need next. */
 export const RELATED: Record<ToolId, ToolId[]> = {
-  json: ['mock', 'jwt', 'api'], markdown: ['arch', 'prompt', 'github'], prompt: ['markdown', 'json', 'focus'], arch: ['markdown', 'mock', 'sql'],
-  design: ['arch', 'markdown', 'github'], github: ['markdown', 'design', 'focus'], focus: ['markdown', 'prompt', 'cron'], mock: ['api', 'json', 'arch'],
-  jwt: ['json', 'api', 'regex'], regex: ['json', 'cron', 'sql'], cron: ['regex', 'sql', 'jwt'], sql: ['json', 'mock', 'cron'], api: ['mock', 'jwt', 'json'],
+  json: ['mock', 'jwt', 'sql'], markdown: ['arch', 'github', 'focus'], arch: ['markdown', 'mock', 'sql'],
+  design: ['arch', 'markdown', 'github'], github: ['markdown', 'design', 'focus'], focus: ['markdown', 'cron', 'github'], mock: ['json', 'arch', 'sql'],
+  jwt: ['json', 'regex', 'mock'], regex: ['json', 'cron', 'sql'], cron: ['regex', 'sql', 'jwt'], sql: ['json', 'mock', 'cron'],
 }
 
 /**
