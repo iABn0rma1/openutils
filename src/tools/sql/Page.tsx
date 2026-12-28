@@ -4,7 +4,7 @@ import { Editor } from '../../components/Editor'
 import { ToolPage } from '../../components/Layout'
 import { CopyButton, markUsed, Note, PanelHead, ShareButton, Tabs } from '../../components/ui'
 import { download } from '../../lib/download'
-import { useDebounced } from '../../lib/hooks'
+import { useDebounced, useTour } from '../../lib/hooks'
 import { readShare } from '../../lib/share'
 import { CancelledError, TimedWorker, TimeoutError } from '../../lib/timedWorker'
 import { toCsv } from '../json/csv'
@@ -13,6 +13,7 @@ import type { ResultSet, RunReport, TableInfo } from './engine'
 import { explainSql } from './explain'
 import { QUERIES } from './sample'
 import type { Dialect } from './tokens'
+import { Tables } from './Tables'
 import type { Request } from './worker'
 
 const TABS = [['run', 'Run'], ['explain', 'Explain'], ['convert', 'Convert']] as const
@@ -21,6 +22,9 @@ const TIMEOUT = 5000
 const isDialect = (s?: string): s is Dialect => DIALECTS.some(([d]) => d === s)
 
 function Results({ set, name }: { set: ResultSet; name: string }) {
+  // Amounts get a bar behind them. IDs are numbers too, but their size means nothing.
+  const most = set.columns.map((c, k) => (/(^|_)id$/i.test(c) || set.rows.length < 2 || !set.rows.every((r) => typeof r[k] === 'number' && (r[k] as number) >= 0) ? 0 : Math.max(...set.rows.map((r) => r[k] as number))))
+  const bar = (k: number, v: unknown) => (most[k] ? { backgroundImage: 'linear-gradient(var(--wash), var(--wash))', backgroundRepeat: 'no-repeat', backgroundSize: `${((v as number) / most[k]) * 100}% 100%` } : undefined)
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
@@ -30,12 +34,12 @@ function Results({ set, name }: { set: ResultSet; name: string }) {
         </button>
       </div>
       <div className="max-h-96 overflow-auto border-y border-line">
-        <table className="w-full text-left font-mono text-[13px]">
+        <table className="ledger w-full text-left font-mono text-[13px]">
           <thead className="sticky top-0 bg-sunk"><tr>{set.columns.map((c, i) => <th key={i} scope="col" className="px-3 py-2 whitespace-nowrap">{c}</th>)}</tr></thead>
           <tbody>
             {set.rows.map((r, i) => (
-              <tr key={i} className="border-t border-line first:border-0">
-                {r.map((v, k) => <td key={k} className={`max-w-80 truncate px-3 py-1.5 ${typeof v === 'number' ? 'tabular-nums' : ''}`}>{v === null ? <span className="text-soft">NULL</span> : String(v)}</td>)}
+              <tr key={i} className="border-t border-line first:border-0" style={{ '--n': i } as React.CSSProperties}>
+                {r.map((v, k) => <td key={k} style={bar(k, v)} className={`max-w-80 truncate px-3 py-1.5 ${typeof v === 'number' ? 'tabular-nums' : ''}`}>{v === null ? <span className="text-soft">NULL</span> : String(v)}</td>)}
               </tr>
             ))}
           </tbody>
@@ -77,14 +81,21 @@ export default function SqlStudio() {
     setBusy(false)
   }
 
+  const tour = useTour(QUERIES.length, 3600, (i) => {
+    const q = QUERIES[(i + 1) % QUERIES.length][1]
+    setSql(q)
+    run({ sql: q })
+  })
+
   useEffect(() => {
     const s = readShare(['sql', 'dialect', 'target', 'tab'] as const)
     if (s?.sql) setSql(s.sql)
     if (isDialect(s?.dialect)) setDialect(s.dialect)
     if (isDialect(s?.target)) setTarget(s.target)
     if (TABS.some(([t]) => t === s?.tab)) setTab(s!.tab as Tab)
-    // Shared queries are never run on their own; this only loads the table list.
-    run({ sql: '' })
+    // Shared queries are never run on their own; that only loads the table list. Our own example is safe to run.
+    run({ sql: s ? '' : QUERIES[0][1] })
+    if (!s) tour.start()
     return () => {
       runner.current?.stop()
       runner.current = null
@@ -108,7 +119,8 @@ export default function SqlStudio() {
   }
 
   return (
-    <ToolPage id="sql" docs={<Docs />}>
+    <ToolPage id="sql" headline="A real database. Nothing to install." pitch="No account, no server to rent, no row limit behind a paywall." band="#0a3d29" demo={tour.on} docs={<Docs />}>
+      <div className="mb-5"><Tables tables={tables} sql={settled} dialect={dialect} /></div>
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-4">
           <section className="panel" aria-label="Query">
@@ -133,22 +145,9 @@ export default function SqlStudio() {
                 <input type="checkbox" className="size-4 accent-(--accent)" checked={upper} onChange={(e) => setUpper(e.target.checked)} />
                 Upper-case keywords
               </label>
+              <button type="button" className="btn ml-auto" disabled={busy} title="Puts the sample database back as it was" onClick={() => run({ sql: '', reset: true })}>Reset data</button>
             </div>
             {formatError && <div className="border-t border-line p-3"><Note tone="bad">{formatError}</Note></div>}
-          </section>
-          <section className="panel">
-            <PanelHead title="Sample database">
-              <button type="button" className="btn" disabled={busy} onClick={() => run({ sql: '', reset: true })}>Reset data</button>
-            </PanelHead>
-            <dl className="divide-y divide-line text-sm">
-              {tables.map((t) => (
-                <div key={t.name} className="px-3 py-2 sm:flex sm:gap-4">
-                  <dt className="w-32 shrink-0 font-mono font-bold">{t.name}</dt>
-                  <dd className="font-mono break-words text-soft">{t.columns.map((c) => c.name).join(', ')}</dd>
-                </div>
-              ))}
-              {!tables.length && <p className="p-3 text-soft">Loading SQLite…</p>}
-            </dl>
           </section>
         </div>
 

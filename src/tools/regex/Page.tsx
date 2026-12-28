@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Editor } from '../../components/Editor'
 import { ToolPage } from '../../components/Layout'
 import { CopyButton, Note, PanelHead, ShareButton } from '../../components/ui'
-import { useDebounced } from '../../lib/hooks'
+import { useDebounced, useTour } from '../../lib/hooks'
 import { readShare } from '../../lib/share'
 import { CancelledError, TimedWorker, TimeoutError } from '../../lib/timedWorker'
 import { explain, type Line } from './explain'
@@ -53,9 +53,41 @@ export default function RegexPlayground() {
   const [pass, setPass] = useState(first.pass.join('\n'))
   const [fail, setFail] = useState(first.fail.join('\n'))
 
+  // The demo types a few patterns, so people see matches light up before they touch anything.
+  const typing = useRef<{ timer: ReturnType<typeof setInterval>; full: string } | null>(null)
+  const [demo, setDemo] = useState(false)
+  const finish = useCallback(() => {
+    if (!typing.current) return
+    clearInterval(typing.current.timer)
+    setSource(typing.current.full)
+    typing.current = null
+  }, [])
+  const tour = useTour(3, 5200, (i) => {
+    const t = templates[[1, 4, 0][i]]
+    load(t)
+    setSource('')
+    let n = 0
+    const timer = setInterval(() => {
+      if (++n >= t.source.length) finish()
+      else setSource(t.source.slice(0, n))
+    }, 45)
+    typing.current = { timer, full: t.source }
+    setDemo(true)
+  })
+  useEffect(() => {
+    // Anyone who takes over gets the whole pattern at once, never half of it.
+    const events = ['pointerdown', 'keydown', 'focusin'] as const
+    const stop = () => (finish(), setDemo(false))
+    events.forEach((e) => window.addEventListener(e, stop, true))
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, stop, true))
+      clearInterval(typing.current?.timer)
+    }
+  }, [finish])
+
   useEffect(() => {
     const s = readShare(['source', 'flags', 'text', 'replacement', 'pass', 'fail'] as const)
-    if (!s) return
+    if (!s) return tour.start()
     setSource(s.source ?? '')
     setFlags([...new Set(s.flags ?? '')].filter((f) => FLAGS.some(([x]) => x === f)).join(''))
     setText(s.text ?? '')
@@ -91,7 +123,7 @@ export default function RegexPlayground() {
   const literal = `/${source.replace(/(^|[^\\])((?:\\\\)*)\//g, '$1$2\\/')}/${flags}`
 
   return (
-    <ToolPage id="regex" docs={<Docs />}>
+    <ToolPage id="regex" headline="Watch the pattern find its words." pitch="No account, no saved-pattern limit, no ads beside your regex." band="#4d0a2c" demo={tour.on} docs={<Docs />}>
       <section className="panel mb-4" aria-label="Pattern">
         <div className="flex flex-wrap items-end gap-3 p-3">
           <label className="min-w-0 flex-1 basis-80">
@@ -121,7 +153,7 @@ export default function RegexPlayground() {
             <ShareButton state={() => ({ source, flags, text, replacement, pass, fail })} />
           </div>
         </div>
-        {error && <div className="border-t border-line p-3"><Note tone="bad">{error}</Note></div>}
+        {error && !(demo && typing.current) && <div className="border-t border-line p-3"><Note tone="bad">{error}</Note></div>}
       </section>
 
       <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
@@ -132,7 +164,7 @@ export default function RegexPlayground() {
                 {report && (report.hits.length === 0 ? 'No matches' : report.hits.length === 1 ? '1 match' : `${report.more ? `First ${MAX_HITS}` : report.hits.length} matches`)}
               </p>
             </PanelHead>
-            <Editor value={text} onChange={setText} label="Text to test the pattern on" marks={marks} className="h-56" />
+            <Editor value={text} onChange={setText} label="Text to test the pattern on" marks={marks} className="big-text h-56" />
           </section>
           <section className="panel">
             <PanelHead title="Matches" />

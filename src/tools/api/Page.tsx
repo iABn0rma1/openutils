@@ -5,6 +5,7 @@ import { CopyButton, markUsed, Note, PanelHead, Tabs } from '../../components/ui
 import { bytes } from '../../lib/bytes'
 import { readShare } from '../../lib/share'
 import { format, parse } from '../json/parse'
+import { Wire } from './Wire'
 import { blockedHeaders, blocker, buildHeaders, buildUrl, forHistory, hasBody, METHODS, readHistory, RequestError, toCurl, type Draft, type Entry, type Method, type Pair } from './request'
 
 const STORE = 'openutils:api-history'
@@ -46,7 +47,7 @@ function Pairs({ pairs, onChange, noun }: { pairs: Pair[]; onChange: (p: Pair[])
 }
 
 export default function ApiPlayground() {
-  const [d, setD] = useState<Draft>(EMPTY)
+  const [d, setD] = useState<Draft>(EXAMPLE)
   const [tab, setTab] = useState<'params' | 'headers' | 'body'>('params')
   const [view, setView] = useState<'body' | 'headers'>('body')
   const [reply, setReply] = useState<Reply | null>(null)
@@ -66,6 +67,8 @@ export default function ApiPlayground() {
     return () => abort.current?.abort()
   }, [])
 
+  /** The example's query and headers belong to its address, so they leave with it. */
+  const setUrl = (url: string) => setD((x) => ({ ...x, url, ...(x.params === EXAMPLE.params && { params: [blank()] }), ...(x.headers === EXAMPLE.headers && { headers: [blank()] }) }))
   const patch = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }))
   const remember = (list: Entry[]) => {
     setHistory(list)
@@ -126,6 +129,13 @@ export default function ApiPlayground() {
       return null
     }
   }, [d])
+  const host = useMemo(() => {
+    try {
+      return buildUrl(d).host
+    } catch {
+      return ''
+    }
+  }, [d])
   const dropped = blockedHeaders(d)
   const pretty = useMemo(() => {
     if (!reply?.text) return null
@@ -140,7 +150,8 @@ export default function ApiPlayground() {
   const name = (s: string, n: number) => (n ? `${s} (${n})` : s)
 
   return (
-    <ToolPage id="api" docs={<Docs />}>
+    <ToolPage id="api" headline="Say hello to any API." pitch="No account, no request limit, no server of ours reading your keys." band="#3d1206" docs={<Docs />}>
+      <Wire host={host} state={busy ? 'busy' : reply ? 'done' : error ? 'failed' : 'idle'} status={reply?.status} ms={reply?.ms} />
       <form
         className="panel mb-4 flex flex-wrap gap-2 p-3"
         onSubmit={(e) => {
@@ -151,7 +162,7 @@ export default function ApiPlayground() {
         <select className="field min-h-11 font-semibold" aria-label="Method" value={d.method} onChange={(e) => patch({ method: e.target.value as Method })}>
           {METHODS.map((m) => <option key={m}>{m}</option>)}
         </select>
-        <input className="field min-h-11 min-w-0 flex-1 basis-64 font-mono" aria-label="URL" placeholder="https://api.example.com/orders" inputMode="url" spellCheck={false} autoCapitalize="off" autoComplete="off" value={d.url} onChange={(e) => patch({ url: e.target.value })} />
+        <input className="field min-h-11 min-w-0 flex-1 basis-64 font-mono" aria-label="URL" placeholder="https://api.example.com/orders" inputMode="url" spellCheck={false} autoCapitalize="off" autoComplete="off" value={d.url} onChange={(e) => setUrl(e.target.value)} />
         {busy ? <button type="button" className="btn min-h-11 min-w-24" onClick={() => abort.current?.abort()}>Cancel</button>
           : <button type="submit" className="btn btn-main min-h-11 min-w-24">Send</button>}
       </form>
@@ -211,7 +222,7 @@ export default function ApiPlayground() {
           {busy && <p className="p-4 text-sm text-soft">Waiting for the server…</p>}
           {!reply && !error && !busy && (
             <div className="space-y-4 p-4">
-              <p className="text-sm text-soft">Send a request to see the status, headers and body here.</p>
+              <p className="text-sm text-soft">Press Send to see the status, headers and body here. Nothing has been sent yet.</p>
               <button type="button" className="btn" onClick={() => setD(EXAMPLE)}>Load an example</button>
             </div>
           )}

@@ -10,13 +10,14 @@ import { readShare } from '../../lib/share'
 import { toCsv, toTable } from './csv'
 import { diff } from './diff'
 import { format, JsonError, minify, parse, type Parsed } from './parse'
+import { ShapeView } from './ShapeView'
 import { Tree } from './Tree'
 
 const SAMPLE = `{"store":{"name":"Corner Books","open":true,"books":[{"title":"The Left Hand of Darkness","author":"Ursula K. Le Guin","price":12.5,"stock":{"shelf":4,"warehouse":18}},{"title":"Piranesi","author":"Susanna Clarke","price":9.99,"stock":{"shelf":0,"warehouse":7}},{"title":"Kindred","author":"Octavia E. Butler","price":11,"stock":{"shelf":2,"warehouse":0}}]}}`
 const SAMPLE_B = SAMPLE.replace('"price":12.5', '"price":13.5').replace('"open":true', '"open":true,"city":"Leeds"')
 
 const TABS = [
-  ['format', 'Format'], ['tree', 'Tree'], ['path', 'JSONPath'], ['diff', 'Compare'], ['csv', 'CSV'],
+  ['shape', 'Shape'], ['format', 'Format'], ['tree', 'Tree'], ['path', 'JSONPath'], ['diff', 'Compare'], ['csv', 'CSV'],
 ] as const
 type Tab = (typeof TABS)[number][0]
 
@@ -32,6 +33,8 @@ function read(text: string): Result {
 }
 
 const INDENTS = { '2': '  ', '4': '    ', tab: '\t' }
+/** What a first-time visitor sees, so the page is never empty. */
+const FIRST = format(parse(SAMPLE).root, '  ')
 const PREVIEW_ROWS = 100
 const LIST_LIMIT = 500
 
@@ -44,9 +47,9 @@ function Problem({ error, where }: { error: JsonError; where?: string }) {
 }
 
 export default function JsonStudio() {
-  const [text, setText] = useState('')
-  const [other, setOther] = useState('')
-  const [tab, setTab] = useState<Tab>('format')
+  const [text, setText] = useState(FIRST)
+  const [other, setOther] = useState(SAMPLE_B)
+  const [tab, setTab] = useState<Tab>('shape')
   const [indent, setIndent] = useState<keyof typeof INDENTS>('2')
   const [sort, setSort] = useState(false)
   const [path, setPath] = useState('$.store.books[?@.price > 10].title')
@@ -56,8 +59,8 @@ export default function JsonStudio() {
   useEffect(() => {
     const s = readShare(['text', 'other', 'tab', 'path'] as const)
     if (!s) return
-    if (s.text) setText(s.text)
-    if (s.other) setOther(s.other)
+    setText(s.text ?? '')
+    setOther(s.other ?? '')
     if (s.path) setPath(s.path)
     if (TABS.some(([t]) => t === s.tab)) setTab(s.tab as Tab)
   }, [])
@@ -108,7 +111,7 @@ export default function JsonStudio() {
   ) : null
 
   return (
-    <ToolPage id="json" docs={<Docs />}>
+    <ToolPage id="json" headline="See the shape of your data." pitch="No account, no file limit to pay your way past, no number quietly changed." band="#14120a" docs={<Docs />}>
       <div className="grid gap-4 lg:grid-cols-2">
         <section
           className="panel flex flex-col"
@@ -152,6 +155,8 @@ export default function JsonStudio() {
 
         <section className="panel flex min-w-0 flex-col" aria-label="Result">
           <Tabs tabs={TABS} value={tab} onChange={setTab} label="JSON views" />
+
+          {tab === 'shape' && (waiting ?? <ShapeView root={root!} onPick={(p) => (setPath(p), setTab('path'))} />)}
 
           {tab === 'format' && (
             <div className="space-y-5 p-4">

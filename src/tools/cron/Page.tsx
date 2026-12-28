@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ToolPage } from '../../components/Layout'
 import { CopyButton, Note, PanelHead, ShareButton } from '../../components/ui'
-import { useNow } from '../../lib/hooks'
+import { useNow, useTour } from '../../lib/hooks'
 import { readShare } from '../../lib/share'
 import { relative } from '../../lib/time'
 import { advice, CronError, describe, FIELDS, nextRuns, parseCron, PRESETS, type Cron, type Field, type FieldSpec, type Shape } from './cron'
+import { Sky } from './Sky'
 
 const show = (f: FieldSpec, n: number) => (f.names ? f.names[n - f.min].slice(0, 3) : f.unit === 'hour' || f.unit === 'minute' ? String(n).padStart(2, '0') : String(n))
 
@@ -77,11 +78,14 @@ function FieldEditor({ spec, field, onChange }: { spec: FieldSpec; field: Field;
   )
 }
 
+const TOUR = ['0 */3 * * *', '15,45 6,18 * * 1,3,5', '*/10 9-17 * * *', '0 22 * * 6,0', '30 9 * * 1-5']
+
 export default function CronBuilder() {
   const [text, setText] = useState('30 9 * * 1-5')
   const [zone, setZone] = useState('UTC')
   const [zones, setZones] = useState<string[]>(['UTC'])
   const now = useNow()
+  const tour = useTour(TOUR.length, 2600, (i) => setText(TOUR[i]))
 
   useEffect(() => {
     const all = [...new Set(['UTC', ...Intl.supportedValuesOf('timeZone')])]
@@ -91,6 +95,9 @@ export default function CronBuilder() {
     setZones(all.includes(wanted) ? all : [wanted, ...all])
     setZone(wanted)
     if (s?.text) setText(s.text)
+    else tour.start()
+    // Runs once, when the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const parsed = useMemo((): { ok: Cron; error?: undefined } | { ok?: undefined; error: string } => {
@@ -114,7 +121,7 @@ export default function CronBuilder() {
   const fmt = useMemo(() => new Intl.DateTimeFormat('en-GB', { timeZone: zone, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }), [zone])
 
   return (
-    <ToolPage id="cron" docs={<Docs />}>
+    <ToolPage id="cron" headline="Know exactly when it will run." pitch="No account, no job limit, no email needed to see your next run." band="#0b0f30" demo={tour.on} docs={<Docs />}>
       <section className="panel mb-4" aria-label="Expression">
         <div className="flex flex-wrap items-end gap-3 p-4">
           <label className="min-w-0 flex-1 basis-72">
@@ -136,6 +143,7 @@ export default function CronBuilder() {
           {tips.length > 0 && <Note tone="warn"><ul className="space-y-1">{tips.map((t) => <li key={t}>{t}</li>)}</ul></Note>}
         </div>
       </section>
+      <section aria-label="The week ahead" className="mb-6 min-h-[24rem]">{now !== null && <Sky cron={parsed.ok ?? last} zone={zone} now={now} next={times[0]} />}</section>
       <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
         <section className="panel min-w-0">
           <PanelHead title="Build it" />

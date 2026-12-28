@@ -5,6 +5,7 @@ import { useNow } from '../../lib/hooks'
 import { readShare } from '../../lib/share'
 import { relative } from '../../lib/time'
 import { format, parse } from '../json/parse'
+import { Pass } from './Pass'
 import { CLAIMS, clean, decode, findings, JwtError, sampleToken, status, TIME_CLAIMS, type Decoded } from './decode'
 
 const PART = ['text-(--t-num)', 'text-accent', 'text-(--t-atom)']
@@ -27,7 +28,8 @@ export default function JwtInspector() {
   const now = useNow()
   useEffect(() => {
     const s = readShare(['token'] as const)
-    if (s?.token) setToken(s.token)
+    // A made-up token, so a first visit has something to look at.
+    setToken(s?.token ?? sampleToken(Date.now()))
   }, [])
   const result = useMemo(() => {
     if (!token.trim()) return null
@@ -40,7 +42,7 @@ export default function JwtInspector() {
   }, [token])
 
   return (
-    <ToolPage id="jwt" docs={<Docs />}>
+    <ToolPage id="jwt" headline="Papers, please. Read any token at a glance." pitch="No account, no token stored, nothing sent anywhere." band="#4d1029" docs={<Docs />}>
       <div className="grid gap-4 lg:grid-cols-[2fr_3fr]">
         <section className="panel self-start" aria-label="Token">
           <PanelHead title="Token">
@@ -89,6 +91,7 @@ function Report({ d, now }: { d: Decoded; now: number }) {
   const issues = findings(d, now)
   return (
     <>
+      <Pass d={d} now={now} />
       <Note tone={s === 'current' ? 'good' : s === 'no-expiry' || s === 'early' ? 'warn' : 'bad'}>
         <span className="text-base">
           {s === 'expired' && <><strong>Expired {relative(exp * 1000, now)}</strong>, on {utc(exp)}.</>}
@@ -129,7 +132,7 @@ function Report({ d, now }: { d: Decoded; now: number }) {
           </section>
         ))}
       </div>
-      <p className="text-sm text-soft">Signature: {d.signatureBytes} bytes, not checked.</p>
+      <p className="text-sm text-(--stage-ink)">Signature: {d.signatureBytes} bytes, not checked.</p>
     </>
   )
 }

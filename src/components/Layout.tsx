@@ -1,6 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { site, toolById, tools, type ToolId } from '../site'
+import { SupportBand, Thanks, useThanks } from './Support'
 import { USED_EVENT } from './ui'
+import './worlds.css'
 
 function ThemeButton() {
   const toggle = () => {
@@ -71,43 +73,39 @@ export function Shell({ current, children }: { current?: ToolId; children: React
   )
 }
 
-/** Stays hidden until the visitor has copied or exported something. */
-function SupportNote({ name }: { name: string }) {
-  const [used, setUsed] = useState(false)
+/** A tool in a world of its own: a headline, the tool itself, then what is worth knowing about it. */
+export function ToolPage({ id, headline, pitch, band, demo, children, docs }: {
+  id: ToolId; headline: string; /** Starts the "Free, without the catch" section. */ pitch: string; /** Colour of that section. */ band: string
+  demo?: boolean; children: ReactNode; docs: ReactNode
+}) {
+  const tool = toolById(id)
+  const thanks = useThanks()
+  const show = useRef(thanks.show)
   useEffect(() => {
-    const on = () => setUsed(true)
+    const on = () => show.current()
     window.addEventListener(USED_EVENT, on)
     return () => window.removeEventListener(USED_EVENT, on)
   }, [])
-  if (!used) return null
-  return (
-    <aside className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-line px-4 py-3 text-sm">
-      <p className="text-soft">
-        <strong className="text-ink">Was {name} useful?</strong> It is free and open source. A star helps other people find it.
-      </p>
-      <a className="btn" href={site.repo}>Star on GitHub</a>
-      {site.supportUrl && <a className="btn" href={site.supportUrl}>Buy me a coffee</a>}
-    </aside>
-  )
-}
-
-export function ToolPage({ id, children, docs }: { id: ToolId; children: ReactNode; docs: ReactNode }) {
-  const tool = toolById(id)
   return (
     <Shell current={id}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 py-6">
-          <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">{tool.name}</h1>
-            <p className="mt-1 text-soft">{tool.lead}</p>
+      <section aria-label={tool.name} className={`world w-${id}`}>
+        <div className="mx-auto max-w-[100rem] px-4 pt-7 pb-10 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
+            <div>
+              <div className="flex flex-wrap gap-x-5 text-sm"><h1 className="font-bold">{tool.name}</h1>{demo && <p>Demo running. Click anywhere to take over.</p>}</div>
+              <p className="mt-1.5 text-[2.6rem] leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl">{headline}</p>
+            </div>
+            <p className="max-w-sm leading-relaxed">
+              {tool.lead} {tool.network ? 'Requests go straight from your browser to the API.' : 'Your input stays in this browser tab.'}
+            </p>
           </div>
-          <p className="text-sm text-soft">
-            {tool.network ? 'Requests go straight from your browser to the API.' : 'Your input stays in this browser tab.'}
-          </p>
+          <div className="mt-7 text-ink">{children}</div>
         </div>
-        {children}
-        <SupportNote name={tool.name} />
-        <div className="prose-tool mt-16 max-w-2xl">{docs}</div>
+        {thanks.open && <Thanks title="Glad that helped" name={tool.name} onClose={thanks.close} />}
+      </section>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <SupportBand color={band}>{pitch}</SupportBand>
+        <div className="prose-tool mt-20 max-w-2xl">{docs}</div>
       </div>
     </Shell>
   )

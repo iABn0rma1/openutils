@@ -8,14 +8,14 @@ Free developer tools that run in your browser. No account, no uploads.
 
 | Tool | What it does |
 |---|---|
-| [JSON Studio](https://openutils.vercel.app/json-studio) | Format, validate, minify, compare, explore as a tree, query with JSONPath, convert to CSV |
+| [JSON Studio](https://openutils.vercel.app/json-studio) | See the shape of your data as a map, format, validate, minify, compare, explore as a tree, query with JSONPath, convert to CSV |
 | [Markdown Studio](https://openutils.vercel.app/markdown-studio) | Write Markdown as a finished page, with diagrams, a table maker, four styles, and PDF and HTML export |
 | [Design Toolkit](https://openutils.vercel.app/design-toolkit) | Turn one colour into a palette, gradient, readable text, shadow and corners, as CSS or Tailwind, and shrink SVG files |
 | [GitHub Profile Analyzer](https://openutils.vercel.app/github-profile-analyzer) | See any GitHub account as tree rings, with languages, activity and a score that shows its working |
 | [Mock API Generator](https://openutils.vercel.app/mock-api-generator) | Turn one JSON record into a working REST API, try it in the page and download it as a server |
-| [JWT Inspector](https://openutils.vercel.app/jwt-inspector) | Decode a token, read its claims and find out why it was rejected |
+| [JWT Inspector](https://openutils.vercel.app/jwt-inspector) | Read a token like a travel pass, with a live countdown, and find out why it was rejected |
 | [Regex Playground](https://openutils.vercel.app/regex-playground) | Live matches, plain-language explanations, replacements and test cases |
-| [Cron Builder](https://openutils.vercel.app/cron-builder) | Build a schedule visually and see its next runs in any timezone |
+| [Cron Builder](https://openutils.vercel.app/cron-builder) | Build a schedule visually and see every run of the week ahead, in any timezone |
 | [SQL Studio](https://openutils.vercel.app/sql-studio) | Format, explain and convert queries, and run them on SQLite in the browser |
 | [API Playground](https://openutils.vercel.app/api-playground) | Send HTTP requests, inspect responses, export as cURL |
 

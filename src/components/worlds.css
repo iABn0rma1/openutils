@@ -1,0 +1,61 @@
+/* Each tool has a world of its own. Panels keep the site's light or dark colours unless a world replaces them. */
+.world { background: var(--stage); color: var(--stage-ink); overflow: clip; }
+.world > * :focus-visible { outline-color: var(--accent); }
+
+.w-json { --stage: #ffd60a; --stage-ink: #14120a; --accent: #14120a; --on-accent: #ffd60a; --wash: #fff0a3; }
+.dark .w-json { --accent: #ffd60a; --on-accent: #14120a; --wash: #453b0a; }
+
+.w-jwt { --stage: #4d1029; --stage-ink: #ffeef2; --accent: #8f1d44; --on-accent: #ffffff; --wash: #fbdfe7; }
+.dark .w-jwt { --accent: #ff9db8; --on-accent: #30050f; --wash: #4d1a2b; }
+
+.w-regex { --stage: #ff62aa; --stage-ink: #1a0711; --accent: #b0125c; --on-accent: #ffffff; --wash: #ffe0ee; }
+.dark .w-regex { --accent: #ff8cc2; --on-accent: #2a0616; --wash: #4d1a34; }
+
+.w-sql { --stage: #0c5c3b; --stage-ink: #f0fff6; --accent: #0b6b46; --on-accent: #ffffff; --wash: #d3f0e0; }
+.dark .w-sql { --accent: #69d3a2; --on-accent: #06281a; --wash: #14402e; }
+
+.w-api { --stage: #ff6a3d; --stage-ink: #1c0a04; --accent: #b03210; --on-accent: #ffffff; --wash: #ffe2d8; }
+.dark .w-api { --accent: #ff9470; --on-accent: #2b0c02; --wash: #4d2416; }
+
+.w-cron {
+  color-scheme: dark; --stage: #0b0f30; --stage-ink: #f1f2ff;
+  --bg: #0b0f30; --panel: #161b47; --sunk: #222859; --line: #414989; --ink: #f1f2ff; --soft: #b9bfeb; --accent: #ffb38a; --on-accent: #2b1006; --wash: #46375f;
+  --good: #8ff0c4; --good-wash: #154a4a; --warn: #ffd98f; --warn-wash: #4a3a2a; --bad: #ffb4aa; --bad-wash: #56263c;
+}
+.w-cron.world { background: linear-gradient(#0b0f30, #1b1d58 60%, #46306f 88%, #8d4a78); }
+
+/* JSON: blocks slide out from the root, one level after another. */
+.shape-block { position: absolute; overflow: hidden; border: 1px solid var(--panel); border-radius: 5px; text-align: left; transform-origin: left; animation: block 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both; animation-delay: calc(var(--d) * 90ms); }
+@keyframes block { from { opacity: 0; transform: translateX(-24px) scaleX(0.6); } }
+.shape-block:hover { outline: 3px solid var(--accent); outline-offset: -1px; z-index: 1; }
+.t-object { background: var(--ink); color: var(--panel); } .t-array { background: color-mix(in oklab, var(--ink) 74%, var(--panel)); color: var(--panel); }
+.t-string { background: #ffe359; color: #14120a; } .t-number { background: #9ad8ff; color: #14120a; } .t-boolean { background: #b5efa6; color: #14120a; } .t-null { background: #d9d4c3; color: #14120a; }
+
+/* JWT: a rubber stamp comes down on the pass. */
+.stamp { rotate: -9deg; border: 4px double currentColor; border-radius: 10px; animation: stamp 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both 0.25s; }
+@keyframes stamp { from { opacity: 0; scale: 2.2; } }
+
+/* Regex: matches are drawn on with a highlighter. */
+.w-regex .big-text .cm-editor { font-size: 1.2rem; }
+.w-regex .big-text .cm-scroller { line-height: 1.9; }
+.w-regex .cm-hit-0, .w-regex .cm-hit-1 { color: #1a0711; border-radius: 3px; padding: 0.1em 0; background: linear-gradient(var(--pen), var(--pen)) no-repeat 0 0 / 100% 100%; animation: pen 0.35s ease-out; }
+.w-regex .cm-hit-0 { --pen: #ffe14d; } .w-regex .cm-hit-1 { --pen: #7ff0c8; }
+@keyframes pen { from { background-size: 0 100%; } }
+
+/* Cron: every row is one day, from midnight to midnight. */
+.sky { background: linear-gradient(90deg, #12174a 0 14%, #5b4a94 21%, #ff9d7d 27%, #a9d6ff 36%, #7dbdfb 50%, #a9d0f5 66%, #ff9468 76%, #6a4591 83%, #12174a 91%); }
+.run { position: absolute; top: 50%; translate: -50% -50%; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #0b0f30, 0 0 12px 3px #fff9; }
+.run-many { position: absolute; inset-block: 32%; background: #fff; box-shadow: 0 0 0 1.5px #0b0f30; }
+.gone { opacity: 0.35; }
+
+/* SQL: rows are written into the ledger from the top down. */
+.ledger tbody tr { animation: ledger 0.3s ease-out both; animation-delay: calc(min(var(--n), 14) * 45ms); }
+@keyframes ledger { from { opacity: 0; transform: translateY(-8px); } }
+
+/* API: the request travels along the line and back. */
+.wire { height: 3px; background: repeating-linear-gradient(90deg, currentColor 0 8px, transparent 8px 16px); }
+.packet { position: absolute; top: 50%; left: 0; width: 1.1rem; height: 1.1rem; translate: -50% -50%; border-radius: 50%; background: var(--stage-ink); }
+.packet[data-state='busy'] { animation: packet 0.9s ease-in-out infinite alternate; }
+.packet[data-state='done'] { left: 0; transition: left 0.4s; }
+.packet[data-state='failed'] { left: 50%; transition: left 0.4s; }
+@keyframes packet { from { left: 0; } to { left: 100%; } }
