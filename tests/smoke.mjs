@@ -9,7 +9,7 @@ const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 
 
 const checks = {
   '/': async (p) => {
-    assert.equal(await p.locator('main li a').count(), 11)
+    assert.equal(await p.locator('main li a').count(), 12)
     await p.getByRole('button', { name: 'A prompt' }).click()
     await p.getByText('A prompt with 3 blanks').waitFor()
     await p.getByRole('button', { name: 'A risky query' }).click()
@@ -394,6 +394,117 @@ const checks = {
     await p.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('nope') })
     await p.getByText('x.json is not a JSON file').waitFor()
     await p.evaluate(() => scrollTo(0, 0))
+  },
+  '/architecture-diagram-builder': async (p) => {
+    const part = (name) => p.locator('.arch-canvas').getByRole('button', { name })
+    await p.getByText('Demo running').waitFor()
+    await p.waitForTimeout(1600)
+    if (shots) await p.screenshot({ path: `${shots}/arch-first.png` })
+    await part('Orders database, Cloud SQL').waitFor()
+    await part('Orders database, RDS. Down').waitFor({ timeout: 12000 })
+    if (shots) await p.waitForTimeout(500), await p.screenshot({ path: `${shots}/arch-fail.png` })
+    await p.keyboard.press('Shift')
+    await p.getByText('Demo running').waitFor({ state: 'hidden' })
+    assert.equal(await p.evaluate(() => localStorage.getItem('openutils:diagram')), null, 'the demo was saved')
+
+    // One click moves everything to another cloud, and undo brings it back.
+    await p.getByRole('button', { name: 'Google Cloud', exact: true }).click()
+    await part('New orders, Pub/Sub').waitFor()
+    await p.getByRole('button', { name: 'Undo' }).click()
+    await part('New orders, SQS').waitFor()
+    await p.getByRole('button', { name: 'Add Lambda' }).waitFor()
+
+    // What breaks.
+    await part(/^New orders/).click()
+    await p.getByRole('button', { name: 'If this fails' }).click()
+    await p.getByText('Send receipt would have nothing to do.').waitFor()
+    await part(/^Send receipt.*Idle/).waitFor()
+    await part(/^Orders,.*Affected/).waitFor()
+    if (shots) await p.waitForTimeout(400), await p.screenshot({ path: `${shots}/arch-pick.png`, fullPage: true })
+
+    // Drag a part onto an empty canvas, add another with a click, and connect them by dragging.
+    await p.getByLabel('Start from').selectOption('Empty canvas')
+    await p.getByRole('button', { name: 'Add Lambda' }).waitFor()
+    await p.getByRole('button', { name: 'Plain', exact: true }).click()
+    await p.getByRole('searchbox', { name: 'Find a part' }).fill('lambda')
+    const canvas = await p.locator('.arch-canvas').boundingBox()
+    const drag = async (from, to) => { await p.mouse.move(from.x, from.y); await p.mouse.down(); await p.mouse.move(to.x - 20, to.y, { steps: 4 }); await p.mouse.move(to.x, to.y); await p.mouse.up() }
+    const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 })
+    await drag(center(await p.getByRole('button', { name: 'Add Function' }).boundingBox()), { x: canvas.x + 200, y: canvas.y + 200 })
+    await part('Function').waitFor()
+    await p.getByRole('searchbox', { name: 'Find a part' }).fill('dynamo')
+    await p.getByRole('button', { name: 'Add Document database' }).click()
+    await part('Document database').waitFor()
+    await p.waitForTimeout(700)
+    await part('Function').hover()
+    await drag(center(await p.locator('[data-port=n1] circle').last().boundingBox()), center(await p.locator('[data-card=n2]').boundingBox()))
+    await part('Function. Calls Document database').waitFor()
+    assert.equal(await p.locator('g.arch-in:has(> [aria-label^="Line from"])').evaluate((g) => getComputedStyle(g).animationDelay), '0s', 'a new line should appear at once')
+
+    // Moving a part is one undo step, and the arrow keys work too.
+    const place = () => p.evaluate(() => { const m = document.querySelector('[data-card=n2]').closest('.arch-card').transform.baseVal[0].matrix; return [m.e, m.f] })
+    const was = await place()
+    const from = center(await p.locator('[data-card=n2]').boundingBox())
+    await drag(from, { x: from.x + 40, y: from.y + 90 })
+    assert.ok((await place())[1] > was[1] + 50, 'the part did not move')
+    await p.getByRole('button', { name: 'Undo' }).click()
+    assert.deepEqual(await place(), was, 'one undo should take back the whole drag')
+    await p.locator('[data-card=n2]').focus()
+    await p.keyboard.press('ArrowDown')
+    assert.deepEqual(await place(), [was[0], was[1] + 10])
+    await p.getByLabel('Name', { exact: true }).fill('<b>Users & co</b>')
+    await part('<b>Users & co</b>, Document database').waitFor()
+
+    // Pictures: no controls in the file, and the PNG really has something on it.
+    const grab = async (name) => { const [f] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name }).click()]); return readFile(await f.path()) }
+    const drawn = String(await grab('Save as SVG'))
+    assert.ok(drawn.includes('&lt;b&gt;Users &amp; co') && drawn.includes('data:font/woff2'), 'the SVG is missing its text or font')
+    assert.ok(!/data-ui|tabindex|animateMotion|arch-dots/.test(drawn), 'the SVG still has controls in it')
+    const png = await grab('Save picture')
+    if (shots) await (await import('node:fs/promises')).writeFile(`${shots}/arch-saved.png`, png)
+    assert.equal(png.subarray(1, 4).toString(), 'PNG')
+    const colors = await p.evaluate(async (b64) => {
+      const bmp = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))]))
+      const c = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d')
+      c.drawImage(bmp, 0, 0)
+      return new Set(new Uint32Array(c.getImageData(0, 0, bmp.width, bmp.height).data.buffer)).size
+    }, png.toString('base64'))
+    assert.ok(colors > 20, `the picture has only ${colors} colours`)
+    await p.getByText('Glad that helped').waitFor()
+    await p.getByRole('button', { name: 'Close' }).click()
+
+    // Kept after a reload, shared by link, saved and opened as a file.
+    await p.reload()
+    await part('<b>Users & co</b>, Document database').waitFor()
+    await p.getByRole('button', { name: 'Copy share link' }).click()
+    await p.getByText('Link copied').waitFor()
+    const other = await browser.newContext()
+    const guest = await other.newPage()
+    await guest.goto(await p.evaluate(() => navigator.clipboard.readText()))
+    await guest.getByRole('button', { name: '<b>Users & co</b>, Document database' }).waitFor()
+    assert.ok(!guest.url().includes('#'))
+    await other.close()
+    const json = await grab('Save as JSON')
+    await p.getByLabel('Start from').selectOption('Ask your documents')
+    await part(/^Find passages/).waitFor()
+    if (shots) await p.waitForTimeout(1600), await p.screenshot({ path: `${shots}/arch-docs.png` })
+    await p.locator('input[type=file]').setInputFiles({ name: 'd.json', mimeType: 'application/json', buffer: json })
+    await p.getByText('Opened Untitled.').waitFor()
+    await p.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('[]') })
+    await p.getByText('x.json is not a diagram').waitFor()
+
+    // Mermaid has to accept what this page writes, including the awkward name and a zone.
+    await p.getByLabel('Start from').selectOption('Online shop')
+    await part(/^Baskets/).click()
+    await p.getByLabel('Name', { exact: true }).fill('Baskets "#1" <b>')
+    await p.getByRole('button', { name: 'Write about it in Markdown Studio' }).click()
+    await p.waitForFunction(() => document.querySelector('.diagram svg')?.textContent.replace(/\s/g, '').includes('Baskets"#1"<b>(ElastiCache)'), null, { timeout: 15000 })
+    await p.goBack()
+    await part(/^Baskets/).waitFor()
+    await p.getByLabel('Start from').selectOption('Live delivery tracking')
+    await p.getByRole('button', { name: 'Dark paper' }).click()
+    await p.evaluate(() => scrollTo(0, 0))
+    await p.waitForTimeout(1500)
   },
   '/regex-playground': async (p) => {
     if (shots) await p.screenshot({ path: `${shots}/regex-first.png` })

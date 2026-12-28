@@ -1,44 +1,6 @@
 import css from './paper.css?raw'
+import { packFonts } from '../../lib/fonts'
 import { STYLES, type StyleId } from './styles'
-
-const base64 = (blob: Blob) =>
-  new Promise<string>((resolve, reject) => {
-    const r = new FileReader()
-    r.onload = () => resolve(String(r.result).split(',')[1])
-    r.onerror = () => reject(r.error)
-    r.readAsDataURL(blob)
-  })
-
-/** The fonts a style uses, packed into CSS. Only alphabets that the page has loaded are included. */
-async function fonts(style: StyleId): Promise<string> {
-  const wanted = STYLES.find((s) => s.id === style)!.families
-  const loaded = [...document.fonts].filter((f) => f.status === 'loaded')
-  const rules = [...document.styleSheets].flatMap((s) => {
-    try {
-      return [...s.cssRules]
-    } catch {
-      return []
-    }
-  })
-  const bare = (s: string) => s.replace(/["']/g, '')
-  const out = rules
-    .filter((r): r is CSSFontFaceRule => r instanceof CSSFontFaceRule)
-    .filter((r) => {
-      const family = bare(r.style.getPropertyValue('font-family'))
-      return wanted.includes(family) && loaded.some((f) =>
-        bare(f.family) === family && f.style === (r.style.getPropertyValue('font-style') || 'normal') && f.weight === r.style.getPropertyValue('font-weight') &&
-        f.unicodeRange.replace(/\s/g, '').toLowerCase() === (r.style.getPropertyValue('unicode-range') || 'U+0-10FFFF').replace(/\s/g, '').toLowerCase())
-    })
-    .map(async (r) => {
-      const src = r.style.getPropertyValue('src')
-      const url = /url\(["']?([^"')]+\.woff2)["']?\)/.exec(src)?.[1]
-      if (!url) return ''
-      const res = await fetch(new URL(url, r.parentStyleSheet?.href ?? location.href))
-      if (!res.ok) return ''
-      return r.cssText.replace(/src:[^;]+;/, `src: url(data:font/woff2;base64,${await base64(await res.blob())}) format("woff2");`)
-    })
-  return (await Promise.all(out)).join('\n')
-}
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
@@ -64,7 +26,7 @@ export async function standalone(paper: HTMLElement, title: string, style: Style
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <style>
-${await fonts(style).catch(() => '')}
+${await packFonts(STYLES.find((s) => s.id === style)!.families).catch(() => '')}
 *, ::before, ::after { box-sizing: border-box; }
 body { margin: 0; }
 .paper { min-height: 100vh; padding: clamp(1.5rem, 6vw, 5rem) max(1.25rem, calc(50vw - 23rem)); }

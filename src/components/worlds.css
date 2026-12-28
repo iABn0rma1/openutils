@@ -84,3 +84,28 @@ select.blank option { font-size: 1rem; background: var(--panel); }
 .compare { white-space: pre-wrap; overflow-wrap: anywhere; }
 .compare ins { background: var(--good-wash); color: var(--good); border-radius: 2px; }
 .compare del { background: var(--bad-wash); color: var(--bad); border-radius: 2px; }
+
+/* Architecture: cards land on the canvas, then traffic starts to flow. */
+.w-arch { --stage: #14c8b6; --stage-ink: #04211d; --accent: #00655b; --on-accent: #ffffff; --wash: #cdf5ef; }
+.dark .w-arch { --accent: #4be3d3; --on-accent: #04211d; --wash: #0f443d; }
+.arch-canvas { cursor: grab; touch-action: pan-y; user-select: none; }
+.arch-canvas:active { cursor: grabbing; }
+.arch-canvas[data-linking] { cursor: crosshair; }
+.arch-in { animation: arch-in 0.4s ease-out both; }
+/* One after another when the page opens. Anything added later appears at once. */
+.arch-canvas[data-opening] .arch-in { animation-delay: var(--wait, 0ms); }
+@keyframes arch-in { from { opacity: 0; } }
+.arch-pop { animation: arch-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; transform-box: fill-box; transform-origin: center; }
+@keyframes arch-pop { from { opacity: 0; transform: translateY(-26px) scale(0.85); } }
+.arch-swap { animation: arch-swap 0.45s ease-out; }
+@keyframes arch-swap { from { opacity: 0; transform: translateY(9px); } }
+.arch-pick { cursor: pointer; touch-action: none; outline: none; }
+.arch-pick:focus-visible { outline: 3px solid #ff5a36; outline-offset: 3px; border-radius: 12px; }
+.arch-body { cursor: move; transition: opacity 0.25s; }
+.arch-port { opacity: 0; cursor: crosshair; touch-action: none; transition: opacity 0.15s; }
+.arch-card:hover .arch-port, .arch-card[data-selected] .arch-port { opacity: 1; }
+.arch-card[data-state='quiet'] .arch-body { opacity: 0.4; }
+.arch-card[data-state='down'] .arch-body { opacity: 0.55; animation: arch-down 0.35s linear; }
+@keyframes arch-down { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.arch-badge { animation: arch-in 0.25s ease-out both; }
+.arch-broken { opacity: 0.35; }

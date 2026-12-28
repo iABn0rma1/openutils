@@ -11,7 +11,7 @@ export const site = {
   supportUrl: '',
 }
 
-export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api' | 'markdown' | 'mock' | 'design' | 'github' | 'prompt'
+export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api' | 'markdown' | 'mock' | 'design' | 'github' | 'prompt' | 'arch'
 
 export interface Tool {
   id: ToolId
@@ -66,6 +66,17 @@ export const tools: Tool[] = [
       'Write AI prompts once and reuse them with fill-in blanks. Keep a library, compare versions word by word, and export as Markdown or JSON. Free, no account.',
     lead: 'Keep your best AI prompts, fill in the blanks and copy the result.',
     sample: ['Explain {{topic}} to {{reader}}', 'Explain black holes to a ten-year-old'],
+  },
+  {
+    id: 'arch',
+    path: '/architecture-diagram-builder',
+    name: 'Architecture Diagram Builder',
+    short: 'Architecture',
+    title: 'Cloud Architecture Diagram Tool for AWS, Google and Azure',
+    description:
+      'Draw a cloud architecture diagram, switch it between AWS, Google Cloud and Azure, and see what breaks when a part fails. Export PNG, SVG or Mermaid. Free.',
+    lead: 'Connect the parts, switch clouds in one click and see what goes down with what.',
+    sample: ['Orders → Orders database', 'If the database stops, Orders and the shop go with it'],
   },
   {
     id: 'design',

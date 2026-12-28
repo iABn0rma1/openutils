@@ -11,6 +11,7 @@ Free developer tools that run in your browser. No account, no uploads.
 | [JSON Studio](https://openutils.vercel.app/json-studio) | See the shape of your data as a map, format, validate, minify, compare, explore as a tree, query with JSONPath, convert to CSV |
 | [Markdown Studio](https://openutils.vercel.app/markdown-studio) | Write Markdown as a finished page, with diagrams, a table maker, four styles, and PDF and HTML export |
 | [Prompt Studio](https://openutils.vercel.app/prompt-studio) | Keep AI prompts as templates with fill-in blanks, compare versions word by word, export as Markdown or JSON |
+| [Architecture Diagram Builder](https://openutils.vercel.app/architecture-diagram-builder) | Draw a system, switch it between AWS, Google Cloud and Azure, see what breaks when a part fails, export PNG, SVG, JSON or Mermaid |
 | [Design Toolkit](https://openutils.vercel.app/design-toolkit) | Turn one colour into a palette, gradient, readable text, shadow and corners, as CSS or Tailwind, and shrink SVG files |
 | [GitHub Profile Analyzer](https://openutils.vercel.app/github-profile-analyzer) | See any GitHub account as tree rings, with languages, activity and a score that shows its working |
 | [Mock API Generator](https://openutils.vercel.app/mock-api-generator) | Turn one JSON record into a working REST API, try it in the page and download it as a server |
@@ -61,7 +62,6 @@ The logic in each tool folder does not depend on React, so it can be tested and 
 
 Planned, roughly in this order. [Open an issue](https://github.com/iABn0rma1/openutils/issues/new/choose) to suggest something or argue for a different order.
 
-- Architecture Diagram Builder
 - Portfolio Generator
 - Focus Dashboard
 - Cloud Cost Estimator
