@@ -1,4 +1,4 @@
-import { hex, lch } from '../design/color'
+import { hex, lch } from '../design/color.js'
 import type { Profile, Repo } from './github'
 
 const DAY = 86_400_000
@@ -103,6 +103,45 @@ function score(user: Profile['user'], repos: Repo[], own: Repo[], stars: number,
     part('Sticks with things', 15, share(lasting) / 0.6, outOf(lasting, 'were worked on for over a month'), 'Return to an older project. Full points need 60% of them worked on for over a month.'),
     part('Used by others', 15, Math.log10(1 + stars) / 3, `${plural(stars, 'star')} on their own repositories`, 'Share your best project where its users are. Full points come at 1,000 stars.'),
   ]
+}
+
+export interface Highlight { title: string; text: string }
+const YEAR = 365.25 * DAY
+const leader = (repos: Repo[]) => {
+  const counts = new Map<string, number>()
+  for (const r of repos) if (r.language) counts.set(r.language, (counts.get(r.language) ?? 0) + 1)
+  const [first, second] = [...counts].sort((a, b) => b[1] - a[1])
+  return first && first[1] >= 2 && first[1] > (second?.[1] ?? 0) ? first[0] : null
+}
+
+/** What a friend would point out after reading the rings. Each one is left out when the numbers do not support it. */
+export function highlights({ own, years, stars, top }: Report): Highlight[] {
+  const out: Highlight[] = []
+  const active = years.filter((y) => y.repos.length)
+  const busiest = [...active].sort((a, b) => b.repos.length - a.repos.length)[0]
+  const tied = active.filter((y) => y.repos.length === busiest.repos.length).length > 1
+  if (active.length > 1 && busiest.repos.length > 2) out.push({ title: `${busiest.year} was the big year`, text: `${plural(busiest.repos.length, 'new repository', 'new repositories')}, ${tied ? 'not beaten in' : 'more than in'} any other year.` })
+
+  const life = (r: Repo) => Date.parse(r.pushed_at ?? r.created_at) - Date.parse(r.created_at)
+  const oldest = [...own].sort((a, b) => life(b) - life(a))[0]
+  if (oldest && life(oldest) >= 2 * YEAR) out.push({ title: `${oldest.name} is the long one`, text: `Started in ${oldest.created_at.slice(0, 4)}, with pushes for more than ${plural(Math.floor(life(oldest) / YEAR), 'year')} after that.` })
+
+  // The first and the second half of the active years, so one odd project does not decide it.
+  const half = Math.floor(active.length / 2)
+  const before = leader(active.slice(0, half).flatMap((y) => y.repos))
+  const after = leader(active.slice(-half || active.length).flatMap((y) => y.repos))
+  if (half && before && after && before !== after) out.push({ title: `From ${before} to ${after}`, text: `Early projects were mostly ${before}. Recent ones are mostly ${after}.` })
+
+  if (top[0] && stars >= 20) {
+    const share = Math.round((top[0].stargazers_count / stars) * 100)
+    out.push(share >= 40 && own.length > 1
+      ? { title: `${top[0].name} leads the way`, text: `It holds ${share}% of all the stars on this account.` }
+      : { title: 'More than one hit', text: own.length > 1 ? `The best-known project holds only ${share}% of the stars. The rest are spread out.` : `${plural(stars, 'star')} from a single project.` })
+  }
+
+  const gap = active.slice(1).map((y, i) => ({ back: y.year, quiet: y.year - active[i].year - 1 })).sort((a, b) => b.quiet - a.quiet)[0]
+  if (gap?.quiet >= 1) out.push({ title: `Back in ${gap.back}`, text: `New projects again after ${gap.quiet === 1 ? 'a year' : `${gap.quiet} years`} without one.` })
+  return out.slice(0, 4)
 }
 
 /** The changes worth the most points. */

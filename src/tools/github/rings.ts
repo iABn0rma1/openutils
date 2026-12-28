@@ -23,7 +23,7 @@ const angleOf = (iso: string) => {
 }
 
 /** One ring per year, wider in years with more repositories. The same name always grows the same shape. */
-export function grow(login: string, years: Year[]): { rings: Ring[]; dots: Dot[] } {
+export function grow(login: string, years: Year[], points = 96): { rings: Ring[]; dots: Dot[] } {
   const random = chance(seedOf(login))
   const phase = [2, 3, 5, 9].map((k, i) => ({ k, a: [0.02, 0.014, 0.007, 0.003][i] * (0.6 + random() * 0.8), p: random() * 7, drift: random() * 0.5 - 0.25 }))
   const weights = years.map((y) => 1 + 1.7 * Math.sqrt(y.repos.length))
@@ -34,7 +34,7 @@ export function grow(login: string, years: Year[]): { rings: Ring[]; dots: Dot[]
     const r = radius * (1 + phase.reduce((s, h) => s + h.a * Math.sin(h.k * angle + h.p + h.drift * t), 0))
     return { x: SIZE / 2 + r * Math.sin(angle), y: SIZE / 2 - r * Math.cos(angle) }
   }
-  const line = (radius: number) => `M${Array.from({ length: 96 }, (_, i) => { const p = at(radius, (i / 96) * 2 * Math.PI); return `${p.x.toFixed(1)} ${p.y.toFixed(1)}` }).join('L')}Z`
+  const line = (radius: number) => `M${Array.from({ length: points }, (_, i) => { const p = at(radius, (i / points) * 2 * Math.PI); return `${p.x.toFixed(1)} ${p.y.toFixed(1)}` }).join('L')}Z`
 
   let inner = HEART
   const dots: Dot[] = []
@@ -42,7 +42,8 @@ export function grow(login: string, years: Year[]): { rings: Ring[]; dots: Dot[]
     const width = weights[i] * unit
     const outer = inner + width
     const lines = Math.min(5, Math.floor(width / 9))
-    y.repos.forEach((repo) => {
+    // Oldest first, so a dot stays where it is when GitHub answers in another order.
+    ;[...y.repos].sort((a, b) => a.created_at.localeCompare(b.created_at)).forEach((repo) => {
       const r = Math.min(13, 2.8 + Math.log10(1 + repo.stargazers_count) * 1.9)
       const room = Math.max(0, width / 2 - r - 1)
       const p = at(inner + width / 2 + (random() * 2 - 1) * room, angleOf(repo.created_at))

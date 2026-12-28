@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Shell, Title } from '../../components/Layout'
-import { toolById } from '../../site'
+import { toolById, type View } from '../../site'
 import { SupportBand, Thanks, useThanks } from '../../components/Support'
 import { CopyButton, Note } from '../../components/ui'
 import { readShare } from '../../lib/share'
@@ -8,20 +8,23 @@ import { recall, remember } from './cache'
 import { drawCard } from './card'
 import { EXAMPLE } from './example'
 import { fetchProfile, GitHubError, readName, type Profile } from './github'
-import { advice, analyze, plural, type Report } from './report'
+import { GUIDES } from './guides'
+import { advice, analyze, highlights, plural, type Report } from './report'
 import './rings.css'
 import { Trunk } from './Trunk'
+import { Widget } from './WidgetMaker'
 
 const TRY = ['torvalds', 'sindresorhus', 'yyx990803']
 const short = (n: number) => (n < 10_000 ? n.toLocaleString('en-US') : Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n))
 const date = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
-export default function GitHubProfileAnalyzer() {
+export default function GitHubProfileAnalyzer({ view }: { view?: View }) {
   const [profile, setProfile] = useState<Profile>(EXAMPLE)
   const [text, setText] = useState('')
   const [waiting, setWaiting] = useState('')
   const [problem, setProblem] = useState('')
   const [only, setOnly] = useState('')
+  const box = useRef<HTMLInputElement>(null)
   const running = useRef<AbortController>(undefined)
   const thanks = useThanks()
   const report = useMemo(() => analyze(profile), [profile])
@@ -82,16 +85,20 @@ export default function GitHubProfileAnalyzer() {
     thanks.show()
   }
 
+  const widget = (
+    <Widget profile={profile} report={report} example={example} onCopied={thanks.show}
+      onType={() => { box.current?.scrollIntoView({ block: 'center' }); box.current?.focus({ preventScroll: true }) }} />
+  )
   return (
-    <Shell current="github">
-      <section aria-label="GitHub Profile Analyzer" className="grove">
+    <Shell current="github" view={view}>
+      <section aria-label={(view ?? toolById('github')).name} className="grove">
         <div className="mx-auto grid max-w-[92rem] grid-cols-1 items-center gap-x-12 gap-y-8 px-4 py-8 sm:px-6 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
           <div>
-            <Title page={toolById('github')} className="text-sm text-soft" />
+            <Title page={view ?? toolById('github')} className="text-sm text-soft" />
             {example ? (
               <>
-                <p className="mt-3 text-5xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl">Code grows in rings. See yours.</p>
-                <p className="mt-5 max-w-lg text-lg leading-relaxed text-soft">Each ring is a year on GitHub. Each dot is a project, placed by the month it began. Type a username and watch it grow.</p>
+                <p className="mt-3 text-5xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl">{view?.headline ?? 'Code grows in rings. See yours.'}</p>
+                <p className="mt-5 max-w-lg text-lg leading-relaxed text-soft">{view?.lead ?? 'Each ring is a year on GitHub. Each dot is a project, placed by the month it began. Type a username and watch it grow.'}</p>
               </>
             ) : (
               <div className="mt-4 flex items-center gap-4">
@@ -103,8 +110,8 @@ export default function GitHubProfileAnalyzer() {
               </div>
             )}
             <form className="mt-7 flex max-w-lg gap-2" onSubmit={(e) => (e.preventDefault(), open(text))}>
-              <input aria-label="GitHub username" value={text} onChange={(e) => setText(e.target.value)} onFocus={(e) => e.target.select()} placeholder="username" spellCheck={false} autoComplete="off" autoCapitalize="off" className="field h-14 min-w-0 flex-1 px-4 text-lg font-semibold" />
-              <button type="submit" className="btn btn-main h-14 px-6 text-base font-bold" disabled={!!waiting}>{waiting ? 'Reading…' : 'Read the rings'}</button>
+              <input ref={box} aria-label="GitHub username" value={text} onChange={(e) => setText(e.target.value)} onFocus={(e) => e.target.select()} placeholder="username" spellCheck={false} autoComplete="off" autoCapitalize="off" className="field h-14 min-w-0 flex-1 px-4 text-lg font-semibold" />
+              <button type="submit" className="btn btn-main h-14 px-6 text-base font-bold" disabled={!!waiting}>{waiting ? 'Reading…' : view ? 'Make my widget' : 'Read the rings'}</button>
             </form>
             <div className="mt-3 max-w-lg text-sm text-soft" role="status">
               {problem ? <Note tone="bad">{problem}</Note> : waiting ? `Asking GitHub about ${waiting}` : ''}
@@ -113,7 +120,7 @@ export default function GitHubProfileAnalyzer() {
               Or try {TRY.map((t) => <button key={t} type="button" className="min-h-8 font-semibold text-ink underline decoration-line underline-offset-4 hover:decoration-ink" onClick={() => open(t)}>{t}</button>)}
             </p>
             <Facts report={report} followers={user.followers} />
-            <div className="mt-6">
+            {!view && <div className="mt-6">
               <div role="group" aria-label="Show one language" className="flex flex-wrap gap-1.5">
                 {report.languages.map((l) => (
                   <button key={l.name} type="button" aria-pressed={only === l.name} onClick={() => setOnly(only === l.name ? '' : l.name)} className="flex min-h-9 items-center gap-2 rounded-md border border-line px-3 text-sm font-medium hover:border-soft aria-pressed:border-ink aria-pressed:bg-sunk">
@@ -121,21 +128,41 @@ export default function GitHubProfileAnalyzer() {
                   </button>
                 ))}
               </div>
-            </div>
+            </div>}
             <div className="mt-7 flex flex-wrap items-center gap-2">
               {example ? <p className="text-sm text-soft">This is an example. {user.name} is not a real person.</p> : (
                 <>
-                  <button type="button" className="btn btn-main min-h-11 px-4 font-bold" onClick={saveImage}>Save as picture</button>
+                  {view ? <a className="btn min-h-11 px-4" href={`${toolById('github').path}#user=${user.login}`}>See the full report</a> : <a className="btn btn-main min-h-11 px-4 font-bold" href="#widget" onClick={(e) => (e.preventDefault(), document.getElementById('widget')!.scrollIntoView({ behavior: 'smooth' }))}>Add to my GitHub profile</a>}
+                  <button type="button" className="btn min-h-11 px-4" onClick={saveImage}>Save as picture</button>
                   <CopyButton className="btn min-h-11 px-4" text={() => `${location.origin}${location.pathname}#user=${user.login}`} label="Copy link" onCopied={thanks.show} />
                 </>
               )}
             </div>
           </div>
-          <Trunk login={user.login} report={report} only={only} waiting={!!waiting} />
+          {view ? widget : <Trunk login={user.login} report={report} only={only} waiting={!!waiting} />}
         </div>
         {thanks.open && <Thanks title="Ready to share" name="GitHub Profile Analyzer" onClose={thanks.close} />}
       </section>
-      <Details profile={profile} report={report} />
+      {view ? (
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SupportBand color="#2a1a10">No account, no token to paste, no GitHub sign-in.</SupportBand>
+          <div className="prose-tool mt-20 max-w-2xl">{GUIDES[view.path]}</div>
+        </div>
+      ) : (
+        <>
+          <Highlights report={report} />
+          <section id="widget" aria-label="Widget for your GitHub profile" className="grove mt-16 scroll-mt-4">
+            <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-x-14 gap-y-8 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+              <div className="lg:sticky lg:top-8">
+                <h2 className="text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl">Wear your rings on your profile.</h2>
+                <p className="mt-4 max-w-md text-lg leading-relaxed text-soft">A living picture for your GitHub README. It grows when you do, and matches light and dark mode.</p>
+              </div>
+              {widget}
+            </div>
+          </section>
+          <Details profile={profile} report={report} />
+        </>
+      )}
     </Shell>
   )
 }
@@ -146,6 +173,19 @@ function Facts({ report, followers }: { report: Report; followers: number }) {
     <dl className="mt-7 flex flex-wrap gap-x-8 gap-y-4">
       {facts.map(([n, what]) => <div key={what} className="flex flex-col-reverse"><dt className="text-sm text-soft">{what}</dt><dd className="text-3xl font-extrabold tracking-tight">{n}</dd></div>)}
     </dl>
+  )
+}
+
+function Highlights({ report }: { report: Report }) {
+  const found = highlights(report)
+  if (!found.length) return null
+  return (
+    <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
+      <h2 className="text-2xl font-extrabold tracking-tight">What the rings say</h2>
+      <ul className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-x-10 gap-y-8">
+        {found.map((h) => <li key={h.title}><p className="text-2xl leading-tight font-extrabold tracking-tight text-accent wrap-anywhere">{h.title}</p><p className="mt-2 leading-relaxed text-soft wrap-anywhere">{h.text}</p></li>)}
+      </ul>
+    </section>
   )
 }
 
@@ -252,7 +292,7 @@ function Details({ profile, report }: { profile: Profile; report: Report }) {
         <h2>Why there is no contribution calendar</h2>
         <p>GitHub only gives that out to apps you sign in to. This page asks for no sign-in, so it shows what is public: the last 300 events at most, from the last 90 days.</p>
         <h2>Where the data goes</h2>
-        <p>Your browser asks GitHub directly and works out the report itself. Nothing passes through a server of ours. Reports stay in this tab for an hour, because GitHub limits how often one network can ask.</p>
+        <p>Your browser asks GitHub directly and works out the report itself, so what you look up never reaches a server of ours. The widget is the exception: GitHub loads that picture from our server, which reads the same public numbers for the username in its address. Reports stay in this tab for an hour, because GitHub limits how often one network can ask.</p>
       </div>
     </div>
   )

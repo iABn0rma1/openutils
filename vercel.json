@@ -5,6 +5,7 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [{ "source": "/card/:name.svg", "destination": "/api/card?user=:name" }],
   "headers": [
     {
       "source": "/(.*)",

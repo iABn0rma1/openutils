@@ -279,6 +279,12 @@ export const views: View[] = [
     headline: 'Smaller file. Same picture. Proven.', lead: 'Drop an SVG here. Slide across the picture to compare the two.',
   },
   {
+    path: '/github-profile-widget', tool: 'github', start: 'widget', name: 'GitHub Profile Widget', what: 'a stats card for your README',
+    title: 'GitHub README Stats Card and Profile Widget',
+    description: 'Add a stats card to your GitHub profile README: stars, repositories and languages, drawn as tree rings. Updates itself. Free, with no token or sign-in.',
+    headline: 'Put your years on your profile.', lead: 'A stats card for your GitHub README, drawn as tree rings. Type your username, copy the code, paste it. It updates itself.',
+  },
+  {
     path: '/sql-formatter', tool: 'sql', start: 'explain', name: 'SQL Formatter', what: 'beautify SQL online',
     title: 'SQL Formatter: Beautify SQL Queries Online',
     description: 'Format SQL online for PostgreSQL, MySQL, SQLite and SQL Server. See what the query does in plain language and catch common mistakes. Free, nothing is uploaded.',

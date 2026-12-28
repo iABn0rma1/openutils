@@ -10,7 +10,7 @@ const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 
 const checks = {
   '/': async (p) => {
     assert.equal(await p.locator('main li a:has(h3)').count(), 13)
-    assert.equal(await p.locator('main li p > a').count(), 11)
+    assert.equal(await p.locator('main li p > a').count(), 12)
     assert.equal(await p.getByRole('heading', { level: 1 }).textContent(), 'Free online developer tools')
     await p.getByRole('button', { name: 'A prompt' }).click()
     await p.getByText('A prompt with 3 blanks').waitFor()
@@ -304,6 +304,10 @@ const checks = {
     await p.getByRole('button', { name: 'Close' }).click()
     await p.getByRole('button', { name: 'Copy link' }).click()
     assert.ok((await p.evaluate(() => navigator.clipboard.readText())).endsWith('/github-profile-analyzer#user=Ada-L'))
+    await p.getByRole('link', { name: 'Add to my GitHub profile' }).click()
+    assert.equal(await p.locator('#widget img').count(), 2)
+    await p.locator('#widget').getByRole('button', { name: 'Copy the code' }).click()
+    assert.match(await p.evaluate(() => navigator.clipboard.readText()), /<picture>[^]*\/card\/Ada-L\.svg\?name=Ada&amp;s=1_/)
     const before = asked
     await p.reload()
     await p.getByText('@Ada-L').waitFor()
@@ -689,6 +693,31 @@ const checks = {
 // Pages about one job open the tool ready for it.
 const tool = (p, name) => p.getByRole('group', { name: 'Tools' }).getByRole('button', { name, exact: true, pressed: true })
 Object.assign(checks, {
+  '/github-profile-widget': async (p) => {
+    await p.getByRole('button', { name: 'Make mine' }).click()
+    assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'GitHub username')
+    const cors = { 'access-control-allow-origin': '*', 'access-control-expose-headers': '*' }
+    await p.route('https://avatars.githubusercontent.com/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>' }))
+    await p.route('https://api.github.com/**', (r) => r.fulfill({ headers: cors, json: /events/.test(r.request().url()) ? [] : /repos/.test(r.request().url())
+      ? [{ id: 1, name: 'one', html_url: 'https://github.com/bo/one', created_at: '2025-03-01T00:00:00Z', pushed_at: '2025-05-01T00:00:00Z', stargazers_count: 7, forks_count: 0, language: 'Go', topics: [], fork: false }]
+      : { login: 'bo', name: 'Bo', avatar_url: 'https://avatars.githubusercontent.com/u/1', html_url: 'https://github.com/bo', public_repos: 1, followers: 1, created_at: '2024-02-01T00:00:00Z' } }))
+    await p.keyboard.type('bo')
+    await p.keyboard.press('Enter')
+    await p.getByText('Create a repository').waitFor()
+    await p.getByRole('button', { name: 'Rings only' }).click()
+    await p.getByRole('button', { name: 'Dark', exact: true }).click()
+    await p.getByRole('button', { name: 'See the code' }).click()
+    const code = await p.getByRole('textbox', { name: 'Code for your README' }).inputValue()
+    assert.match(code, /card\/bo\.svg\?look=rings&amp;name=Bo&amp;s=1_/)
+    assert.ok(await p.locator('figure img').evaluate((i) => i.decode().then(() => i.naturalWidth)) === 320)
+    // The picture itself comes from the server, which only the deployed site has.
+    if (!base.includes('localhost')) {
+      const r = await p.request.get(base + new URL(/src="([^"]+)"/.exec(code)[1].replaceAll('&amp;', '&')).href.replace('https://openutils.vercel.app', ''))
+      assert.equal(r.status(), 200)
+      assert.match(r.headers()['content-type'], /svg/)
+      assert.match(await r.text(), /class="r"/)
+    }
+  },
   '/json-diff': async (p) => {
     await p.getByText('2 differences').waitFor()
     await p.getByRole('link', { name: 'JSON Studio' }).first().waitFor()
@@ -747,7 +776,7 @@ async function readable(page, path) {
   assert.equal((await page.request.get(base + new URL(r.image).pathname)).status(), 200, 'no preview picture')
   assert.ok(r.h1?.trim(), 'no heading')
   assert.ok(path === '/' ? r.data[0]['@type'] === 'WebSite' : r.data[1].itemListElement.at(-1).item.endsWith(path))
-  assert.equal(r.dead, 24)
+  assert.equal(r.dead, 25)
 }
 
 async function visit(path, check) {
@@ -755,6 +784,9 @@ async function visit(path, check) {
   const page = await context.newPage()
   page.setDefaultTimeout(8000)
   const problems = []
+  const waiting = new Set()
+  page.on('request', (r) => waiting.add(r))
+  for (const e of ['requestfinished', 'requestfailed']) page.on(e, (r) => waiting.delete(r))
   page.on('pageerror', (e) => problems.push(String(e)))
   page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text()))
   try {
@@ -781,7 +813,7 @@ async function visit(path, check) {
     console.log(`ok    ${path}`)
     return true
   } catch (e) {
-    console.log(`FAIL  ${path}\n${e.message}\n${problems.join('\n')}`)
+    console.log(`FAIL  ${path}\n${e.message}\n${problems.join('\n')}${waiting.size ? `\nstill loading: ${[...waiting].map((r) => r.url()).join(' ')}` : ''}`)
     if (shots) await page.screenshot({ path: `${shots}/fail${path.replace('/', '-')}.png` })
     return false
   } finally {

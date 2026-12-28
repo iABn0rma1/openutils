@@ -1,5 +1,6 @@
 // Takes the preview picture of every page, and the icons. Needs the preview server and Chrome.
 // Usage: node scripts/og.mjs [base URL]. Run it again after a page changes its first view.
+// ONLY=page,page limits it to those pages.
 import { mkdir, readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 
@@ -7,7 +8,8 @@ const base = process.argv[2] ?? 'http://localhost:4173'
 await mkdir('public/og', { recursive: true })
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 'chrome' })
 const paths = [...(await (await fetch(`${base}/sitemap.xml`)).text()).matchAll(/<loc>https:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((m) => m[1])
-const queue = [...paths]
+const only = process.env.ONLY?.split(',')
+const queue = paths.filter((p) => !only || only.includes(p.slice(1) || 'home'))
 await Promise.all(Array.from({ length: 5 }, async () => {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' })
   for (let path; (path = queue.shift()); ) {

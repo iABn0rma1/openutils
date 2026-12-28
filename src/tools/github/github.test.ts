@@ -103,6 +103,7 @@ describe('rings', () => {
       expect(Math.max(...all.at(-1)!)).toBeLessThan(SIZE / 2)
     }
   })
+  it('does not depend on the order GitHub answers in', () => expect(grow('a', r.years.map((y) => ({ ...y, repos: [...y.repos].reverse() })))).toEqual(grow('a', r.years)))
   it('puts January at the top and July at the bottom', () => {
     const y = (created_at: string) => grow('a', [{ year: 2026, repos: [repo({ created_at })], stars: 0 }]).dots[0].y
     expect(y('2026-01-01T00:00:00Z')).toBeLessThan(SIZE / 2 - 50)
