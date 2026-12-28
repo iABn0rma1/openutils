@@ -67,4 +67,4 @@ Planned, roughly in this order. [Open an issue](https://github.com/iABn0rma1/ope
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Released under the [MIT License](LICENSE).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Released under the [MIT License](LICENSE), except the [AWS Architecture Icons](src/tools/arch/aws/README.md), which belong to Amazon Web Services and are shared under CC BY-ND 2.0.

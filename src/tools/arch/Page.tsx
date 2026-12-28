@@ -6,6 +6,7 @@ import { useTour } from '../../lib/hooks'
 import { openTool, readShare } from '../../lib/share'
 import { toolById } from '../../site'
 import { CLOUDS, FAMILIES, lacks, PART_IDS, PARTS, serviceName, type Cloud, type Family, type PartId } from './catalog'
+import { LICENCE, official, SOURCE } from './official'
 import { Drawing, FONT, Icon, PAPERS, type State } from './Drawing'
 import { blank, bounds, connect, freeSpot, freshId, GRID, H, impact, inside, isFull, nameOf, readDiagram, remove, snap, toMermaid, W, type Box, type Diagram, type Item, type Line, type Zone } from './model'
 import { toPng, toSvg } from './picture'
@@ -348,7 +349,7 @@ export default function ArchitectureBuilder() {
                     <h2 className="px-3 py-1 text-sm text-soft">{FAMILIES[f].name}</h2>
                     {mine.map((p) => (
                       <button key={p} type="button" title={PARTS[p].any} aria-label={`Add ${serviceName(p, cloud)}`} onPointerDown={(e) => lift(e, p)} onClick={() => add(p)} className="flex min-h-10 w-full items-center gap-2.5 px-3 py-1 text-left text-sm font-medium -outline-offset-2 hover:bg-wash">
-                        <span className="grid size-7 shrink-0 place-items-center rounded" style={{ background: FAMILIES[f].color }}><Icon part={p} size={17} /></span>
+                        <Icon part={p} cloud={cloud} size={28} />
                         {serviceName(p, cloud)}
                       </button>
                     ))}
@@ -450,8 +451,9 @@ export default function ArchitectureBuilder() {
         <button type="button" className="btn" disabled={!doc.items.length} onClick={() => (flush(), openTool(toolById('markdown').path, { text: `# ${doc.title}\n\n\`\`\`mermaid\n${toMermaid(doc)}\n\`\`\`\n` }))}>Write about it in Markdown Studio</button>
         <ShareButton state={() => ({ diagram: JSON.stringify(doc) })} />
       </div>
+      {(cloud === 'aws' || doc.items.some((i) => official(i.part, i.cloud))) && <p className="mt-3 text-sm text-(--stage-ink)"><a className="underline underline-offset-2" href={SOURCE} target="_blank" rel="noopener">AWS Architecture Icons</a> © Amazon Web Services, <a className="underline underline-offset-2" href={LICENCE} target="_blank" rel="noopener">CC BY-ND 2.0</a></p>}
       {message && <div className="mt-3"><Note tone={message.tone}>{message.text}</Note></div>}
-      {ghost && <div className="pointer-events-none fixed z-50 flex -translate-1/2 items-center gap-2 rounded-lg bg-panel p-2 pr-4 text-sm font-bold shadow-2xl" style={{ left: ghost.x, top: ghost.y }}><span className="grid size-8 place-items-center rounded" style={{ background: FAMILIES[PARTS[ghost.part].family].color }}><Icon part={ghost.part} size={19} /></span>{serviceName(ghost.part, cloud)}</div>}
+      {ghost && <div className="pointer-events-none fixed z-50 flex -translate-1/2 items-center gap-2 rounded-lg bg-panel p-2 pr-4 text-sm font-bold shadow-2xl" style={{ left: ghost.x, top: ghost.y }}><Icon part={ghost.part} cloud={cloud} size={32} />{serviceName(ghost.part, cloud)}</div>}
     </ToolPage>
   )
 }
@@ -491,8 +493,12 @@ function Docs() {
       </p>
       <h2>Are these the official icons?</h2>
       <p>
-        No. The icons are drawn for this tool, and each shows what a part does rather than who sells it. This site is not connected to Amazon, Google or Microsoft, and the
-        service names belong to them.
+        On AWS, yes. Amazon shares its <a href={SOURCE}>architecture icons</a> under <a href={LICENCE}>a licence</a> that allows anyone to pass them on unchanged, with credit. If you publish
+        an exported diagram, keep a credit such as "AWS Architecture Icons, CC BY-ND 2.0" near it.
+      </p>
+      <p>
+        On Google Cloud and Azure, no. Google does not say whether other sites may host its icons, and Microsoft allows them in diagrams and documentation but not clearly in tools like this
+        one. Those icons, and the plain ones, are drawn for this site and show what a part does. This site is not connected to Amazon, Google or Microsoft, and the service names belong to them.
       </p>
       <h2>Where is my diagram kept?</h2>
       <p>

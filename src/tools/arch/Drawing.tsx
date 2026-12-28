@@ -1,6 +1,7 @@
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
 import { FAMILIES, PARTS, serviceName, type Cloud } from './catalog'
 import { H, nameOf, W, type Diagram, type Item, type Line } from './model'
+import { official } from './official'
 import { labelSpot, pathLength, route, shorten, TEXT, toPath, type Point } from './route'
 
 // Colours are written into the drawing itself, so the saved picture looks the same as the page.
@@ -79,10 +80,17 @@ function Wire({ l, points, c, k, broken, selected, traffic, label, focus, onGrab
   )
 }
 
-export function Icon({ part, size, x = 0, y = 0 }: { part: Item['part']; size: number; x?: number; y?: number }) {
+/** The provider's own icon where its licence allows, and ours everywhere else. */
+export function Icon({ part, cloud, size, x = 0, y = 0 }: { part: Item['part']; cloud: Cloud; size: number; x?: number; y?: number }) {
+  const theirs = official(part, cloud)
   return (
-    <svg x={x} y={y} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d={PARTS[part].icon} fill="none" stroke="#ffffff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+    <svg x={x} y={y} width={size} height={size} viewBox="0 0 46 46" aria-hidden="true" className="shrink-0">
+      {theirs ? <image href={theirs} width={46} height={46} /> : (
+        <>
+          <rect width={46} height={46} rx={8} fill={FAMILIES[PARTS[part].family].color} />
+          <path d={PARTS[part].icon} transform="translate(8 8) scale(1.25)" fill="none" stroke="#ffffff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      )}
     </svg>
   )
 }
@@ -100,8 +108,7 @@ function Card({ i, k, cloud, c, selected, state, calls, focus, onGrab }: {
           <title>{name === service ? name : `${name} (${service})`}</title>
           {selected && <rect data-ui="" x={-5} y={-5} width={W + 10} height={H + 10} rx={15} fill="none" stroke="#14c8b6" strokeWidth={4} />}
           <rect width={W} height={H} rx={11} fill={c.card} stroke={c.edge} strokeWidth={1.5} />
-          <rect x={9} y={9} width={H - 18} height={H - 18} rx={8} fill={FAMILIES[PARTS[i.part].family].color} />
-          <Icon part={i.part} x={17} y={17} size={H - 34} />
+          <Icon part={i.part} cloud={cloud} x={9} y={9} size={H - 18} />
           {name === service ? (
             <text key={service} className="arch-swap" x={H + 1} y={H / 2 + 5} fontSize={14} fontWeight={700} fill={c.ink}>{shorten(name, TEXT, 14)}</text>
           ) : (

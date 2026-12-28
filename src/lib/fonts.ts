@@ -1,4 +1,4 @@
-const base64 = (blob: Blob) =>
+export const base64 = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
     const r = new FileReader()
     r.onload = () => resolve(String(r.result).split(',')[1])

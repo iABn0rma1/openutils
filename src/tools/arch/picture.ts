@@ -1,5 +1,6 @@
-import { packFonts } from '../../lib/fonts'
+import { base64, packFonts } from '../../lib/fonts'
 import { FONT, PAPERS } from './Drawing'
+import { CREDIT } from './official'
 import { bounds, type Diagram } from './model'
 
 const NS = 'http://www.w3.org/2000/svg'
@@ -20,6 +21,14 @@ export async function toSvg(svg: SVGSVGElement, d: Diagram): Promise<{ text: str
   copy.setAttribute('width', String(box.w))
   copy.setAttribute('height', String(box.h))
   copy.setAttribute('font-family', FONT)
+  // A saved picture has to work anywhere, so the icons go into the file itself.
+  const icons = [...copy.querySelectorAll('image')]
+  const packed = new Map(await Promise.all([...new Set(icons.map((e) => e.getAttribute('href')!))].map(async (href) => {
+    const res = await fetch(href)
+    if (!res.ok) throw new Error(`An icon did not load (${res.status})`)
+    return [href, `data:image/png;base64,${await base64(await res.blob())}`] as const
+  })))
+  icons.forEach((e) => e.setAttribute('href', packed.get(e.getAttribute('href')!)!))
   const add = (name: string, attrs: Record<string, string | number>, text = '') => {
     const e = document.createElementNS(NS, name)
     for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v))
@@ -27,7 +36,7 @@ export async function toSvg(svg: SVGSVGElement, d: Diagram): Promise<{ text: str
     return e
   }
   const fonts = await packFonts(['Schibsted Grotesk Variable']).catch(() => '')
-  copy.prepend(add('title', {}, d.title), add('style', {}, fonts), add('rect', { x: box.x, y: box.y, width: box.w, height: box.h, fill: PAPERS[d.paper].paper }))
+  copy.prepend(add('title', {}, d.title), ...(icons.length ? [add('metadata', {}, CREDIT)] : []), add('style', {}, fonts), add('rect', { x: box.x, y: box.y, width: box.w, height: box.h, fill: PAPERS[d.paper].paper }))
   return { text: new XMLSerializer().serializeToString(copy), w: box.w, h: box.h }
 }
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { contrast } from '../design/color'
 import { FAMILIES, lacks, PART_IDS, serviceName } from './catalog'
 import { blank, boxOf, connect, freeSpot, freshId, H, impact, inside, readDiagram, remove, toMermaid, W, type Diagram, type Item } from './model'
+import { official } from './official'
 import { labelSpot, pathLength, route, shorten, TEXT, toPath } from './route'
 import { STARTERS } from './starters'
 
@@ -9,6 +10,12 @@ const item = (id: string, x: number, y: number): Item => ({ id, part: 'server', 
 const graph = (ids: string, ...links: string[]): Diagram => ({ ...blank(), items: [...ids].map((id, i) => item(id, i * 300, 0)), lines: links.map((l, i) => ({ id: `l${i}`, from: l[0], to: l[1], label: '', dashed: false })) })
 
 describe('parts', () => {
+  it('has an official icon for every AWS service, and for nothing else', () => {
+    for (const p of PART_IDS) {
+      expect(!!official(p, 'aws'), p).toBe(serviceName(p, 'aws') !== serviceName(p, 'any'))
+      for (const c of ['any', 'gcp', 'azure'] as const) expect(official(p, c)).toBeUndefined()
+    }
+  })
   it('has readable colours', () => { for (const f of Object.values(FAMILIES)) expect(contrast('#ffffff', f.color), f.name).toBeGreaterThanOrEqual(4.5) })
   it('names every part on every cloud, or says it has no match', () => {
     for (const id of PART_IDS) for (const c of ['any', 'aws', 'gcp', 'azure'] as const) expect(serviceName(id, c)).toBeTruthy()

@@ -414,6 +414,22 @@ const checks = {
     await part('New orders, SQS').waitFor()
     await p.getByRole('button', { name: 'Add Lambda' }).waitFor()
 
+    // AWS shows its own icons, and they travel inside the saved picture. Other clouds use ours.
+    await p.getByRole('link', { name: 'CC BY-ND 2.0' }).first().waitFor()
+    assert.ok(await p.locator('.arch-canvas image').count() > 5)
+    assert.ok(await p.evaluate(async () => (await Promise.all([...document.querySelectorAll('.arch-canvas image')].map(async (e) => { const i = new Image(); i.src = e.getAttribute('href'); await i.decode(); return i.naturalWidth }))).every((w) => w === 64)), 'an AWS icon did not load')
+    const [aws] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Save as SVG' }).click()])
+    const awsText = await readFile(await aws.path(), 'utf8')
+    assert.ok(awsText.includes('data:image/png;base64,') && awsText.includes('CC BY-ND 2.0') && !awsText.includes('href="/assets'), 'the icons or their credit are missing from the file')
+    const [awsPng] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Save picture' }).click()])
+    if (shots) await awsPng.saveAs(`${shots}/arch-aws.png`)
+    await p.getByText('Glad that helped').waitFor()
+    await p.getByRole('button', { name: 'Close' }).click()
+    await p.getByRole('button', { name: 'Azure', exact: true }).click()
+    assert.equal(await p.locator('.arch-canvas image').count(), 0)
+    if (shots) await p.waitForTimeout(500), await p.screenshot({ path: `${shots}/arch-azure.png` })
+    await p.getByRole('button', { name: 'Undo' }).click()
+
     // What breaks.
     await part(/^New orders/).click()
     await p.getByRole('button', { name: 'If this fails' }).click()
@@ -470,8 +486,6 @@ const checks = {
       return new Set(new Uint32Array(c.getImageData(0, 0, bmp.width, bmp.height).data.buffer)).size
     }, png.toString('base64'))
     assert.ok(colors > 20, `the picture has only ${colors} colours`)
-    await p.getByText('Glad that helped').waitFor()
-    await p.getByRole('button', { name: 'Close' }).click()
 
     // Kept after a reload, shared by link, saved and opened as a file.
     await p.reload()
