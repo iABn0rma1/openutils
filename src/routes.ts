@@ -13,6 +13,7 @@ export interface Route {
 const pages: Record<ToolId, Pick<Route, 'file' | 'load'>> = {
   json: { file: 'src/tools/json/Page.tsx', load: () => import('./tools/json/Page') },
   markdown: { file: 'src/tools/markdown/Page.tsx', load: () => import('./tools/markdown/Page') },
+  prompt: { file: 'src/tools/prompt/Page.tsx', load: () => import('./tools/prompt/Page') },
   design: { file: 'src/tools/design/Page.tsx', load: () => import('./tools/design/Page') },
   github: { file: 'src/tools/github/Page.tsx', load: () => import('./tools/github/Page') },
   mock: { file: 'src/tools/mock/Page.tsx', load: () => import('./tools/mock/Page') },
@@ -28,7 +29,7 @@ export const routes: Route[] = [
     path: '/',
     title: `${site.name}: free developer tools that run in your browser`,
     description:
-      'Free, open-source tools for JSON, Markdown, design, mock APIs, GitHub profiles, JWTs, regular expressions, cron, SQL and HTTP APIs. No account, no uploads.',
+      'Free, open-source tools for JSON, Markdown, AI prompts, design, mock APIs, GitHub profiles, JWTs, regular expressions, cron, SQL and HTTP APIs. No account, no uploads.',
     file: 'src/pages/Home.tsx',
     load: () => import('./pages/Home'),
   },

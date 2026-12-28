@@ -96,7 +96,7 @@ export function ToolPage({ id, headline, pitch, band, demo, children, docs }: {
               <p className="mt-1.5 text-[2.6rem] leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl">{headline}</p>
             </div>
             <p className="max-w-sm leading-relaxed">
-              {tool.lead} {tool.network ? 'Requests go straight from your browser to the API.' : 'Your input stays in this browser tab.'}
+              {tool.lead} {tool.network ? 'Requests go straight from your browser to the API.' : 'Your input stays in this browser.'}
             </p>
           </div>
           <div className="mt-7 text-ink">{children}</div>

@@ -59,3 +59,28 @@
 .packet[data-state='done'] { left: 0; transition: left 0.4s; }
 .packet[data-state='failed'] { left: 50%; transition: left 0.4s; }
 @keyframes packet { from { left: 0; } to { left: 100%; } }
+
+/* Prompts: a card from the deck, with the blanks as live fields in the sentence. */
+.w-prompt { --stage: #b9f227; --stage-ink: #121a04; --accent: #3f6100; --on-accent: #ffffff; --wash: #e4f9ae; }
+.dark .w-prompt { --accent: #b9f227; --on-accent: #121a04; --wash: #34490e; }
+.deck { position: relative; }
+.deck::before, .deck::after { content: ''; position: absolute; inset: 0; border-radius: 0.5rem; background: var(--stage-ink); rotate: 1.1deg; }
+.deck::after { background: #6f9c00; rotate: -0.8deg; }
+.deck > * { z-index: 1; }
+.fill-in { line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 500; }
+.blank {
+  display: inline-block; vertical-align: baseline; field-sizing: content; max-width: 100%; max-height: 40vh; min-width: 2ch; padding: 0 0.3em; border-radius: 0.25em;
+  font: inherit; line-height: 1.4; color: var(--ink); background: var(--wash); box-shadow: inset 0 -2px var(--accent); resize: none; appearance: none; overflow: auto;
+}
+.blank[data-empty] { background: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
+.blank::placeholder { color: var(--accent); opacity: 1; }
+/* Lined up by the top, because a text area has no baseline of its own. */
+textarea.blank { vertical-align: top; margin-block: 0.125em; }
+select.blank { padding-right: 1.15em; background: linear-gradient(45deg, #0000 50%, var(--accent) 50%) no-repeat right 0.55em top 55% / 0.27em 0.27em, linear-gradient(-45deg, #0000 50%, var(--accent) 50%) no-repeat right 0.29em top 55% / 0.27em 0.27em, var(--wash); }
+select.blank option { font-size: 1rem; background: var(--panel); }
+.w-prompt .cm-blank { background: var(--wash); border-radius: 3px; font-weight: 600; }
+.w-prompt .prompt-text .cm-editor { font-size: 1rem; }
+.w-prompt .prompt-text .cm-scroller { font-family: var(--font-sans); padding-inline: 0.75rem; }
+.compare { white-space: pre-wrap; overflow-wrap: anywhere; }
+.compare ins { background: var(--good-wash); color: var(--good); border-radius: 2px; }
+.compare del { background: var(--bad-wash); color: var(--bad); border-radius: 2px; }

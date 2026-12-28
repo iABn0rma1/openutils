@@ -11,7 +11,7 @@ export const site = {
   supportUrl: '',
 }
 
-export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api' | 'markdown' | 'mock' | 'design' | 'github'
+export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api' | 'markdown' | 'mock' | 'design' | 'github' | 'prompt'
 
 export interface Tool {
   id: ToolId
@@ -55,6 +55,17 @@ export const tools: Tool[] = [
     lead: 'Write plain text and watch it become a finished page.',
     sample: ['# Field notes', 'A typeset page, a PDF or one HTML file'],
     images: 'https:',
+  },
+  {
+    id: 'prompt',
+    path: '/prompt-studio',
+    name: 'Prompt Studio',
+    short: 'Prompts',
+    title: 'AI Prompt Templates with Variables and Versions',
+    description:
+      'Write AI prompts once and reuse them with fill-in blanks. Keep a library, compare versions word by word, and export as Markdown or JSON. Free, no account.',
+    lead: 'Keep your best AI prompts, fill in the blanks and copy the result.',
+    sample: ['Explain {{topic}} to {{reader}}', 'Explain black holes to a ten-year-old'],
   },
   {
     id: 'design',

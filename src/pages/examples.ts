@@ -10,6 +10,7 @@ export const EXAMPLES: { name: string; tool: ToolId; text: string }[] = [
   { name: 'A colour', tool: 'design', text: '#f2542d' },
   { name: 'A schedule', tool: 'cron', text: '30 9 * * 1-5' },
   { name: 'A pattern', tool: 'regex', text: '/^(?<year>\\d{4})-(\\d{2})$/' },
+  { name: 'A prompt', tool: 'prompt', text: 'Explain {{topic}} to {{reader=a ten-year-old}} in {{length:one paragraph|five lines}}.' },
   { name: 'Some notes', tool: 'markdown', text: '# Field notes\n\nWe reached the ridge at **06:40**, just before the light.\n\n- Two maps, one of them wrong\n- A flask of coffee' },
 ]
 
