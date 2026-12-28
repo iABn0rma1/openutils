@@ -69,14 +69,14 @@ export default function Home() {
           <div>
             <h1 className="text-[2.3rem] leading-[1.04] font-extrabold tracking-tight sm:text-6xl lg:text-5xl xl:text-[3.5rem]"><span className="block">Paste something in.</span> <span className="block">Get an answer out.</span></h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-[#dbe9ff]">
-              Try it here. This box works out what you pasted and tells you what matters. Nine free tools take it from there, all in your browser.
+              Try it here. This box works out what you pasted and tells you what matters. Ten free tools take it from there, all in your browser.
             </p>
           </div>
           <AskAnything />
         </div>
       </section>
       <div className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
-        <h2 className="mb-6 text-3xl font-extrabold tracking-tight">Nine tools, no sign-up</h2>
+        <h2 className="mb-6 text-3xl font-extrabold tracking-tight">Ten tools, no sign-up</h2>
         <ul className="border-t border-line">
           {tools.map((t) => (
             <li key={t.id} className="border-b border-line">
@@ -95,8 +95,8 @@ export default function Home() {
           <section className="prose-tool max-w-2xl">
             <h2>Your input stays with you</h2>
             <p>
-              People paste production tokens and customer data into tools like these. On every page except API Playground, a
-              security policy stops scripts from connecting to any other site. You can check it in your browser's network panel
+              People paste production tokens and customer data into tools like these. A security policy stops scripts
+              from connecting to any other site. Two pages need an exception: API Playground, and GitHub Profile Analyzer, which may only ask GitHub. You can check it in your browser's network panel
               or <a href={site.repo}>read the code</a>. Markdown Studio also loads pictures your document links to.
             </p>
             <p>

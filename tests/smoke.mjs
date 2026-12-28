@@ -9,7 +9,7 @@ const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 
 
 const checks = {
   '/': async (p) => {
-    assert.equal(await p.locator('main li a').count(), 9)
+    assert.equal(await p.locator('main li a').count(), 10)
     await p.getByRole('button', { name: 'A risky query' }).click()
     await p.getByText('There is no WHERE').waitFor()
     await p.getByRole('textbox', { name: 'Paste anything' }).fill('0 0 * * 0')
@@ -249,6 +249,55 @@ const checks = {
     await p.goto(link)
     await p.waitForFunction(() => document.querySelector('input[aria-label="Your colour"]').value === '#0a56b8')
     if (shots) await p.waitForTimeout(1300)
+  },
+  '/github-profile-analyzer': async (p) => {
+    await p.getByText('is not a real person').waitFor()
+    if (shots) (await p.waitForTimeout(2200), await p.screenshot({ path: `${shots}/github-first.png` }))
+    const json = (r, body, headers = {}) => r.fulfill({ json: body, headers: { 'access-control-allow-origin': '*', 'access-control-expose-headers': '*', ...headers } })
+    const user = { login: 'Ada-L', name: 'Ada', avatar_url: 'https://avatars.githubusercontent.com/u/1', html_url: 'https://github.com/Ada-L', bio: null, blog: '', location: null, company: null, public_repos: 2, followers: 5, created_at: '2024-02-01T00:00:00Z' }
+    const repo = (id, o) => ({ id, name: `repo-${id}`, html_url: `https://github.com/Ada-L/repo-${id}`, description: null, fork: false, archived: false, created_at: '2024-03-01T00:00:00Z', pushed_at: '2025-03-01T00:00:00Z', stargazers_count: 0, forks_count: 0, language: 'Go', topics: [], license: null, ...o })
+    let asked = 0
+    await p.route('https://avatars.githubusercontent.com/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>' }))
+    await p.route('https://api.github.com/**', (r) => {
+      const url = r.request().url()
+      asked++
+      if (/busy/.test(url)) return r.fulfill({ status: 403, body: '{}', headers: { 'access-control-allow-origin': '*', 'access-control-expose-headers': '*', 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(Date.now() / 1000 + 1200) } })
+      if (/nobody/.test(url)) return r.fulfill({ status: 404, body: '{}', headers: { 'access-control-allow-origin': '*' } })
+      if (/events/.test(url)) return json(r, [{ type: 'PushEvent', created_at: new Date().toISOString(), repo: { name: 'x' } }])
+      return json(r, /repos/.test(url) ? [repo(1, { stargazers_count: 41 }), repo(2, { fork: true, stargazers_count: 9000 })] : user)
+    })
+    const name = p.getByRole('textbox', { name: 'GitHub username' })
+    const go = p.getByRole('button', { name: 'Read the rings' })
+    p.expected = /status of 40[34]/
+    await name.fill('not a name!')
+    await go.click()
+    await p.getByText('has only letters, numbers').waitFor()
+    await name.fill('nobody')
+    await go.click()
+    await p.getByText('no GitHub account called nobody').waitFor()
+    await name.fill('busy')
+    await go.click()
+    await p.getByText('Try again in 20 minutes').waitFor()
+    await name.fill('https://github.com/ada-l')
+    await go.click()
+    await p.getByText('@Ada-L').waitFor()
+    assert.ok(p.url().endsWith('#user=Ada-L'))
+    assert.equal(await p.locator('.dot').count(), 1, 'forks should not be drawn')
+    await p.getByRole('group', { name: 'Show one language' }).getByRole('button', { name: 'Go' }).click()
+    await p.waitForTimeout(1000)
+    await p.locator('.dot').hover()
+    await p.getByText('Created March 2024').waitFor()
+    const [file] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Save as picture' }).click()])
+    assert.equal(file.suggestedFilename(), 'Ada-L-rings.png')
+    assert.ok((await readFile(await file.path())).length > 50_000, 'the picture looks empty')
+    await p.getByText('Ready to share').waitFor()
+    await p.getByRole('button', { name: 'Close' }).click()
+    await p.getByRole('button', { name: 'Copy link' }).click()
+    assert.ok((await p.evaluate(() => navigator.clipboard.readText())).endsWith('/github-profile-analyzer#user=Ada-L'))
+    const before = asked
+    await p.reload()
+    await p.getByText('@Ada-L').waitFor()
+    assert.equal(asked, before, 'a reload asked GitHub again')
   },
   '/jwt-inspector': async (p) => {
     await p.getByRole('button', { name: 'Sample' }).click()

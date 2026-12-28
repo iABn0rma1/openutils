@@ -1,6 +1,7 @@
 import { relative } from '../lib/time'
 import { contrast, parseColor, ratioText } from '../tools/design/color'
 import { toolById, type ToolId } from '../site'
+import { readName } from '../tools/github/github'
 import { CronError, describe, nextRuns, parseCron } from '../tools/cron/cron'
 import { JsonError, parse } from '../tools/json/parse'
 import { clean, decode, JwtError, status } from '../tools/jwt/decode'
@@ -79,6 +80,10 @@ export function detect(input: string, now: number, zone: string): Answer | null 
       throw e
     }
   }
+
+  const account = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([a-z\d-]{1,39})\/?$/i.exec(text)
+  if (account && readName(account[1]))
+    return { tool: 'github', tone: 'good', state: { user: account[1] }, headline: `The GitHub account ${account[1]}`, detail: 'See its years, projects and languages as tree rings. Nothing has been requested yet.' }
 
   if (/^https?:\/\/\S+$/i.test(text) && URL.canParse(text))
     return { tool: 'api', tone: 'good', state: { url: text }, headline: `An address at ${new URL(text).hostname}`, detail: 'Send it a request and read what comes back. Nothing has been sent yet.' }

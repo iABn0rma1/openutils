@@ -11,7 +11,7 @@ export const site = {
   supportUrl: '',
 }
 
-export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api' | 'markdown' | 'mock' | 'design'
+export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api' | 'markdown' | 'mock' | 'design' | 'github'
 
 export interface Tool {
   id: ToolId
@@ -27,9 +27,9 @@ export interface Tool {
   /** The before and after pair shown on the home page. */
   sample: [string, string]
   /** Hosts the page may contact. Everything else is blocked by its security policy. */
-  network?: 'any'
-  /** Loads pictures that the visitor's document links to. */
-  images?: boolean
+  network?: 'any' | 'https://api.github.com'
+  /** Where pictures may load from. Markdown documents can link to any site. */
+  images?: string
 }
 
 export const tools: Tool[] = [
@@ -54,7 +54,7 @@ export const tools: Tool[] = [
       'Write Markdown and watch it become a finished page. GitHub-flavoured, with diagrams, a table maker, four page styles, and PDF and HTML export. Free, no account.',
     lead: 'Write plain text and watch it become a finished page.',
     sample: ['# Field notes', 'A typeset page, a PDF or one HTML file'],
-    images: true,
+    images: 'https:',
   },
   {
     id: 'design',
@@ -66,6 +66,19 @@ export const tools: Tool[] = [
       'Pick one colour and get a palette, gradient, readable text, shadows and corners that belong together, as CSS or Tailwind. Shrink SVG files too. Free, no account.',
     lead: 'Pick one colour and get a whole look, ready to paste into your code.',
     sample: ['#f2542d', '33 colours, a gradient, a shadow and readable text'],
+  },
+  {
+    id: 'github',
+    path: '/github-profile-analyzer',
+    name: 'GitHub Profile Analyzer',
+    short: 'GitHub',
+    title: 'GitHub Profile Analyzer: Stats, Languages and Score',
+    description:
+      'Enter a GitHub username and see the account as tree rings: every year, project, language and star, with a score that shows its working. Free, no sign-in.',
+    lead: 'See any GitHub account as tree rings, with a score that shows its working.',
+    sample: ['torvalds', 'Years as rings, projects as dots, a score with reasons'],
+    network: 'https://api.github.com',
+    images: 'https://avatars.githubusercontent.com',
   },
   {
     id: 'mock',
