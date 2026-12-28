@@ -1,0 +1,95 @@
+/** Brand, links and tool metadata. Everything that names the project lives here. */
+export const site = {
+  name: 'OpenUtils',
+  url: 'https://openutils.vercel.app',
+  repo: 'https://github.com/iABn0rma1/openutils',
+  author: { name: 'iAB', url: 'https://iabnormal.com' },
+  /**
+   * Donation page (GitHub Sponsors, Buy Me a Coffee or Ko-fi).
+   * Leave empty to show only the GitHub star link.
+   */
+  supportUrl: '',
+}
+
+export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api'
+
+export interface Tool {
+  id: ToolId
+  path: string
+  name: string
+  /** <title>, written for the search the page answers. */
+  title: string
+  description: string
+  /** One line under the page heading. */
+  lead: string
+  /** The before and after pair shown on the home page. */
+  sample: [string, string]
+  /** Hosts the page may contact. Everything else is blocked by its security policy. */
+  network?: 'any'
+}
+
+export const tools: Tool[] = [
+  {
+    id: 'json',
+    path: '/json-studio',
+    name: 'JSON Studio',
+    title: 'JSON Formatter, Validator, Diff and JSONPath',
+    description:
+      'Format, validate, minify and compare JSON, explore it as a tree, query it with JSONPath and convert it to CSV. Runs in your browser; nothing is uploaded.',
+    lead: 'Format, check, explore, query, compare and convert JSON.',
+    sample: ['{"id":7,"tags":["a","b"],}', 'Line 1, column 25: remove the trailing comma'],
+  },
+  {
+    id: 'jwt',
+    path: '/jwt-inspector',
+    name: 'JWT Inspector',
+    title: 'JWT Decoder and Claims Inspector',
+    description:
+      'Decode a JSON Web Token, read its claims in plain language and see when it expires. The token never leaves your browser.',
+    lead: 'Decode a token, read its claims and find out why it was rejected.',
+    sample: ['"exp": 1767225600', 'Expired 1 January 2026, 00:00 UTC'],
+  },
+  {
+    id: 'regex',
+    path: '/regex-playground',
+    name: 'Regex Playground',
+    title: 'Regex Tester with Plain-Language Explanations',
+    description:
+      'Test JavaScript regular expressions live, see every match and group, preview replacements, run test cases and read what each part of the pattern does.',
+    lead: 'Test a pattern as you type and read what each part of it does.',
+    sample: ['\\b\\d{4}-\\d{2}\\b', '4 digits, a hyphen, 2 digits, as a whole word'],
+  },
+  {
+    id: 'cron',
+    path: '/cron-builder',
+    name: 'Cron Builder',
+    title: 'Cron Expression Builder and Next Run Times',
+    description:
+      'Build a cron expression visually, read it in plain English and check its next run times in any timezone.',
+    lead: 'Build a schedule, read it back and check when it will really run.',
+    sample: ['30 9 * * 1-5', 'At 09:30 AM, Monday through Friday'],
+  },
+  {
+    id: 'sql',
+    path: '/sql-studio',
+    name: 'SQL Studio',
+    title: 'SQL Formatter, Converter and SQLite Playground',
+    description:
+      'Format SQL, convert common syntax between dialects, get a query explained and run it against a sample SQLite database in your browser.',
+    lead: 'Format, explain and convert queries, then run them on a real SQLite database.',
+    sample: ['SELECT TOP 5 [name] FROM users', 'SELECT "name" FROM users LIMIT 5'],
+  },
+  {
+    id: 'api',
+    path: '/api-playground',
+    name: 'API Playground',
+    title: 'Send HTTP Requests from Your Browser',
+    description:
+      'Send GET, POST, PUT, PATCH and DELETE requests, inspect responses, keep a local history and copy any request as cURL. No account.',
+    lead: 'Send a request, read the response and copy it as cURL.',
+    sample: ['POST /orders  {"qty":2}', "curl -X POST … --data-raw '{\"qty\":2}'"],
+    network: 'any',
+  },
+]
+
+export const toolById = (id: ToolId) => tools.find((t) => t.id === id)!

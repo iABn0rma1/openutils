@@ -1,0 +1,71 @@
+# OpenUtils
+
+Free developer tools that run in your browser. No account, no uploads.
+
+**[openutils.vercel.app](https://openutils.vercel.app)**
+
+![OpenUtils](public/og.png)
+
+| Tool | What it does |
+|---|---|
+| [JSON Studio](https://openutils.vercel.app/json-studio) | Format, validate, minify, compare, explore as a tree, query with JSONPath, convert to CSV |
+| [JWT Inspector](https://openutils.vercel.app/jwt-inspector) | Decode a token, read its claims and find out why it was rejected |
+| [Regex Playground](https://openutils.vercel.app/regex-playground) | Live matches, plain-language explanations, replacements and test cases |
+| [Cron Builder](https://openutils.vercel.app/cron-builder) | Build a schedule visually and see its next runs in any timezone |
+| [SQL Studio](https://openutils.vercel.app/sql-studio) | Format, explain and convert queries, and run them on SQLite in the browser |
+| [API Playground](https://openutils.vercel.app/api-playground) | Send HTTP requests, inspect responses, export as cURL |
+
+## Why another set of tools
+
+- **Your input stays with you.** Every page except API Playground ships a [content security policy](scripts/prerender.mjs) that makes the browser block connections to other sites. API Playground sends requests straight to the API you choose, never through a server of ours.
+- **Your data is not changed.** JSON Studio has its own parser, so `12345678901234567890` stays exactly that. Formatters built on `JSON.parse` round it.
+- **Nothing freezes.** Patterns and queries run in a worker and are stopped if they take too long.
+- **No guessing.** The SQL converter lists what it could not convert instead of producing something that looks right.
+
+## Run it locally
+
+Needs Node.js 22 or later.
+
+```sh
+npm install
+npm run dev
+```
+
+| Command | What it does |
+|---|---|
+| `npm test` | Unit tests |
+| `npm run typecheck` | TypeScript checks |
+| `npm run build` | Builds the site and writes a static HTML file for each page |
+| `npm run preview` | Serves the build at http://localhost:4173 |
+| `node tests/smoke.mjs` | Drives every page of the running preview in Chrome |
+
+## How it is put together
+
+React, TypeScript, Tailwind CSS and Vite. There is no backend.
+
+```
+src/site.ts          Names, links and page descriptions
+src/tools/<tool>/    One folder per tool: logic, tests and Page.tsx
+src/components/      Shared layout, editor and controls
+scripts/prerender.mjs  Static HTML, metadata, sitemap and security policy
+```
+
+The logic in each tool folder does not depend on React, so it can be tested and reused on its own.
+
+## Roadmap
+
+Planned, roughly in this order. [Open an issue](https://github.com/iABn0rma1/openutils/issues/new/choose) to suggest something or argue for a different order.
+
+- Markdown Studio: live preview, tables, Mermaid diagrams, export
+- Mock API Generator: define endpoints and export a runnable mock server
+- Design Toolkit: palettes, gradients, contrast, shadows, SVG optimizer
+- GitHub Profile Analyzer
+- Prompt Studio
+- Architecture Diagram Builder
+- Portfolio Generator
+- Focus Dashboard
+- Cloud Cost Estimator
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Released under the [MIT License](LICENSE).

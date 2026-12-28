@@ -1,0 +1,13 @@
+name: Feature request
+description: Suggest a tool or an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: job
+    attributes:
+      label: What were you trying to do?
+      description: The job matters more than the solution. An example helps.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: How could OpenUtils help? }
