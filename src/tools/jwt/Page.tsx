@@ -154,6 +154,16 @@ function Docs() {
         <li><strong>jwt malformed.</strong> The token was cut short, or sent with quotes or an extra <code>Bearer</code>.</li>
         <li><strong>audience or issuer invalid.</strong> <code>aud</code> or <code>iss</code> does not match what the server expects, even down to a trailing slash.</li>
       </ul>
+      <h2>Checking when a token expires</h2>
+      <p>
+        A JWT keeps its expiration in the <code>exp</code> claim, as a <a href="/unix-timestamp-converter">Unix timestamp</a> in seconds. The checker turns it into a date in your time
+        zone and tells you whether it has passed. A common bug is writing milliseconds there, which gives a token that lasts for thousands of years.
+      </p>
+      <h2>Parser, debugger or verifier?</h2>
+      <p>
+        This is a JWT parser and debugger: it reads the token and points out what looks wrong. It does not verify the signature, so it cannot tell you that a token is genuine. Your
+        server has to do that with its key.
+      </p>
       <h2>Is it safe to paste a token here?</h2>
       <p>
         The token is decoded by code running in this tab, is not saved, and the page's security policy blocks connections to other sites. Still, a

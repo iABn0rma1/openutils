@@ -7,6 +7,7 @@ export const EXAMPLES: { name: string; tool: ToolId; text: string }[] = [
   { name: 'Broken JSON', tool: 'json', text: '{\n  "order": 1042,\n  "items": ["mug", "lamp"],\n  "paid": True\n}' },
   { name: 'A risky query', tool: 'sql', text: "UPDATE customers\nSET plan = 'free'" },
   { name: 'A login token', tool: 'jwt', text: TOKEN },
+  { name: 'A timestamp', tool: 'time', text: '1767225600' },
   { name: 'A color', tool: 'design', text: '#f2542d' },
   { name: 'A schedule', tool: 'cron', text: '30 9 * * 1-5' },
   { name: 'A pattern', tool: 'regex', text: '/^(?<year>\\d{4})-(\\d{2})$/' },

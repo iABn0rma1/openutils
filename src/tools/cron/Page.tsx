@@ -193,6 +193,18 @@ function Docs() {
         <li>Weekdays run from <code>0</code> (Sunday) to <code>6</code>. <code>7</code> also means Sunday on most systems.</li>
         <li>Names such as <code>MON</code> and <code>JAN</code>, and shortcuts such as <code>@daily</code>, work here too.</li>
       </ul>
+      <h2>Crontab syntax, explained by example</h2>
+      <ul>
+        <li><code>*/5 * * * *</code> runs every 5 minutes. The slash means "every".</li>
+        <li><code>0 9 * * 1-5</code> runs at 09:00 from Monday to Friday. The dash is a range.</li>
+        <li><code>0 8,20 * * *</code> runs at 08:00 and 20:00. The comma makes a list.</li>
+        <li><code>0 0 1 * *</code> runs at midnight on the first of each month.</li>
+        <li><code>0 0 13 * 5</code> runs on the 13th and also on every Friday. When both day fields are set, either one is enough.</li>
+      </ul>
+      <p>
+        It works both ways: as a cron maker, when you pick the times, and as a cron parser, when you paste a line you found. On a server, <code>crontab -e</code> opens your list of jobs. Each
+        line is the schedule, a space and then the command.
+      </p>
       <h2>Which timezone will my job use?</h2>
       <p>
         That depends on the scheduler, not the expression. Linux cron uses the server's timezone. GitHub Actions schedules and Vercel cron jobs use UTC.

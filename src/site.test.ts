@@ -5,6 +5,7 @@ import { site, tools, views } from './site'
 import { GUIDES as design } from './tools/design/guides'
 import { GUIDES as github } from './tools/github/guides'
 import { GUIDES as json } from './tools/json/guides'
+import { GUIDES as time } from './tools/time/guides'
 import { GUIDES as sql } from './tools/sql/guides'
 
 describe('pages in search results', () => {
@@ -19,7 +20,7 @@ describe('pages in search results', () => {
     expect(existsSync(`public/og/${path.slice(1) || 'home'}.jpg`)).toBe(true)
   })
   it('every page about one job has a guide of its own', () => {
-    expect(Object.keys({ ...design, ...github, ...json, ...sql }).sort()).toEqual(views.map((v) => v.path).sort())
+    expect(Object.keys({ ...design, ...github, ...json, ...sql, ...time }).sort()).toEqual(views.map((v) => v.path).sort())
     for (const v of views) expect(tools.some((t) => t.id === v.tool)).toBe(true)
   })
 })

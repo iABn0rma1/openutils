@@ -504,6 +504,11 @@ function Docs() {
       <p>
         In this browser, on this device. Save it as JSON to keep a copy you can open again. A share link holds the whole diagram after the <code>#</code>, which browsers do not send to servers.
       </p>
+      <h2>Using it for system design practice</h2>
+      <p>
+        In a system design interview, the diagram matters less than what you say when a part of it breaks. Draw your answer in this diagram maker, then take parts down one by one
+        and explain what the user would see.
+      </p>
       <h2>Diagrams people can read</h2>
       <ul>
         <li>Give parts the name your team uses. The service name is shown under it.</li>

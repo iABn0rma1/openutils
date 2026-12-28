@@ -6,6 +6,7 @@ import { CronError, describe, nextRuns, parseCron } from '../tools/cron/cron'
 import { JsonError, parse } from '../tools/json/parse'
 import { clean, decode, JwtError, status } from '../tools/jwt/decode'
 import { explain } from '../tools/regex/explain'
+import { human, read, toMs } from '../tools/time/stamp'
 import { explainSql } from '../tools/sql/explain'
 
 export interface Answer {
@@ -67,6 +68,17 @@ export function detect(input: string, now: number, zone: string): Answer | null 
     } catch (e) {
       if (e instanceof JsonError) return { tool: 'json', tone: 'bad', state, headline: `Broken at line ${e.at.line}, column ${e.at.column}`, detail: e.message }
       throw e
+    }
+  }
+
+  // Long numbers, dates and IDs with a time inside.
+  if (/^-?\d{9,19}(\.\d+)?$|^\d{4}-\d{2}-\d{2}([t ]\d{1,2}:\d{2}\S*( ?[ap]m| utc)?)?$|^[\da-f]{8}-[\da-f]{4}-[167][\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$|^[\da-f]{24}$|^(sun|mon|tue|wed|thu|fri|sat)\w*,? \d.*\d{4} \d.*$/i.test(text)) {
+    try {
+      const r = read(text, { zone, now })[0]
+      const w = human(r.ns, zone)
+      return { tool: 'time', tone: 'good', state: { text }, headline: `${w.date}, ${w.time}`, detail: `Read as ${r.name}, shown in ${zone.replaceAll('_', ' ')} time. That is ${relative(toMs(r.ns), now)}.` }
+    } catch {
+      /* Not a real date: carry on. */
     }
   }
 

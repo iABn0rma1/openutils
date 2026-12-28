@@ -12,6 +12,7 @@ export const GUIDES: Record<string, ReactNode> = {
       </ul>
       <p>The place is written as a path. <code>$.store.books[0].price</code> is the price of the first book in the store.</p>
       <h2>What counts as a difference</h2>
+      <p>A plain text diff compares lines. This difference checker compares the data itself. </p>
       <p>
         This compares data, not text. Spaces, line breaks and the order of keys do not matter, because JSON objects have no order. <code>1</code> and <code>1.0</code> are
         the same number. <code>1</code> and <code>"1"</code> are not the same, because one is a number and the other is text.
@@ -38,6 +39,7 @@ export const GUIDES: Record<string, ReactNode> = {
         <li>Choose a separator, then copy the CSV or download it.</li>
       </ul>
       <h2>What happens to nested data</h2>
+      <p>A JSON array of objects is the easy case: one object, one row. Anything deeper is flattened like this.</p>
       <p>
         CSV is flat and JSON is not, so something has to give. Each item in the list becomes a row. An object inside it becomes several columns, named after the path to each
         value: <code>{'{"stock": {"shelf": 4}}'}</code> becomes a column called <code>stock.shelf</code>. A list inside a row stays in one cell, written as JSON.
@@ -61,6 +63,7 @@ export const GUIDES: Record<string, ReactNode> = {
   '/jsonpath-tester': (
     <>
       <h2>JSONPath cheat sheet</h2>
+      <p>The syntax fits in nine examples:</p>
       <ul>
         <li><code>$</code> is the whole document. Every query starts with it.</li>
         <li><code>$.store.name</code> follows keys. Use <code>$['first name']</code> when a key has spaces or symbols.</li>

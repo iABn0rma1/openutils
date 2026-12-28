@@ -314,7 +314,13 @@ function Docs() {
         <code>12345678901234567890</code> comes back as <code>12345678901234567000</code>. JSON Studio keeps every number and string
         exactly as you wrote it, and warns you when a number would lose precision elsewhere or a key is repeated.
       </p>
-      <h2>Common JSON errors</h2>
+      <h2>Pretty print, or minify</h2>
+      <p>
+        Format works as a JSON beautifier: it adds line breaks and spaces so people can read the document. Minify takes them all out again, which makes a smaller file for a
+        program to load. Both give any JSON parser exactly the same data.
+      </p>
+      <h2>How to fix invalid JSON</h2>
+      <p>Like a JSON lint tool, the checker stops at the first mistake and shows its line and column. These four cause most of them:</p>
       <ul>
         <li><strong>Trailing comma.</strong> <code>[1, 2,]</code> works in JavaScript but not in JSON.</li>
         <li><strong>Single quotes.</strong> Keys and strings need double quotes.</li>

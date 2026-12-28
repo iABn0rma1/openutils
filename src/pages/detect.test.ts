@@ -9,6 +9,7 @@ const d = (s: string) => detect(s, now, 'UTC')
 it.each<[string, string, string]>([
   ['{"a":1}', 'json', '1 top-level key'], ['[1,]', 'json', 'line 1, column 3'], ['{"id":12345678901234567890}', 'json', 'check'],
   ['*/5 * * * *', 'cron', 'Every 5 minutes'], ['0 0 30 2 *', 'cron', 'February'], ['61 * * * *', 'cron', 'will not run'], ['@daily', 'cron', '12:00 AM'],
+  ['1767225600', 'time', 'Thursday, 1 January 2026'], ['2026-01-01T05:30:00+05:30', 'time', '00:00:00'], ['507f1f77bcf86cd799439011', 'time', '2012'], ['Thu, 05 Mar 2026 14:07:09 GMT', 'time', '5 March 2026'], ['2026-13-45', 'markdown', 'Words'],
   ['https://api.test/x?y=1', 'markdown', 'api.test'], ['DELETE FROM users', 'sql', 'Check'], ['select a from t', 'sql', '2 steps'],
   ['/^\\d+$/g', 'regex', 'regular'], ['^[a-z]+$', 'regex', 'regular'], ['/(/', 'regex', 'not valid'], ['\\bfoo\\b', 'regex', 'regular'],
   ['# Hi\n\nthere', 'markdown', 'Markdown'], ['Just a sentence here now', 'markdown', 'Words'], ['[link](http://x.test) and more', 'markdown', 'Markdown'],

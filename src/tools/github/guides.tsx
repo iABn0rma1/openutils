@@ -11,6 +11,11 @@ export const GUIDES: Record<string, ReactNode> = {
         <li>Paste it into the README of the repository that has the same name as your username. GitHub shows that file at the top of your profile.</li>
       </ul>
       <p>No such repository yet? Create one, make it public and tick "Add a README file". If your username is ada, the repository is ada/ada.</p>
+      <h2>What makes a good profile README</h2>
+      <p>
+        This is not a profile README generator that fills the page with badges. It gives you one animated card, and the words around it are yours. Say what you build in one line, link to two or three
+        projects people can open, then add the card and a way to reach you.
+      </p>
       <h2>Which design suits your profile?</h2>
       <ul>
         <li><strong>Garden</strong>, for a first year. Every repository is a flower, so a few already look good. With no repositories yet, there is a sprout.</li>

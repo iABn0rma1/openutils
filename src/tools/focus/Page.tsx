@@ -439,6 +439,13 @@ function Docs() {
         <li>Press <code>Space</code> to start or pause when no field or button is selected.</li>
       </ul>
       <p>This way of working is known as the Pomodoro Technique, which Francesco Cirillo came up with in the late 1980s using a kitchen timer shaped like a tomato.</p>
+      <h2>As a study timer</h2>
+      <p>
+        Before you sit down, turn the chapter into a short task list: read, make notes, test yourself. Give each one a session. Use the breaks to stand up and look at something
+        far away, not at another screen.
+      </p>
+      <h2>Do I need an app?</h2>
+      <p>No. Most productivity apps want an account before the first minute starts. This one is a web page: open it and press Start.</p>
       <h2>Does the timer keep going in another tab?</h2>
       <p>
         Yes. It works from the time on your clock, so it stays right in a background tab or after a reload. If you close the page, the session is

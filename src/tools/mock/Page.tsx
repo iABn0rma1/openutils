@@ -390,6 +390,8 @@ function Below({ path }: { path: string }) {
       <div className="prose-tool mt-20 max-w-2xl">
         <h2>What you get for each kind of data</h2>
         <p>Paste one record and six endpoints appear: list, create, read, replace, update and delete. They remember changes, so a record you create shows up in the list until the server restarts or you reset it.</p>
+        <h2>Dummy data that looks real</h2>
+        <p>Set up the fake API online, in this page, by pasting one record. It writes the dummy records for you, from names and prices to dates, so the screen you are building looks the way it will with real customers.</p>
         <h2>Lists you can search and page through</h2>
         <ul>
           <li><code>?limit=10&amp;page=2</code> returns one page. The <code>X-Total-Count</code> header holds the full count.</li>

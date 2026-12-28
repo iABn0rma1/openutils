@@ -9,8 +9,8 @@ const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 
 
 const checks = {
   '/': async (p) => {
-    assert.equal(await p.locator('main li a:has(h3)').count(), 11)
-    assert.equal(await p.locator('main li p > a').count(), 12)
+    assert.equal(await p.locator('main li a:has(h3)').count(), 12)
+    assert.equal(await p.locator('main li p > a').count(), 21)
     assert.equal(await p.getByRole('heading', { level: 1 }).textContent(), 'Free online developer tools')
     await p.getByRole('button', { name: 'A risky query' }).click()
     await p.getByText('There is no WHERE').waitFor()
@@ -18,6 +18,8 @@ const checks = {
     await p.getByText('only on Sunday').waitFor()
     await p.getByRole('button', { name: 'A color' }).click()
     await p.getByText('Black text reads best on #f2542d').waitFor()
+    await p.getByRole('button', { name: 'A timestamp' }).click()
+    await p.getByRole('button', { name: 'Open in Timestamp Converter' }).waitFor()
     await p.getByRole('button', { name: 'A login token' }).click()
     await p.getByRole('button', { name: 'Open in JWT Inspector' }).click()
     await p.getByText('user_4821').first().waitFor()
@@ -25,7 +27,7 @@ const checks = {
     await p.goto(base)
   },
   '/json-studio': async (p) => {
-    await p.getByText('Valid JSON').waitFor()
+    await p.getByRole('status').getByText('Valid JSON').waitFor()
     await p.waitForTimeout(900)
     if (shots) await p.screenshot({ path: `${shots}/json-first.png` })
     await p.getByRole('button', { name: '$.store.books[1]: 4 keys' }).click()
@@ -635,6 +637,68 @@ Object.assign(checks, {
       for (const look of ['garden', 'stars', 'skyline', 'languages']) assert.match(await (await p.request.get(`${base}/card/torvalds.svg?look=${look}`)).text(), /drawn as [a-z ]+"/)
     }
   },
+  '/unix-timestamp-converter': async (p) => {
+    const { box, unix, said } = clock(p)
+    await p.getByText('Unix time now').click()
+    await p.getByRole('combobox', { name: 'Time zone' }).selectOption('UTC')
+    for (const [text, seconds, day] of [
+      ['1767225600', '1767225600', 'Thursday, 1 January 2026'], ['1772719629123', '1772719629', '5 March 2026'], ['134116992000000000', '1767225600', '1 January 2026'],
+      ['639028224000000000', '1767225600', '1 January 2026'], ['2026-03-08T14:30:00-05:00', '1772998200', '8 March 2026'], ['-1', '-1', '31 December 1969'],
+    ]) {
+      await box.fill(text)
+      await unix.getByText(seconds, { exact: true }).first().waitFor()
+      await said.getByText(day).waitFor()
+    }
+    await box.fill('not a date at all')
+    assert.equal(await said.count(), 0)
+    await box.fill('46023')
+    await p.getByRole('combobox', { name: 'Read as' }).selectOption('excel')
+    await said.getByText('1 January 2026').waitFor()
+    await p.getByRole('button', { name: 'Copy seconds' }).click()
+    assert.equal(await p.evaluate(() => navigator.clipboard.readText()), '1767225600')
+    await p.getByRole('slider', { name: 'Choose a day' }).focus()
+    await p.keyboard.press('Home')
+    await said.getByText('1 January 1970').waitFor()
+    await p.getByRole('tab', { name: 'Python' }).click()
+    await p.getByText('datetime.fromtimestamp').first().waitFor()
+    await p.getByRole('button', { name: 'Try an example' }).click()
+    const [file] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Download CSV' }).click()])
+    assert.equal(String(await readFile(await file.path())).trim().split(/\r?\n/).length, 6)
+    await p.getByRole('button', { name: 'Close' }).click().catch(() => {})
+  },
+  '/current-unix-timestamp': async (p) => {
+    const at = async () => Number(await clock(p).unix.locator('p').nth(1).textContent())
+    await p.waitForTimeout(300)
+    const a = await at()
+    assert.ok(Math.abs(a - Date.now() / 1000) < 3, `showed ${a}`)
+    await p.waitForTimeout(2100)
+    assert.ok((await at()) > a, 'the clock stands still')
+  },
+  '/date-to-unix-timestamp': async (p) => {
+    const { box, unix } = clock(p)
+    await p.getByRole('combobox', { name: 'Time zone' }).selectOption('America/New_York')
+    await box.fill('2026-07-04 12:00')
+    await unix.getByText('1783180800', { exact: true }).waitFor()
+  },
+  '/iso-8601-converter': (p) => clock(p).unix.getByText('1767238200', { exact: true }).waitFor(),
+  '/sql-timestamp-converter': async (p) => {
+    await p.getByText('FROM_UNIXTIME').first().waitFor()
+    await p.getByRole('tab', { name: 'PostgreSQL' }).click()
+    await p.getByText('to_timestamp').first().waitFor()
+  },
+  '/discord-timestamp-generator': async (p) => {
+    await p.getByRole('combobox', { name: 'Time zone' }).selectOption('UTC')
+    await p.getByText('<t:1798761540:R>').waitFor()
+  },
+  '/excel-date-converter': (p) => clock(p).said.getByText('1 January 2026').waitFor(),
+  '/windows-filetime-converter': (p) => clock(p).unix.getByText('1767225600', { exact: true }).waitFor(),
+  '/dotnet-ticks-converter': (p) => clock(p).unix.getByText('1767225600', { exact: true }).waitFor(),
+  '/uuid-timestamp-extractor': async (p) => {
+    const { box, said } = clock(p)
+    await said.getByText('2024').waitFor()
+    await box.fill('507f1f77bcf86cd799439011')
+    await said.getByText('October 2012').waitFor()
+  },
   '/json-diff': async (p) => {
     await p.getByText('2 differences').waitFor()
     await p.getByRole('link', { name: 'JSON Studio' }).first().waitFor()
@@ -683,6 +747,11 @@ Object.assign(checks, {
   },
 })
 
+/** The parts of the timestamp converter that every page about time has. */
+function clock(p) {
+  return { box: p.getByRole('textbox', { name: 'Timestamp or date, in any format' }), unix: p.locator('[data-unix]'), said: p.locator('[data-words]') }
+}
+
 /** What search engines and chat apps read. */
 async function readable(page, path) {
   const r = await page.evaluate(() => ({
@@ -693,7 +762,7 @@ async function readable(page, path) {
   assert.equal((await page.request.get(base + new URL(r.image).pathname)).status(), 200, 'no preview picture')
   assert.ok(r.h1?.trim(), 'no heading')
   assert.ok(path === '/' ? r.data[0]['@type'] === 'WebSite' : r.data[1].itemListElement.at(-1).item.endsWith(path))
-  assert.equal(r.dead, 23)
+  assert.equal(r.dead, 33)
 }
 
 async function visit(path, check) {

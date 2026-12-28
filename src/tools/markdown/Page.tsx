@@ -458,6 +458,10 @@ function Below({ onChoose, text }: { onChoose: (s: StyleId) => void; text: strin
       <div className="prose-tool mt-20 max-w-2xl">
         <h2>What it supports</h2>
         <p>GitHub-flavored Markdown: tables, task lists, footnotes, strikethrough, automatic links, colored code and alerts such as <code>[!NOTE]</code>. Math is not supported yet.</p>
+        <h2>Reading a Markdown file someone sent you</h2>
+        <p>It works as a Markdown viewer too. Open the <code>.md</code> file, or paste its text, and read it as a finished page. Nothing needs installing.</p>
+        <h2>Making a table without counting dashes</h2>
+        <p>Tables are the fiddly part of Markdown. The table generator in the toolbar writes the rows, columns and dashes for you, and you fill in the words.</p>
         <h2>Making a PDF</h2>
         <p>PDF opens your browser's print window. Choose <strong>Save as PDF</strong> as the printer. Text stays selectable and links stay clickable. If a dark style prints without its background, turn on <strong>Background graphics</strong>.</p>
         <h2>Exporting HTML</h2>

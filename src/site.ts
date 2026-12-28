@@ -11,7 +11,7 @@ export const site = {
   supportUrl: '',
 }
 
-export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'markdown' | 'mock' | 'design' | 'github' | 'arch' | 'focus'
+export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'markdown' | 'mock' | 'design' | 'github' | 'arch' | 'focus' | 'time'
 
 export interface Tool {
   id: ToolId
@@ -46,6 +46,18 @@ export const tools: Tool[] = [
       'Format, validate, minify and compare JSON online. Explore it as a tree, query it with JSONPath or convert it to CSV. Free, and nothing is uploaded.',
     lead: 'Format, check, explore, query, compare and convert JSON.',
     sample: ['{"id":7,"tags":["a","b"],}', 'Line 1, column 25: remove the trailing comma'],
+  },
+  {
+    id: 'time',
+    path: '/unix-timestamp-converter',
+    name: 'Timestamp Converter',
+    short: 'Timestamp',
+    what: 'Unix timestamp to date, and date to epoch',
+    title: 'Unix Timestamp Converter: Epoch to Date and Back',
+    description:
+      'Convert a Unix timestamp to a date, or a date to epoch time. Detects seconds, milliseconds, ISO 8601, SQL, FILETIME, .NET ticks and more. Free.',
+    lead: 'Paste a timestamp to read it, or a date to get its timestamp. It works out the format for you.',
+    sample: ['1767225600', 'Thursday, 1 January 2026, 00:00:00 UTC'],
   },
   {
     id: 'markdown',
@@ -176,9 +188,9 @@ export const toolById = (id: ToolId) => tools.find((t) => t.id === id)!
 
 /** Tools that people tend to need next. */
 export const RELATED: Record<ToolId, ToolId[]> = {
-  json: ['mock', 'jwt', 'sql'], markdown: ['arch', 'github', 'focus'], arch: ['markdown', 'mock', 'sql'],
+  time: ['cron', 'jwt', 'sql'], json: ['mock', 'jwt', 'time'], markdown: ['arch', 'github', 'focus'], arch: ['markdown', 'mock', 'sql'],
   design: ['arch', 'markdown', 'github'], github: ['markdown', 'design', 'focus'], focus: ['markdown', 'cron', 'github'], mock: ['json', 'arch', 'sql'],
-  jwt: ['json', 'regex', 'mock'], regex: ['json', 'cron', 'sql'], cron: ['regex', 'sql', 'jwt'], sql: ['json', 'mock', 'cron'],
+  jwt: ['json', 'time', 'regex'], regex: ['json', 'cron', 'sql'], cron: ['time', 'regex', 'sql'], sql: ['json', 'time', 'mock'],
 }
 
 /**
@@ -199,6 +211,60 @@ export interface View {
 }
 
 export const views: View[] = [
+  {
+    path: '/current-unix-timestamp', tool: 'time', start: 'now', name: 'Current Unix Timestamp', what: 'epoch time now, in seconds and milliseconds',
+    title: 'Current Unix Timestamp: Epoch Time Right Now',
+    description: 'See the current Unix timestamp live, in seconds, milliseconds, microseconds and nanoseconds. Copy epoch time now, or get the code for 18 languages. Free.',
+    headline: 'The time right now, as a number.', lead: 'Epoch time, ticking as you watch. Copy it, or see how to get it in your language.',
+  },
+  {
+    path: '/date-to-unix-timestamp', tool: 'time', start: 'date', name: 'Date to Unix Timestamp', what: 'convert a date to epoch time',
+    title: 'Date to Unix Timestamp: Convert to Epoch Time',
+    description: 'Convert a date and time to a Unix timestamp in seconds or milliseconds. Pick any time zone, type the date any way you like and copy the epoch time. Free.',
+    headline: 'From a date to a number.', lead: 'Type a date any way you like, choose its time zone and copy the epoch time.',
+  },
+  {
+    path: '/iso-8601-converter', tool: 'time', start: 'iso', name: 'ISO 8601 Converter', what: 'ISO date to timestamp, and back',
+    title: 'ISO 8601 Date Converter: To Unix and Readable',
+    description: 'Convert an ISO 8601 or RFC 3339 date to a Unix timestamp or a readable date, and back. Handles offsets, Z, week dates and short forms. Free, no account.',
+    headline: 'Make sense of the T and the Z.', lead: 'Read any ISO 8601 or RFC 3339 date, in your own time zone.',
+  },
+  {
+    path: '/sql-timestamp-converter', tool: 'time', start: 'sql', name: 'SQL Timestamp Converter', what: 'Unix time to DATETIME in MySQL, PostgreSQL and more',
+    title: 'SQL Timestamp Converter: Unix Time to DATETIME',
+    description: 'Convert a Unix timestamp to SQL DATETIME and back. Get a ready query for MySQL, PostgreSQL, SQL Server, SQLite, Oracle, BigQuery or Snowflake. Free.',
+    headline: 'Epoch in. DATETIME out.', lead: 'Convert the value, then copy the query that does it in your database.',
+  },
+  {
+    path: '/discord-timestamp-generator', tool: 'time', start: 'discord', name: 'Discord Timestamp Generator', what: 'times that everyone sees in their own zone',
+    title: 'Discord Timestamp Generator: Every Format',
+    description: 'Make a Discord timestamp that shows the right time for everyone. Pick a date, preview all seven styles, including the countdown, and copy the tag. Free.',
+    headline: 'One time. Right for everyone.', lead: 'Pick a date and copy the tag. Discord does the time zones.',
+  },
+  {
+    path: '/excel-date-converter', tool: 'time', start: 'excel', name: 'Excel Date Converter', what: 'serial number to date and Unix time',
+    title: 'Excel Serial Number to Date Converter',
+    description: 'Turn an Excel serial number such as 46023 into a date or a Unix timestamp, and back. Includes the formulas, times and 1904 Mac dates. Free, no account.',
+    headline: '46023 is a date. Really.', lead: 'Turn an Excel or Google Sheets number back into a day and a time.',
+  },
+  {
+    path: '/windows-filetime-converter', tool: 'time', start: 'filetime', name: 'Windows FILETIME Converter', what: 'LDAP and Active Directory timestamps',
+    title: 'LDAP, FILETIME and Active Directory Timestamps',
+    description: 'Convert an 18-digit LDAP, Active Directory or Windows FILETIME timestamp to a date, and back. Read lastLogon, pwdLastSet and accountExpires. Free.',
+    headline: 'Eighteen digits, one date.', lead: 'Read lastLogon, pwdLastSet and every other Windows time.',
+  },
+  {
+    path: '/dotnet-ticks-converter', tool: 'time', start: 'ticks', name: '.NET Ticks Converter', what: 'C# DateTime.Ticks to date',
+    title: '.NET Ticks to DateTime Converter for C#',
+    description: 'Convert .NET ticks to a date, a Unix timestamp or ISO 8601, and any date back to ticks. With C# code for each direction. Free, runs in your browser.',
+    headline: 'Every tick, told as a date.', lead: 'Paste DateTime.Ticks and read the date, or go the other way.',
+  },
+  {
+    path: '/uuid-timestamp-extractor', tool: 'time', start: 'id', name: 'UUID Timestamp Extractor', what: 'dates from UUID, ObjectId, ULID and Snowflake IDs',
+    title: 'UUID, ObjectId and Snowflake ID to Timestamp',
+    description: 'Get the creation date out of an ID. Reads UUID v1, v6 and v7, MongoDB ObjectId, ULID, and Discord or Twitter Snowflake IDs. Free, nothing is uploaded.',
+    headline: 'Your ID knows when it was made.', lead: 'Paste an ID and read the moment hidden inside it.',
+  },
   {
     path: '/json-diff', tool: 'json', start: 'diff', name: 'JSON Diff', what: 'compare two JSON files online',
     title: 'JSON Diff: Compare Two JSON Files Online',

@@ -20,6 +20,11 @@ export const GUIDES: Record<string, ReactNode> = {
         <li>Press Format, then copy the result.</li>
       </ul>
       <p>Only the layout changes. Names, values and comments stay as they are. Turn off "Upper-case keywords" if you like them small.</p>
+      <h2>Is it a SQL validator too?</h2>
+      <p>
+        Partly. Pretty print fails if the formatter cannot read the query, and the Explain tab points out common mistakes. A beautifier cannot know your tables, so only your database can say
+        whether a column exists.
+      </p>
       <h2>Why the database matters</h2>
       <p>
         The same symbol can mean different things. A backtick is a quoted name in MySQL and an error in PostgreSQL. Square brackets are names in SQL Server and lists in PostgreSQL. If a
@@ -66,6 +71,11 @@ export const GUIDES: Record<string, ReactNode> = {
           </tbody>
         </table>
       </div>
+      <h2>Not a word-for-word translator</h2>
+      <p>
+        Each database speaks its own dialect. SQL Server's is called T-SQL, or tsql in many tools. Going from T-SQL to MySQL, the usual changes are <code>TOP</code> to
+        {' '}<code>LIMIT</code>, square brackets to backticks and <code>GETDATE()</code> to <code>NOW()</code>.
+      </p>
       <h2>What it will not guess</h2>
       <p>
         Date arithmetic, upserts, casts, JSON operators and automatic IDs work differently in each database. A tool that rewrites them silently gives you a query that runs and returns the

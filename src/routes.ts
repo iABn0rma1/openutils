@@ -14,6 +14,7 @@ export interface Route {
 
 const pages: Record<ToolId, Pick<Route, 'file' | 'load'>> = {
   json: { file: 'src/tools/json/Page.tsx', load: () => import('./tools/json/Page') },
+  time: { file: 'src/tools/time/Page.tsx', load: () => import('./tools/time/Page') },
   markdown: { file: 'src/tools/markdown/Page.tsx', load: () => import('./tools/markdown/Page') },
   arch: { file: 'src/tools/arch/Page.tsx', load: () => import('./tools/arch/Page') },
   design: { file: 'src/tools/design/Page.tsx', load: () => import('./tools/design/Page') },

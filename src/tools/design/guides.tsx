@@ -11,6 +11,11 @@ export const GUIDES: Record<string, ReactNode> = {
         <li>Click any step to copy it, or open "Get the code" for the whole palette.</li>
       </ul>
       <p>You get 11 steps, from 50 to 950, the same numbers Tailwind uses. Your exact color is always one of them, because a brand color that is nearly right is wrong.</p>
+      <h2>Color shades and color schemes</h2>
+      <p>
+        The 11 steps are shades of your one color, from nearly white to nearly black. Add the matching second color and the neutrals and you have a color scheme for a whole site:
+        one color for actions, one for accents and the neutrals for everything else.
+      </p>
       <h2>Which step to use where</h2>
       <ul>
         <li><strong>50 and 100</strong> for page backgrounds and selected rows.</li>
@@ -55,6 +60,11 @@ export const GUIDES: Record<string, ReactNode> = {
         The copied code has two lines. The first is a plain gradient that every browser reads. The second adds <code>in oklch</code>, and a browser that does not know it skips
         that line and keeps the first.
       </p>
+      <h2>Using the gradient in Tailwind</h2>
+      <p>
+        Put the copied value in square brackets, with an underscore for each space:
+        {' '}<code>bg-[linear-gradient(90deg,#2563eb,#db2777)]</code>. For a gradient you use often, keep it in your own CSS class instead.
+      </p>
       <h2>Text on a gradient</h2>
       <p>
         Contrast changes along the gradient, so test your text against the lightest and the darkest part it touches. The <a href="/contrast-checker">contrast checker</a> does one pair
@@ -75,6 +85,11 @@ export const GUIDES: Record<string, ReactNode> = {
       <p>
         Below the results is the smallest change that passes, for the text and for the background. It keeps the hue and moves only as far as it has to, so your blue is still your
         blue. Click one to use it.
+      </p>
+      <h2>How the contrast ratio is calculated</h2>
+      <p>
+        The calculator works out how much light each color gives off, from 0 for black to 1 for white, counting green the most and blue the least. Then it divides:
+        {' '}<code>(lighter + 0.05) / (darker + 0.05)</code>. Swapping text and background gives the same answer.
       </p>
       <h2>Is 4.49 a pass?</h2>
       <p>No. WCAG does not round up, so neither does this page. A ratio of 4.499 shows as 4.49 and fails.</p>
@@ -104,6 +119,11 @@ export const GUIDES: Record<string, ReactNode> = {
       <p>
         Near an object, a shadow is dark and sharp. Further away it is pale and soft. One CSS shadow can only be one of those, which is why it often looks like a gray smudge.
         Stacking a few, each larger and softer than the last, gets close to the real thing. The Layers slider does that sum for you.
+      </p>
+      <h2>Using the shadow in Tailwind</h2>
+      <p>
+        In Tailwind 4, add it to your theme as <code>--shadow-card: 0 8px 24px -4px rgb(0 0 0 / 0.2);</code> and use the class <code>shadow-card</code>. Layers go in the same line,
+        separated by commas.
       </p>
       <h2>Three habits that help</h2>
       <ul>
@@ -149,9 +169,9 @@ export const GUIDES: Record<string, ReactNode> = {
         <li>Slide across the picture to compare before and after.</li>
         <li>Download the result, copy the code, or copy it as a background for CSS.</li>
       </ul>
-      <h2>What gets removed</h2>
+      <h2>How an SVG minifier reduces the file size</h2>
       <p>
-        Drawing programs save a lot that browsers never use: editor settings, layer names, comments, hidden shapes and coordinates with ten decimals. That is what goes. The work is done by
+        Drawing programs save a lot that browsers never use: editor settings, layer names, comments, hidden shapes and coordinates with ten decimals. A clean SVG keeps the shapes and drops the rest. The work is done by
         {' '}<a href="https://svgo.dev">SVGO</a>, the same tool many build systems use.
       </p>
       <h2>How do I know the picture did not change?</h2>

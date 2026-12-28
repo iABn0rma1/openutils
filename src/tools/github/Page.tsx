@@ -287,6 +287,8 @@ function Details({ profile, report }: { profile: Profile; report: Report }) {
         <p>The first year is in the middle and this year is the bark. A ring is wider in years with more new repositories. January is at the top and the year runs clockwise. Bigger dots have more stars, on a scale where ten times the stars adds the same amount each time.</p>
         <h2>What is counted</h2>
         <p>Public repositories the account owns. Forks are left out of every number, so nobody gets credit for someone else's stars. Deleted and private work does not show.</p>
+        <h2>Which statistics you get</h2>
+        <p>The report shows repositories, stars, forks, top languages, the years an account has been active and its best-known projects. Every point of the score is listed with its reason, so you can see what to improve on your own profile. When you like what you see, turn it into a <a href="/github-profile-widget">stats card for your README</a>.</p>
         <h2>Why there is no contribution calendar</h2>
         <p>GitHub only gives that out to apps you sign in to. This page asks for no sign-in, so it shows what is public: the last 300 events at most, from the last 90 days.</p>
         <h2>Where the data goes</h2>

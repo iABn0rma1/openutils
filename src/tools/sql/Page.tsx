@@ -231,6 +231,18 @@ function Docs() {
         Queries run on SQLite compiled to WebAssembly, inside this tab. You can create tables, insert rows and break things freely. Reloading the page
         or choosing Reset data brings the sample back. Results show up to 1,000 rows, and a query stops after 5 seconds.
       </p>
+      <h2>Learn SQL by running it</h2>
+      <p>
+        Many people look for an SQL compiler, but SQL is run by a database, so what you need is an editor with a database behind it. That is what this is. Four queries to try, from first steps to
+        useful:
+      </p>
+      <ul>
+        <li>Read a table: <code>SELECT * FROM</code> and its name.</li>
+        <li>Add <code>WHERE</code> to keep only some rows.</li>
+        <li>Add <code>GROUP BY</code> with <code>COUNT(*)</code> to count them.</li>
+        <li>Join a second table, and read the explanation to check that it does what you meant.</li>
+      </ul>
+      <p>It is also a safe query tester: a mistake costs you nothing but a reset. For work queries, use the <a href="/sql-formatter">SQL formatter</a>.</p>
       <h2>What dialect conversion covers</h2>
       <p>The converter handles the differences that have a safe one-to-one swap:</p>
       <ul>

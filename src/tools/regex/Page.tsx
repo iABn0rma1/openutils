@@ -262,13 +262,25 @@ function Docs() {
         Here, patterns run in the background and stop after 1.5 seconds, so you find out before production does. To fix one, avoid
         repeating a group that already repeats.
       </p>
-      <h2>Quick reference</h2>
+      <h2>Regex cheat sheet</h2>
       <ul>
         <li><code>\d</code> digit, <code>\w</code> letter, digit or underscore, <code>\s</code> whitespace. Capitals mean the opposite.</li>
         <li><code>*</code> any number, <code>+</code> one or more, <code>?</code> optional, <code>{'{2,5}'}</code> between 2 and 5. Add <code>?</code> to take as few as possible.</li>
         <li><code>^</code> start, <code>$</code> end, <code>\b</code> edge of a word.</li>
         <li><code>(...)</code> capture, <code>(?:...)</code> group only, <code>(?=...)</code> followed by, <code>(?&lt;=...)</code> preceded by.</li>
       </ul>
+      <h2>Email validation with a regex</h2>
+      <p>
+        Keep it loose. <code>{'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'}</code> catches missing parts and stray spaces without turning away real addresses. No pattern can tell you that a mailbox
+        exists; only sending a message does.
+      </p>
+      <h2>The same check in JavaScript</h2>
+      <p>
+        <code>/^\d+$/.test(text)</code> gives true or false. Avoid the <code>g</code> flag there: a RegExp with <code>g</code> remembers where it stopped, so the next call may start in the
+        middle and miss.
+      </p>
+      <h2>Use the checker before you ship</h2>
+      <p>Paste lines that must match and lines that must not. The regex checker marks each one as pass or fail while you edit the pattern.</p>
       <h2>Test cases check for a match anywhere</h2>
       <p>To require the whole line to match, wrap the pattern in <code>^</code> and <code>$</code>.</p>
     </>

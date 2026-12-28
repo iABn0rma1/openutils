@@ -315,6 +315,8 @@ function Below({ view }: { view?: View }) {
 function Docs() {
   return (
     <>
+        <h2>Six design tools for developers, in one place</h2>
+        <p>There is a color palette, a <a href="/css-gradient-generator">CSS gradient generator</a>, a <a href="/box-shadow-generator">box shadow generator</a>, a <a href="/border-radius-generator">border radius generator</a>, a <a href="/contrast-checker">contrast checker</a> and an <a href="/svg-optimizer">SVG optimizer</a>. The first five share one design, so changing your color changes all of them. Copy everything at once as CSS variables, a Tailwind theme or JSON.</p>
         <h2>How one color becomes a palette</h2>
         <p>The steps are worked out in OKLCH, a way of describing color in which equal steps look equal to people. Your exact color is always one of the eleven, marked “yours”. A second palette and a set of matching neutrals come with it.</p>
         <h2>Why the gradient does not go grey in the middle</h2>
