@@ -9,7 +9,7 @@ const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 
 
 const checks = {
   '/': async (p) => {
-    assert.equal(await p.locator('main li a').count(), 13)
+    assert.equal(await p.locator('main li a').count(), 14)
     await p.getByRole('button', { name: 'A prompt' }).click()
     await p.getByText('A prompt with 3 blanks').waitFor()
     await p.getByRole('button', { name: 'A risky query' }).click()
@@ -609,6 +609,89 @@ const checks = {
     await guest.frameLocator('iframe').getByText('Engine programmer').waitFor()
     assert.equal(await guest.frameLocator('iframe').locator('img').count(), 0)
     await other.close()
+    await p.evaluate(() => scrollTo(0, 0))
+  },
+  '/focus-dashboard': async (p) => {
+    const kept = () => p.evaluate(() => JSON.parse(localStorage.getItem('openutils:focus')))
+    const timer = p.getByRole('timer').first()
+    await p.getByText('Demo running').waitFor()
+    if (shots) await p.screenshot({ path: `${shots}/focus-first.png` })
+    await p.waitForFunction(() => parseFloat(document.querySelector('.face').textContent) < 13)
+    if (shots) await p.screenshot({ path: `${shots}/focus-half.png` })
+    await p.keyboard.press('Shift')
+    await p.getByText('Demo running').waitFor({ state: 'hidden' })
+    assert.equal(await timer.textContent(), '25:00')
+    await p.getByRole('checkbox', { name: 'Done: Plan the garden bed' }).check()
+    assert.equal(await kept(), null, 'the example was saved')
+
+    // The first real change clears the example.
+    await p.getByRole('textbox', { name: 'New task' }).fill('Write <b>the</b> report')
+    await p.keyboard.press('Enter')
+    await p.getByText('This is your own day now').waitFor()
+    assert.equal(await p.getByText('Reply to Ines').count(), 0)
+    await p.getByRole('textbox', { name: 'New task' }).fill('Send it')
+    await p.keyboard.press('Enter')
+    await p.getByRole('textbox', { name: 'New habit' }).fill('Walk')
+    await p.keyboard.press('Enter')
+    await p.getByRole('button', { name: 'Walk, today' }).click()
+
+    // It counts down, shows in the tab, and Space pauses it.
+    await p.getByRole('button', { name: 'Start', exact: true }).click()
+    await p.waitForFunction(() => /^24:5\d Write <b>/.test(document.title))
+    await p.evaluate(() => document.activeElement.blur())
+    await p.keyboard.press('Space')
+    await p.getByRole('button', { name: 'Go on' }).waitFor()
+    const still = await timer.textContent()
+    await p.waitForTimeout(1300)
+    assert.equal(await timer.textContent(), still, 'a paused timer moved')
+    assert.match(await p.title(), /Pomodoro/)
+    await p.getByRole('button', { name: 'Go on' }).click()
+
+    // Another tab follows along.
+    const twin = await p.context().newPage()
+    await twin.goto(p.url())
+    await twin.getByRole('button', { name: 'Pause' }).click()
+    await p.getByRole('button', { name: 'Go on' }).click()
+    await twin.getByRole('button', { name: 'Pause' }).waitFor()
+    await twin.close()
+
+    // A reload keeps it running. Then the time runs out.
+    await p.reload()
+    await p.getByRole('button', { name: 'Pause' }).waitFor()
+    if (shots) await p.screenshot({ path: `${shots}/focus-run.png` })
+    await p.clock.setFixedTime(Date.now() + 26 * 60_000)
+    await p.getByText('Glad that helped').waitFor()
+    await p.getByRole('button', { name: 'Close' }).click()
+    assert.equal(await timer.textContent(), '05:00')
+    await p.getByText('1 of 4 until a long break').waitFor()
+    const day = await kept()
+    assert.deepEqual([day.log.length, day.log[0].minutes, day.log[0].name], [1, 25, 'Write <b>the</b> report'])
+    await p.getByRole('region', { name: 'Your focus' }).getByText('1 h 15 min to go').waitFor()
+
+    // A session that ends while the page is closed is recorded when it opens again.
+    await p.getByRole('button', { name: 'Focus', exact: true }).click()
+    await p.getByRole('button', { name: 'Start', exact: true }).click()
+    await p.clock.setFixedTime(Date.now() + 26 * 60_000 + 40 * 60_000)
+    await p.waitForFunction(() => JSON.parse(localStorage.getItem('openutils:focus')).log.length === 2)
+
+    // Settings, deleting with a way back, and a copy that can be opened again.
+    await p.getByText('Settings and backup').click()
+    await p.getByLabel('Focus, minutes').fill('50')
+    await p.keyboard.press('Tab')
+    await p.getByRole('button', { name: 'Focus', exact: true }).click()
+    assert.equal(await timer.textContent(), '50:00')
+    const [file] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Save a copy' }).click()])
+    const copy = await readFile(await file.path())
+    await p.getByRole('button', { name: 'Delete everything' }).click()
+    await p.getByText('Nothing here yet.').waitFor()
+    await p.getByRole('button', { name: 'Undo' }).click()
+    await p.getByText('Send it').waitFor()
+    await p.getByRole('button', { name: 'Delete Send it' }).click()
+    await p.getByText('Deleted Send it.').waitFor()
+    await p.locator('input[type=file]').setInputFiles({ name: 'copy.json', mimeType: 'application/json', buffer: copy })
+    await p.getByRole('button', { name: 'Send it', exact: true }).waitFor()
+    await p.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
+    await p.getByText('x.json is not a copy').waitFor()
     await p.evaluate(() => scrollTo(0, 0))
   },
   '/regex-playground': async (p) => {

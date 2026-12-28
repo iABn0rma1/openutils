@@ -123,3 +123,25 @@ select.blank option { font-size: 1rem; background: var(--panel); }
 .swatch[aria-pressed='true'] { background: var(--stage-ink); color: #ffffff; }
 .swatch span { display: grid; place-items: center; width: 2.6rem; height: 2.3rem; border-radius: 0.25rem; border-bottom: 6px solid; font-size: 1.05rem; line-height: 1; }
 .dark .swatch[aria-pressed='true'] { background: #ffffff; color: var(--stage-ink); }
+
+/* Focus: the same scene by day and by night. Night is uncovered from the bottom as a session goes on. */
+.w-focus { --stage: #8fcaff; --stage-ink: #04182b; --accent: #0b5a94; --on-accent: #ffffff; --wash: #dcefff; }
+.dark .w-focus { --accent: #8fcaff; --on-accent: #04182b; --wash: #16395a; }
+.horizon { position: relative; height: clamp(24rem, 60vh, 34rem); overflow: hidden; border-radius: 0.9rem; container-type: size; outline: none; }
+.horizon:fullscreen { height: 100%; border-radius: 0; }
+.scene, .night { position: absolute; inset: 0; }
+.scene { background: linear-gradient(#cfe9ff, #fff3d6); color: #04182b; }
+.night .scene {
+  color: #e6f1ff;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 22%, #fff, #0000), radial-gradient(1.5px 1.5px at 27% 11%, #fffc, #0000), radial-gradient(2px 2px at 41% 30%, #fff, #0000), radial-gradient(1.5px 1.5px at 55% 14%, #fffb, #0000),
+    radial-gradient(1.5px 1.5px at 66% 39%, #fff, #0000), radial-gradient(2px 2px at 93% 18%, #fff, #0000), radial-gradient(1.5px 1.5px at 95% 58%, #fffb, #0000), radial-gradient(1.5px 1.5px at 6% 61%, #fffc, #0000),
+    linear-gradient(#04122a, #0d2f57);
+}
+.night[data-smooth] { transition: clip-path 0.3s linear; }
+.orb { position: absolute; right: 7cqw; top: 50%; translate: 0 -50%; width: min(52cqh, 30cqw); aspect-ratio: 1; border-radius: 50%; background: #ffb21a; box-shadow: 0 0 0 3cqh #ffb21a33, 0 0 0 7cqh #ffb21a1f; }
+.night .orb { background: #0000; box-shadow: inset -4.5cqh 2cqh 0 0 #f5f0dc; rotate: -160deg; }
+.caption { position: absolute; left: 1.5rem; right: 1.5rem; top: 5.2rem; font-size: clamp(1.15rem, 2.6cqw, 1.9rem); line-height: 1.2; font-weight: 700; max-width: 26ch; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.face { position: absolute; left: 1.2rem; bottom: 5.6rem; font-size: min(27cqw, 46cqh); line-height: 0.85; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.face[data-long] { font-size: min(21cqw, 42cqh); }
+@container (max-width: 40rem) { .caption { left: 1.1rem; } .face { left: 0.9rem; } .orb { top: 34%; } }

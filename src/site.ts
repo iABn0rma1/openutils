@@ -11,7 +11,7 @@ export const site = {
   supportUrl: '',
 }
 
-export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api' | 'markdown' | 'mock' | 'design' | 'github' | 'prompt' | 'arch' | 'portfolio'
+export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api' | 'markdown' | 'mock' | 'design' | 'github' | 'prompt' | 'arch' | 'portfolio' | 'focus'
 
 export interface Tool {
   id: ToolId
@@ -114,6 +114,17 @@ export const tools: Tool[] = [
     sample: ['github.com/you', 'One index.html, ready to put online'],
     network: 'https://api.github.com',
     images: 'https://avatars.githubusercontent.com',
+  },
+  {
+    id: 'focus',
+    path: '/focus-dashboard',
+    name: 'Focus Dashboard',
+    short: 'Focus',
+    title: 'Pomodoro Timer with Tasks, Habits and Statistics',
+    description:
+      'A calm Pomodoro timer where night falls as you focus. Tasks, habits, a daily goal and statistics on one page, kept in your own browser. Free, no account.',
+    lead: 'A timer, your tasks, your habits and an honest count of your focus.',
+    sample: ['25:00  Finish the talk outline', '1 h 40 min today, 5 days in a row'],
   },
   {
     id: 'mock',
