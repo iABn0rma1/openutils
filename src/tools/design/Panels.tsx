@@ -37,15 +37,15 @@ function Strip({ name, colors }: { name: string; colors: string[] }) {
 export function PalettePanel({ d, l, set }: Props) {
   return (
     <>
-      <Choice label="Second colour" value={d.scheme} options={(Object.keys(SCHEMES) as Scheme[]).map((s) => [s, SCHEMES[s][0]] as const)} onChange={(scheme) => set({ scheme }, true)} />
+      <Choice label="Second color" value={d.scheme} options={(Object.keys(SCHEMES) as Scheme[]).map((s) => [s, SCHEMES[s][0]] as const)} onChange={(scheme) => set({ scheme }, true)} />
       <Strip name="Main" colors={l.brand} />
       <Strip name="Second" colors={l.second} />
       <Strip name="Neutral" colors={l.neutral} />
       <div>
-        <p className="mb-1 text-sm font-medium">Your colour, written four ways</p>
+        <p className="mb-1 text-sm font-medium">Your color, written four ways</p>
         <dl className="divide-y divide-line">
           {formats(d.seed).map(([name, text]) => (
-            <div key={name} className="flex items-center gap-3 py-1.5 text-sm"><dt className="w-14 text-soft">{name}</dt><dd className="min-w-0 flex-1 font-mono text-[13px] break-words">{text}</dd><CopyButton text={text} /></div>
+            <div key={name} className="flex items-center gap-3 py-1.5 text-sm"><dt className="w-14 text-soft">{name}</dt><dd className="flex min-w-0 flex-1 items-center gap-3 font-mono text-[13px]"><span className="min-w-0 flex-1 break-words">{text}</span><CopyButton text={text} /></dd></div>
           ))}
         </dl>
       </div>
@@ -91,14 +91,14 @@ export function GradientPanel({ d, l, set }: Props) {
         ))}
       </div>
       <div className="flex flex-wrap items-start gap-2">
-        <div className="min-w-44 flex-1"><ColorField key={at} label={`Colour of stop ${at + 1}`} value={g.stops[at].color} onChange={(color) => stop(at, { color })} /></div>
+        <div className="min-w-44 flex-1"><ColorField key={at} label={`Color of stop ${at + 1}`} value={g.stops[at].color} onChange={(color) => stop(at, { color })} /></div>
         <button type="button" className="btn min-h-11" disabled={g.stops.length >= 5} onClick={add}>Add stop</button>
         <button type="button" className="btn min-h-11" disabled={g.stops.length <= 2} onClick={() => (put({ stops: g.stops.filter((_, i) => i !== at) }), setPicked(0))}>Remove</button>
       </div>
       <Choice label="Shape" value={g.kind} options={KINDS} onChange={(kind) => put({ kind })} />
       {g.kind !== 'radial' && <Slider label="Angle" value={g.angle} min={0} max={360} unit="°" onChange={(angle) => put({ angle })} />}
-      <Choice label="How colours mix" value={g.blend} options={BLENDS} onChange={(blend) => put({ blend })} />
-      {d.gradient && <button type="button" className="btn" onClick={() => (set({ gradient: null }, true), setPicked(1))}>Match my colour again</button>}
+      <Choice label="How colors mix" value={g.blend} options={BLENDS} onChange={(blend) => put({ blend })} />
+      {d.gradient && <button type="button" className="btn" onClick={() => (set({ gradient: null }, true), setPicked(1))}>Match my color again</button>}
       <Snippet code={css} label="Copy gradient" />
     </>
   )
@@ -115,18 +115,18 @@ export function ContrastPanel({ d, l, set }: Props) {
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-2">
-        <div><p className="mb-1.5 text-sm font-medium" aria-hidden="true">Text</p><ColorField label="Text colour" value={l.text} onChange={(v) => set({ text: v })} /></div>
-        <div><p className="mb-1.5 text-sm font-medium" aria-hidden="true">Background</p><ColorField label="Background colour" value={l.surface} onChange={(v) => set({ surface: v })} /></div>
+        <div><p className="mb-1.5 text-sm font-medium" aria-hidden="true">Text</p><ColorField label="Text color" value={l.text} onChange={(v) => set({ text: v })} /></div>
+        <div><p className="mb-1.5 text-sm font-medium" aria-hidden="true">Background</p><ColorField label="Background color" value={l.surface} onChange={(v) => set({ surface: v })} /></div>
       </div>
       <div className="rounded-lg p-4" style={{ background: l.surface, color: l.text }}>
         <p className="text-5xl font-extrabold tracking-tight">{ratioText(r)}<span className="text-2xl"> to 1</span></p>
-        <p className="mt-2">This is how body text looks with these two colours.</p>
+        <p className="mt-2">This is how body text looks with these two colors.</p>
       </div>
       <ul className="divide-y divide-line text-sm">
         {TESTS.map(([name, need]) => (
           <li key={name} className="flex items-center justify-between gap-3 py-2"><span>{name} <span className="text-soft">needs {need}</span></span><strong className={r >= need ? 'text-good' : 'text-bad'}>{r >= need ? 'Passes' : 'Fails'}</strong></li>
         ))}
-        <li className="flex items-center justify-between gap-3 py-2"><span>Button text on your colour</span><strong className="text-good">{ratioText(button)}</strong></li>
+        <li className="flex items-center justify-between gap-3 py-2"><span>Button text on your color</span><strong className="text-good">{ratioText(button)}</strong></li>
       </ul>
       {(text || surface) && (
         <div>
@@ -139,7 +139,7 @@ export function ContrastPanel({ d, l, set }: Props) {
       )}
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn" onClick={() => set({ text: l.surface, surface: l.text })}>Swap</button>
-        {(d.text || d.surface) && <button type="button" className="btn" onClick={() => set({ text: null, surface: null }, true)}>Match my colour again</button>}
+        {(d.text || d.surface) && <button type="button" className="btn" onClick={() => set({ text: null, surface: null }, true)}>Match my color again</button>}
       </div>
     </>
   )
@@ -159,7 +159,7 @@ export function ShadowPanel({ d, l, set }: Props) {
         <Slider label="Strength" value={s.strength} min={0} max={100} unit="%" onChange={(strength) => put({ strength })} />
         <Slider label="Layers" value={s.layers} min={1} max={6} onChange={(layers) => put({ layers })} />
       </div>
-      <Check checked={s.tint} onChange={(tint) => put({ tint })}>Tint the shadow with my colour</Check>
+      <Check checked={s.tint} onChange={(tint) => put({ tint })}>Tint the shadow with my color</Check>
       <Snippet code={`box-shadow: ${l.shadow.replaceAll('), ', '),\n  ')};`} label="Copy shadow" />
     </>
   )

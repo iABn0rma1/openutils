@@ -45,7 +45,7 @@ interface Props {
 /** Marks text that came from the page rather than from typing. */
 const fromPage = Annotation.define<boolean>()
 
-/** Above this size, syntax colours and folding cost more than they help. */
+/** Above this size, syntax colors and folding cost more than they help. */
 const PLAIN_ABOVE = 2_000_000
 
 export function Editor({

@@ -9,14 +9,16 @@ const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 
 
 const checks = {
   '/': async (p) => {
-    assert.equal(await p.locator('main li a').count(), 13)
+    assert.equal(await p.locator('main li a:has(h3)').count(), 13)
+    assert.equal(await p.locator('main li p > a').count(), 11)
+    assert.equal(await p.getByRole('heading', { level: 1 }).textContent(), 'Free online developer tools')
     await p.getByRole('button', { name: 'A prompt' }).click()
     await p.getByText('A prompt with 3 blanks').waitFor()
     await p.getByRole('button', { name: 'A risky query' }).click()
     await p.getByText('There is no WHERE').waitFor()
     await p.getByRole('textbox', { name: 'Paste anything' }).fill('0 0 * * 0')
     await p.getByText('only on Sunday').waitFor()
-    await p.getByRole('button', { name: 'A colour' }).click()
+    await p.getByRole('button', { name: 'A color' }).click()
     await p.getByText('Black text reads best on #f2542d').waitFor()
     await p.getByRole('button', { name: 'A login token' }).click()
     await p.getByRole('button', { name: 'Open in JWT Inspector' }).click()
@@ -180,15 +182,15 @@ const checks = {
     await p.waitForTimeout(3600)
     assert.notEqual(await css('.studio', 'backgroundImage'), before, 'the demo did not change the page')
     await shot('tour')
-    const color = p.getByRole('textbox', { name: 'Your colour', exact: true })
+    const color = p.getByRole('textbox', { name: 'Your color', exact: true })
     await color.fill('nope')
-    await p.getByText('Use a colour such as').waitFor()
+    await p.getByText('Use a color such as').waitFor()
     await color.fill('#0a56b8')
     await p.getByText('Demo running').waitFor({ state: 'hidden' })
-    assert.equal(await p.locator('.studio').evaluate((el) => getComputedStyle(el).getPropertyValue('--seed')), 'rgb(10, 86, 184)', 'the page lagged behind the chosen colour')
+    assert.equal(await p.locator('.studio').evaluate((el) => getComputedStyle(el).getPropertyValue('--seed')), 'rgb(10, 86, 184)', 'the page lagged behind the chosen color')
     await p.getByRole('button', { name: /Copy \d+, #0a56b8/ }).first().click()
     assert.equal(await p.evaluate(() => navigator.clipboard.readText()), '#0a56b8')
-    assert.equal(await css('.studio .btn-main', 'backgroundColor'), 'rgb(10, 86, 184)', 'the controls do not wear the chosen colour')
+    assert.equal(await css('.studio .btn-main', 'backgroundColor'), 'rgb(10, 86, 184)', 'the controls do not wear the chosen color')
     // The lamp moves the shadow, by pointer and by keyboard.
     const old = await css('.specimen', 'boxShadow')
     const lamp = p.locator('.lamp-knob')
@@ -213,10 +215,10 @@ const checks = {
     await p.getByRole('button', { name: 'Conic' }).click()
     assert.match(await css('.studio', 'backgroundImage'), /^conic-gradient/)
     await shot('gradient')
-    await p.getByRole('button', { name: 'Match my colour again' }).click()
+    await p.getByRole('button', { name: 'Match my color again' }).click()
     await tools.getByRole('button', { name: 'Contrast' }).click()
-    await p.getByRole('textbox', { name: 'Background colour', exact: true }).fill('#ffffff')
-    await p.getByRole('textbox', { name: 'Text colour', exact: true }).fill('#999999')
+    await p.getByRole('textbox', { name: 'Background color', exact: true }).fill('#ffffff')
+    await p.getByRole('textbox', { name: 'Text color', exact: true }).fill('#999999')
     await p.getByText('Smallest change that reaches 4.5').waitFor()
     await shot('contrast')
     await p.getByRole('button', { name: /^Text #/ }).click()
@@ -230,7 +232,7 @@ const checks = {
     await shot('corners')
     await p.getByRole('button', { name: 'Undo', exact: true }).click()
     await p.reload()
-    await p.waitForFunction(() => document.querySelector('input[aria-label="Your colour"]').value === '#0a56b8')
+    await p.waitForFunction(() => document.querySelector('input[aria-label="Your color"]').value === '#0a56b8')
     await tools.getByRole('button', { name: 'SVG' }).click()
     await p.getByText('% smaller').waitFor()
     await p.getByText('no visible difference').waitFor()
@@ -255,7 +257,7 @@ const checks = {
     await p.evaluate(() => localStorage.clear())
     await p.goto('about:blank')
     await p.goto(link)
-    await p.waitForFunction(() => document.querySelector('input[aria-label="Your colour"]').value === '#0a56b8')
+    await p.waitForFunction(() => document.querySelector('input[aria-label="Your color"]').value === '#0a56b8')
     if (shots) await p.waitForTimeout(1300)
   },
   '/github-profile-analyzer': async (p) => {
@@ -485,7 +487,7 @@ const checks = {
       c.drawImage(bmp, 0, 0)
       return new Set(new Uint32Array(c.getImageData(0, 0, bmp.width, bmp.height).data.buffer)).size
     }, png.toString('base64'))
-    assert.ok(colors > 20, `the picture has only ${colors} colours`)
+    assert.ok(colors > 20, `the picture has only ${colors} colors`)
 
     // Kept after a reload, shared by link, saved and opened as a file.
     await p.reload()
@@ -684,6 +686,70 @@ const checks = {
   },
 }
 
+// Pages about one job open the tool ready for it.
+const tool = (p, name) => p.getByRole('group', { name: 'Tools' }).getByRole('button', { name, exact: true, pressed: true })
+Object.assign(checks, {
+  '/json-diff': async (p) => {
+    await p.getByText('2 differences').waitFor()
+    await p.getByRole('link', { name: 'JSON Studio' }).first().waitFor()
+  },
+  '/json-to-csv': async (p) => {
+    await p.getByRole('columnheader', { name: 'stock.shelf' }).waitFor()
+    const [file] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Download', exact: true }).click()])
+    assert.ok(String(await readFile(await file.path())).startsWith('title,author,price'))
+    await p.getByRole('button', { name: 'Close' }).click()
+  },
+  '/jsonpath-tester': async (p) => {
+    await p.getByText('2 matches').waitFor()
+    // A share link made here opens here.
+    await p.getByRole('textbox', { name: 'Query' }).fill('$..author')
+    await p.getByText('3 matches').waitFor()
+  },
+  '/color-palette-generator': async (p) => {
+    await tool(p, 'Palette').waitFor()
+    await p.getByRole('textbox', { name: 'Your color', exact: true }).fill('#0a56b8')
+    await p.getByText('#0a56b8').first().waitFor()
+  },
+  '/css-gradient-generator': async (p) => { await tool(p, 'Gradient').waitFor(); await p.getByRole('button', { name: 'Copy gradient' }).click() },
+  '/contrast-checker': async (p) => {
+    await tool(p, 'Contrast').waitFor()
+    await p.getByRole('textbox', { name: 'Background color', exact: true }).fill('#ffffff')
+    await p.getByRole('textbox', { name: 'Text color', exact: true }).fill('#999999')
+    await p.getByText('Fails').first().waitFor()
+    await p.getByText('Smallest change that reaches 4.5').waitFor()
+  },
+  '/box-shadow-generator': async (p) => { await tool(p, 'Shadow').waitFor(); await p.getByRole('button', { name: 'Copy shadow' }).waitFor() },
+  '/border-radius-generator': async (p) => { await tool(p, 'Corners').waitFor(); await p.getByRole('button', { name: 'Copy corners' }).waitFor() },
+  '/svg-optimizer': async (p) => {
+    await tool(p, 'SVG').waitFor()
+    await p.getByText('no visible difference').waitFor()
+    assert.equal(await p.getByRole('textbox', { name: 'Your color', exact: true }).count(), 0)
+  },
+  '/sql-formatter': async (p) => {
+    const lines = () => p.locator('.cm-line').count()
+    const before = await lines()
+    await p.getByRole('button', { name: 'Format', exact: true }).click()
+    await p.waitForFunction((n) => document.querySelectorAll('.cm-line').length > n + 10, before)
+  },
+  '/sql-converter': async (p) => {
+    await p.getByText("COALESCE").first().waitFor()
+    await p.getByText('Changed LEN to LENGTH').waitFor()
+  },
+})
+
+/** What search engines and chat apps read. */
+async function readable(page, path) {
+  const r = await page.evaluate(() => ({
+    canonical: document.querySelector('link[rel=canonical]')?.href, image: document.querySelector('meta[property="og:image"]')?.content, h1: document.querySelector('h1')?.textContent,
+    data: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent))[0]['@graph'], dead: [...document.querySelectorAll('footer nav a')].length,
+  }))
+  assert.equal(new URL(r.canonical).pathname, path)
+  assert.equal((await page.request.get(base + new URL(r.image).pathname)).status(), 200, 'no preview picture')
+  assert.ok(r.h1?.trim(), 'no heading')
+  assert.ok(path === '/' ? r.data[0]['@type'] === 'WebSite' : r.data[1].itemListElement.at(-1).item.endsWith(path))
+  assert.equal(r.dead, 24)
+}
+
 async function visit(path, check) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] })
   const page = await context.newPage()
@@ -693,6 +759,7 @@ async function visit(path, check) {
   page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text()))
   try {
     await page.goto(base + path, { waitUntil: 'networkidle' })
+    await readable(page, path)
     await check(page)
     if (path !== '/api-playground') {
       const leaked = await page.evaluate(() => fetch('https://example.com', { mode: 'no-cors' }).then(() => true, () => false))
@@ -724,7 +791,7 @@ async function visit(path, check) {
 
 // A few pages at a time, so that timers and animations are not starved.
 const only = process.env.ONLY
-const queue = Object.entries(checks).filter(([path]) => !only || path === '/' + only)
+const queue = Object.entries(checks).filter(([path]) => !only || only.split(',').includes(path.slice(1)))
 const results = []
 await Promise.all(Array.from({ length: 6 }, async () => {
   for (let next; (next = queue.shift()); ) results.push(await visit(...next))

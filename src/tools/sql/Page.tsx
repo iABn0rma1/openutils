@@ -7,10 +7,12 @@ import { download } from '../../lib/download'
 import { useDebounced, useTour } from '../../lib/hooks'
 import { readShare } from '../../lib/share'
 import { CancelledError, TimedWorker, TimeoutError } from '../../lib/timedWorker'
+import type { View } from '../../site'
 import { toCsv } from '../json/csv'
 import { convert, DIALECTS } from './convert'
 import type { ResultSet, RunReport, TableInfo } from './engine'
 import { explainSql } from './explain'
+import { GUIDES, MESSY, ODD } from './guides'
 import { QUERIES } from './sample'
 import type { Dialect } from './tokens'
 import { Tables } from './Tables'
@@ -49,11 +51,12 @@ function Results({ set, name }: { set: ResultSet; name: string }) {
   )
 }
 
-export default function SqlStudio() {
-  const [sql, setSql] = useState(QUERIES[0][1])
-  const [dialect, setDialect] = useState<Dialect>('sqlite')
+export default function SqlStudio({ view }: { view?: View }) {
+  const converting = view?.start === 'convert'
+  const [sql, setSql] = useState(converting ? ODD : view ? MESSY : QUERIES[0][1])
+  const [dialect, setDialect] = useState<Dialect>(converting ? 'transactsql' : 'sqlite')
   const [target, setTarget] = useState<Dialect>('postgresql')
-  const [tab, setTab] = useState<Tab>('run')
+  const [tab, setTab] = useState<Tab>((view?.start as Tab) ?? 'run')
   const [upper, setUpper] = useState(true)
   const [report, setReport] = useState<RunReport | null>(null)
   const [plan, setPlan] = useState<string[] | null>(null)
@@ -94,8 +97,8 @@ export default function SqlStudio() {
     if (isDialect(s?.target)) setTarget(s.target)
     if (TABS.some(([t]) => t === s?.tab)) setTab(s!.tab as Tab)
     // Shared queries are never run on their own; that only loads the table list. Our own example is safe to run.
-    run({ sql: s ? '' : QUERIES[0][1] })
-    if (!s) tour.start()
+    run({ sql: s || view ? '' : QUERIES[0][1] })
+    if (!s && !view) tour.start()
     return () => {
       runner.current?.stop()
       runner.current = null
@@ -119,8 +122,8 @@ export default function SqlStudio() {
   }
 
   return (
-    <ToolPage id="sql" headline="A real database. Nothing to install." pitch="No account, no server to rent, no row limit behind a paywall." band="#0a3d29" demo={tour.on} docs={<Docs />}>
-      <div className="mb-5"><Tables tables={tables} sql={settled} dialect={dialect} /></div>
+    <ToolPage id="sql" view={view} headline="A real database. Nothing to install." pitch="No account, no server to rent, no row limit behind a paywall." band="#0a3d29" demo={tour.on} docs={GUIDES[view?.path ?? ''] ?? <Docs />}>
+      {(!view || tab === 'run') && <div className="mb-5"><Tables tables={tables} sql={settled} dialect={dialect} /></div>}
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-4">
           <section className="panel" aria-label="Query">
@@ -134,7 +137,7 @@ export default function SqlStudio() {
             </PanelHead>
             <Editor value={sql} onChange={setSql} label="SQL query" language="sql" className="h-80" placeholder="Write or paste SQL" onSubmit={() => (setTab('run'), run({ sql }))} />
             <div className="flex flex-wrap items-center gap-3 border-t border-line p-3">
-              <button type="button" className="btn" disabled={empty} onClick={doFormat}>Format</button>
+              <button type="button" className={view && !converting ? 'btn btn-main' : 'btn'} disabled={empty} onClick={doFormat}>Format</button>
               <label className="flex items-center gap-2 text-sm">
                 Written for
                 <select className="field" value={dialect} onChange={(e) => setDialect(e.target.value as Dialect)}>

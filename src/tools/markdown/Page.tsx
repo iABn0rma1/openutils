@@ -3,7 +3,8 @@ import '@fontsource-variable/newsreader/wght-italic.css'
 import type { EditorView } from '@codemirror/view'
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Editor } from '../../components/Editor'
-import { Shell } from '../../components/Layout'
+import { Shell, Title } from '../../components/Layout'
+import { toolById } from '../../site'
 import { SupportBand, Thanks, useThanks } from '../../components/Support'
 import { CopyButton, ShareButton } from '../../components/ui'
 import { download } from '../../lib/download'
@@ -336,7 +337,7 @@ export default function MarkdownStudio() {
       >
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 pt-3 pb-2 sm:px-6">
           <div className="contents min-w-0 items-center gap-3 md:flex">
-            <h1 className="text-lg font-extrabold tracking-tight whitespace-nowrap">Markdown Studio</h1>
+            <Title page={toolById('markdown')} className="text-lg tracking-tight whitespace-nowrap" rest="max-2xl:sr-only font-normal text-sm" />
             <button type="button" className="btn" onClick={() => library.current?.showModal()}>Documents{docs.length > 0 && ` (${docs.length})`}</button>
             <button type="button" className={isWelcome && !intro ? 'btn btn-main' : 'btn'} onClick={() => open(null)}>{isWelcome ? 'Start writing' : 'New'}</button>
           </div>
@@ -458,13 +459,13 @@ function Below({ onChoose, text }: { onChoose: (s: StyleId) => void; text: strin
 
       <div className="prose-tool mt-20 max-w-2xl">
         <h2>What it supports</h2>
-        <p>GitHub-flavoured Markdown: tables, task lists, footnotes, strikethrough, automatic links, coloured code and alerts such as <code>[!NOTE]</code>. Math is not supported yet.</p>
+        <p>GitHub-flavored Markdown: tables, task lists, footnotes, strikethrough, automatic links, colored code and alerts such as <code>[!NOTE]</code>. Math is not supported yet.</p>
         <h2>Making a PDF</h2>
         <p>PDF opens your browser's print window. Choose <strong>Save as PDF</strong> as the printer. Text stays selectable and links stay clickable. If a dark style prints without its background, turn on <strong>Background graphics</strong>.</p>
         <h2>Exporting HTML</h2>
         <p>You get one file with its styles, fonts and diagrams inside. It opens anywhere, needs no internet connection and contains no scripts. Images you linked to are still loaded from their own addresses.</p>
         <h2>Diagrams</h2>
-        <p>Start a code block with <code>```mermaid</code>, or choose one from the Diagram menu. Flowcharts, sequence diagrams, timelines, data models, state diagrams and charts all work, and they take on the colours of your page.</p>
+        <p>Start a code block with <code>```mermaid</code>, or choose one from the Diagram menu. Flowcharts, sequence diagrams, timelines, data models, state diagrams and charts all work, and they take on the colors of your page.</p>
         <h2>Where your writing goes</h2>
         <p>Nowhere. Documents are saved in this browser, and there is no server to receive them. A share link holds the whole document after the <code>#</code>, which browsers do not send to servers. If your document links to images on other sites, your browser loads them from there, as any web page would.</p>
         <p className="pt-4"><CopyButton text={text} label="Copy Markdown" /></p>

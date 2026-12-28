@@ -1,4 +1,4 @@
-/** Colour maths in OKLCH, where equal steps in lightness look equal to people. */
+/** Color maths in OKLCH, where equal steps in lightness look equal to people. */
 export interface Lch { l: number; c: number; h: number }
 type Three = [number, number, number]
 
@@ -33,7 +33,7 @@ export function lch(hex: string): Lch {
   return c < 0.0005 ? { l, c: 0, h: 0 } : { l, c, h: ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360 }
 }
 
-/** Keeps lightness and hue, and lowers chroma until a screen can show the colour. */
+/** Keeps lightness and hue, and lowers chroma until a screen can show the color. */
 export function hex({ l, c, h }: Lch): string {
   const at = (chroma: number) => labToLinear(clamp(l), chroma * Math.cos((h * Math.PI) / 180), chroma * Math.sin((h * Math.PI) / 180))
   const fits = (v: Three) => v.every((x) => x > -0.0005 && x < 1.0005)
@@ -58,15 +58,15 @@ export function parseColor(input: string): { hex: string } | { problem: string }
     if (d.length === 3) return { hex: `#${[...d].map((x) => x + x).join('')}` }
     if (d.length === 6) return { hex: `#${d}` }
     if ((d.length === 4 && d[3] === 'f') || (d.length === 8 && d.endsWith('ff'))) return parseColor(d.length === 4 ? d.slice(0, 3) : d.slice(0, 6))
-    if (d.length === 4 || d.length === 8) return { problem: 'See-through colours are not supported here. Use a solid colour.' }
-    return { problem: 'A hex colour has 3 or 6 digits, such as #f2542d.' }
+    if (d.length === 4 || d.length === 8) return { problem: 'See-through colors are not supported here. Use a solid color.' }
+    return { problem: 'A hex color has 3 or 6 digits, such as #f2542d.' }
   }
   const fn = /^(rgba?|hsla?|oklch)\(([^()]*)\)$/.exec(s)
   const parts = fn?.[2].split(/[\s,/]+/).filter(Boolean) ?? []
   const nums = parts.map((p) => parseFloat(p))
   const wellFormed = parts.every((p) => /^[-+]?(\d+\.?\d*|\.\d+)(%|deg)?$/.test(p))
-  if (!fn || !wellFormed || nums.length < 3 || nums.length > 4) return { problem: 'Use a colour such as #f2542d, rgb(242 84 45), hsl(12 88% 56%) or oklch(0.66 0.2 35).' }
-  if (nums.length === 4 && nums[3] / (parts[3].endsWith('%') ? 100 : 1) < 1) return { problem: 'See-through colours are not supported here. Use a solid colour.' }
+  if (!fn || !wellFormed || nums.length < 3 || nums.length > 4) return { problem: 'Use a color such as #f2542d, rgb(242 84 45), hsl(12 88% 56%) or oklch(0.66 0.2 35).' }
+  if (nums.length === 4 && nums[3] / (parts[3].endsWith('%') ? 100 : 1) < 1) return { problem: 'See-through colors are not supported here. Use a solid color.' }
   const [a, b, c] = nums
   const pct = (i: number, whole: number) => (parts[i].endsWith('%') ? nums[i] / 100 : nums[i] / whole)
   if (fn[1].startsWith('rgb')) return { hex: toHex([pct(0, 255), pct(1, 255), pct(2, 255)]) }
@@ -132,7 +132,7 @@ export function nearestReadable(color: string, other: string, target: number): s
   return hex({ ...from, l: options.reduce((x, y) => (Math.abs(y - from.l) < Math.abs(x - from.l) ? y : x)) })
 }
 
-/** Black or white ink, whichever reads better on every one of these colours. */
+/** Black or white ink, whichever reads better on every one of these colors. */
 export function inkOn(...colors: string[]): { ink: string; ratio: number } {
   const worst = (ink: string) => Math.min(...colors.map((c) => contrast(ink, c)))
   const white = worst('#ffffff')
@@ -147,7 +147,7 @@ export const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as c
 const LIGHT = [0.975, 0.945, 0.89, 0.82, 0.73, 0.64, 0.555, 0.475, 0.4, 0.335, 0.25]
 const CHROMA = [0.18, 0.32, 0.55, 0.78, 0.95, 1, 1, 0.92, 0.8, 0.68, 0.5]
 
-/** Eleven steps from light to dark. The colour itself is always one of them, unchanged. */
+/** Eleven steps from light to dark. The color itself is always one of them, unchanged. */
 export function scale(seed: string): { colors: string[]; at: number } {
   const s = lch(seed)
   const at = LIGHT.reduce((best, l, i) => (Math.abs(l - s.l) < Math.abs(LIGHT[best] - s.l) ? i : best), 0)
@@ -174,13 +174,13 @@ export const partner = (seed: string, scheme: Scheme) => {
   return scheme === 'same' ? seed : hex({ ...s, h: (s.h + SCHEMES[scheme][1]) % 360 })
 }
 
-/** Greys with a trace of the main colour, so they sit well beside it. */
+/** Greys with a trace of the main color, so they sit well beside it. */
 export const neutrals = (seed: string) => {
   const s = lch(seed)
   return LIGHT.map((l) => hex({ l, c: Math.min(s.c, 0.014), h: s.h }))
 }
 
-/** Points along the blend between two colours. */
+/** Points along the blend between two colors. */
 export const between = (a: string, b: string, n = 5): string[] => {
   const [x, y] = [lch(a), lch(b)]
   const turn = ((((y.h - x.h) % 360) + 540) % 360) - 180

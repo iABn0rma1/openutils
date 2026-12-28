@@ -4,7 +4,7 @@ Free developer tools that run in your browser. No account, no uploads.
 
 **[openutils.vercel.app](https://openutils.vercel.app)**
 
-![OpenUtils](public/og.png)
+![OpenUtils](public/og/home.jpg)
 
 | Tool | What it does |
 |---|---|
@@ -12,7 +12,7 @@ Free developer tools that run in your browser. No account, no uploads.
 | [Markdown Studio](https://openutils.vercel.app/markdown-studio) | Write Markdown as a finished page, with diagrams, a table maker, four styles, and PDF and HTML export |
 | [Prompt Studio](https://openutils.vercel.app/prompt-studio) | Keep AI prompts as templates with fill-in blanks, compare versions word by word, export as Markdown or JSON |
 | [Architecture Diagram Builder](https://openutils.vercel.app/architecture-diagram-builder) | Draw a system, switch it between AWS, Google Cloud and Azure, see what breaks when a part fails, export PNG, SVG, JSON or Mermaid |
-| [Design Toolkit](https://openutils.vercel.app/design-toolkit) | Turn one colour into a palette, gradient, readable text, shadow and corners, as CSS or Tailwind, and shrink SVG files |
+| [Design Toolkit](https://openutils.vercel.app/design-toolkit) | Turn one color into a palette, gradient, readable text, shadow and corners, as CSS or Tailwind, and shrink SVG files |
 | [GitHub Profile Analyzer](https://openutils.vercel.app/github-profile-analyzer) | See any GitHub account as tree rings, with languages, activity and a score that shows its working |
 | [Focus Dashboard](https://openutils.vercel.app/focus-dashboard) | A timer where night falls as you focus, with tasks, habits, a daily goal and statistics kept in your browser |
 | [Mock API Generator](https://openutils.vercel.app/mock-api-generator) | Turn one JSON record into a working REST API, try it in the page and download it as a server |
@@ -21,6 +21,8 @@ Free developer tools that run in your browser. No account, no uploads.
 | [Cron Builder](https://openutils.vercel.app/cron-builder) | Build a schedule visually and see every run of the week ahead, in any timezone |
 | [SQL Studio](https://openutils.vercel.app/sql-studio) | Format, explain and convert queries, and run them on SQLite in the browser |
 | [API Playground](https://openutils.vercel.app/api-playground) | Send HTTP requests, inspect responses, export as cURL |
+
+Some jobs have a page of their own: [JSON Diff](https://openutils.vercel.app/json-diff), [JSON to CSV](https://openutils.vercel.app/json-to-csv), [JSONPath Tester](https://openutils.vercel.app/jsonpath-tester), [SQL Formatter](https://openutils.vercel.app/sql-formatter), [SQL Converter](https://openutils.vercel.app/sql-converter), [Color Palette Generator](https://openutils.vercel.app/color-palette-generator), [CSS Gradient Generator](https://openutils.vercel.app/css-gradient-generator), [Contrast Checker](https://openutils.vercel.app/contrast-checker), [Box Shadow Generator](https://openutils.vercel.app/box-shadow-generator), [Border Radius Generator](https://openutils.vercel.app/border-radius-generator) and [SVG Optimizer](https://openutils.vercel.app/svg-optimizer).
 
 ## Why another set of tools
 
@@ -45,6 +47,8 @@ npm run dev
 | `npm run build` | Builds the site and writes a static HTML file for each page |
 | `npm run preview` | Serves the build at http://localhost:4173 |
 | `node tests/smoke.mjs` | Drives every page of the running preview in Chrome |
+| `node scripts/indexnow.mjs` | Tells Bing and other search engines about the pages, after a deploy |
+| `node scripts/og.mjs` | Takes the preview picture of every page again. Run it after a first view changes |
 
 ## How it is put together
 

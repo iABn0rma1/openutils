@@ -1,23 +1,35 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Shell } from '../../components/Layout'
+import { Shell, Title } from '../../components/Layout'
 import { SupportBand, Thanks, useThanks } from '../../components/Support'
 import { ShareButton } from '../../components/ui'
 import { readShare } from '../../lib/share'
+import { toolById, type View } from '../../site'
 import { inkOn, nearestReadable, STEPS } from './color'
 import { ColorField, dragIn } from './controls'
 import { gradientCss, look, readDesign, REACH, sortStops, starter, surprise, type Design, type Look } from './design'
 import { CodePanel, ContrastPanel, CornersPanel, GradientPanel, PalettePanel, ShadowPanel, SvgPanel } from './Panels'
 import './studio.css'
+import { GUIDES } from './guides'
 import { drawable, useSvg, type SvgState } from './useSvg'
 
 const STORE = 'openutils:design'
 const TOOLS = [['palette', 'Palette'], ['gradient', 'Gradient'], ['contrast', 'Contrast'], ['shadow', 'Shadow'], ['corners', 'Corners'], ['svg', 'SVG'], ['code', 'Get the code']] as const
 type Tool = (typeof TOOLS)[number][0]
 
-/** Looks that play on a first visit, so one glance shows how far a single colour reaches. */
+/** Looks that play on a first visit, so one glance shows how far a single color reaches. */
 const TOUR: Design[] = [...([
   ['#2447f0', 'near', -14, 26, 8], ['#0f7a4f', 'third', 16, 18, 44], ['#f5b700', 'near', -20, 24, 0], ['#8b2fd6', 'near', 4, 30, 20],
 ] as const).map(([seed, scheme, x, y, all]): Design => ({ ...starter(), seed, scheme, shadow: { ...starter().shadow, x, y }, corners: { ...starter().corners, all } })), starter()]
+
+/** Where a page about one job starts, so that each one shows its own job at a glance. */
+const START: Record<string, () => Design> = {
+  '/color-palette-generator': () => ({ ...starter(), seed: '#0f7a4f', scheme: 'third' }),
+  '/css-gradient-generator': () => ({ ...starter(), seed: '#5b2be0', gradient: { kind: 'linear', angle: 120, blend: 'oklch', stops: [{ color: '#2b3bff', at: 0 }, { color: '#e0218a', at: 55 }, { color: '#ffb000', at: 100 }] } }),
+  '/contrast-checker': () => ({ ...starter(), seed: '#1d4ed8' }),
+  '/box-shadow-generator': () => ({ ...starter(), seed: '#8fa3c8', shadow: { ...starter().shadow, x: 18, y: 28, blur: 60 } }),
+  '/border-radius-generator': () => ({ ...starter(), seed: '#f5b700', corners: { ...starter().corners, mode: 'blob' } }),
+  '/svg-optimizer': () => ({ ...starter(), seed: '#19b5a5' }),
+}
 
 function vars(d: Design, l: Look): CSSProperties {
   const light = nearestReadable(d.seed, '#ffffff', 4.5)!
@@ -32,9 +44,9 @@ function vars(d: Design, l: Look): CSSProperties {
   } as CSSProperties
 }
 
-export default function DesignToolkit() {
-  const [design, setDesign] = useState<Design>(starter)
-  const [tool, setTool] = useState<Tool>('palette')
+export default function DesignToolkit({ view }: { view?: View }) {
+  const [design, setDesign] = useState<Design>(START[view?.path ?? ''] ?? starter)
+  const [tool, setTool] = useState<Tool>((view?.start as Tool) ?? 'palette')
   const [glide, setGlide] = useState(false)
   const [touring, setTouring] = useState(false)
   const [past, setPast] = useState<Design[]>([])
@@ -91,13 +103,14 @@ export default function DesignToolkit() {
     } catch {
       /* Storage is blocked: start from the example. */
     }
+    if (tool === 'svg') svg.start()
     if (given?.svg) {
       svg.setSource(given.svg)
       choose('svg')
     }
     const d = load(given?.design) ?? (given?.color ? readDesign({ ...(kept ?? starter()), seed: given.color, gradient: null, text: null, surface: null }) : null) ?? kept
     if (d) (setGlide(true), setDesign(d))
-    else if (!given?.svg && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTouring(true)
+    else if (!view && !given?.svg && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTouring(true)
     // Runs once, when the page opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -143,7 +156,7 @@ export default function DesignToolkit() {
   const props = { d: design, l, set }
   const readable = l.inkReadable
   return (
-    <Shell current="design">
+    <Shell current="design" view={view}>
       <section aria-label="Design Toolkit" className="studio" data-glide={glide || undefined} style={vars(design, l)}
         onDragOver={(e) => e.dataTransfer.types.includes('Files') && (e.preventDefault(), setOver(true))}
         onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOver(false)}
@@ -156,7 +169,7 @@ export default function DesignToolkit() {
         }}>
         <div className="border-b border-line bg-panel text-ink">
           <div className="mx-auto flex max-w-[100rem] flex-wrap items-center gap-2 px-4 py-2.5 sm:px-6">
-            <h1 className="mr-3 text-lg font-extrabold tracking-tight">Design Toolkit</h1>
+            <Title page={view ?? toolById('design')} className="mr-3 text-lg tracking-tight" rest="max-lg:sr-only font-normal text-sm" />
             <button type="button" className="btn" onClick={() => edit(surprise(Math.random), true)}>Surprise me</button>
             <button type="button" className="btn" disabled={!past.length} onClick={undo}>Undo</button>
             <ShareButton state={() => ({ design: JSON.stringify(design) })} />
@@ -166,13 +179,13 @@ export default function DesignToolkit() {
         </div>
 
         <div className="mx-auto grid max-w-[100rem] grid-cols-1 gap-x-10 gap-y-8 px-4 py-8 sm:px-6 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_25rem]">
-          <div className={`self-center ${readable ? '' : 'rounded-xl p-6'}`} style={{ color: 'var(--stage-ink)', background: readable ? undefined : 'var(--card-surface)' }}>
-            <p className="text-5xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl md:text-5xl 2xl:text-6xl">Pick one colour. Get the whole look.</p>
-            <p className="mt-5 max-w-md text-lg leading-relaxed">This page is wearing it. Change the colour, drag the lamp, then take the code.</p>
-            <div className="mt-7 max-w-sm"><ColorField big label="Your colour" value={design.seed} onChange={(seed) => set({ seed, gradient: null, text: null, surface: null })} /></div>
+          <div className={`self-center ${view ? 'max-md:order-first' : ''} ${readable ? '' : 'rounded-xl p-6'}`} style={{ color: 'var(--stage-ink)', background: readable ? undefined : 'var(--card-surface)' }}>
+            <p className="text-5xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl md:text-5xl 2xl:text-6xl">{view?.headline ?? 'Pick one color. Get the whole look.'}</p>
+            <p className="mt-5 max-w-md text-lg leading-relaxed">{view?.lead ?? 'This page is wearing it. Change the color, drag the lamp, then take the code.'}</p>
+            {view?.start !== 'svg' && view?.start !== 'contrast' && <div className="mt-7 max-w-sm"><ColorField big label="Your color" value={design.seed} onChange={(seed) => set({ seed, gradient: null, text: null, surface: null })} /></div>}
           </div>
           {tool === 'svg' ? <Compare s={svg} /> : <Specimen d={design} l={l} onLight={(x, y) => set({ shadow: { ...now.current.shadow, x, y } })} />}
-          <div ref={panel} className="panel relative z-10 self-start text-ink shadow-xl md:col-span-2 xl:col-span-1">
+          <div ref={panel} className={`panel relative z-10 self-start text-ink shadow-xl md:col-span-2 xl:col-span-1 ${view ? 'max-md:order-first' : ''}`}>
             <div role="group" aria-label="Tools" className="grid grid-cols-4 gap-1 border-b border-line p-2">
               {TOOLS.map(([id, name]) => (
                 <button key={id} type="button" aria-pressed={tool === id} onClick={() => choose(id)} className={`min-h-10 rounded-md px-1 text-sm font-semibold text-soft hover:bg-sunk hover:text-ink aria-pressed:bg-accent aria-pressed:text-on-accent ${id === 'code' ? 'col-span-2' : ''}`}>{name}</button>
@@ -192,7 +205,7 @@ export default function DesignToolkit() {
         <Ribbon l={l} />
         {thanks.open && <Thanks title="Yours to use anywhere" name="Design Toolkit" onClose={thanks.close} />}
       </section>
-      <Below color={l.brand[10]} />
+      <Below color={l.brand[10]} view={view} />
     </Shell>
   )
 }
@@ -289,15 +302,24 @@ function Ribbon({ l }: { l: Look }) {
   )
 }
 
-function Below({ color }: { color: string }) {
+function Below({ color, view }: { color: string; view?: View }) {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
       <SupportBand color={color}>No account, no saved-palette limit, no export behind a paywall.</SupportBand>
       <div className="prose-tool mt-20 max-w-2xl">
-        <h2>How one colour becomes a palette</h2>
-        <p>The steps are worked out in OKLCH, a way of describing colour in which equal steps look equal to people. Your exact colour is always one of the eleven, marked “yours”. A second palette and a set of matching neutrals come with it.</p>
+        {GUIDES[view?.path ?? ''] ?? <Docs />}
+      </div>
+    </div>
+  )
+}
+
+function Docs() {
+  return (
+    <>
+        <h2>How one color becomes a palette</h2>
+        <p>The steps are worked out in OKLCH, a way of describing color in which equal steps look equal to people. Your exact color is always one of the eleven, marked “yours”. A second palette and a set of matching neutrals come with it.</p>
         <h2>Why the gradient does not go grey in the middle</h2>
-        <p>Browsers normally mix colours in sRGB, which passes through dull tones between two strong colours. <strong>Vivid</strong> goes around the colour wheel instead, and <strong>Even</strong> takes a straight, balanced path. The copied code includes a plain version for older browsers.</p>
+        <p>Browsers normally mix colors in sRGB, which passes through dull tones between two strong colors. <strong>Vivid</strong> goes around the color wheel instead, and <strong>Even</strong> takes a straight, balanced path. The copied code includes a plain version for older browsers.</p>
         <h2>What the contrast numbers mean</h2>
         <p>They follow WCAG 2, the standard many accessibility laws point to. Body text needs 4.5 to 1. Large text (24 px, or 19 px bold), icons and controls need 3. Results are rounded down, so 4.499 never shows as a pass.</p>
         <h2>Why shadows have layers</h2>
@@ -306,7 +328,6 @@ function Below({ color }: { color: string }) {
         <p>SVG files are shrunk with <a href="https://svgo.dev">SVGO</a> in your browser. The page then draws both versions and compares them pixel by pixel, so you know if something moved. Animations and hover effects are not part of that check.</p>
         <h2>Where your design is kept</h2>
         <p>In this browser only. A share link holds the design in the part after the <code>#</code>, which browsers do not send to servers. SVG files are never put in the link.</p>
-      </div>
-    </div>
+    </>
   )
 }

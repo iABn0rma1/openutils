@@ -4,7 +4,7 @@ export interface Stop { color: string; at: number }
 export interface Gradient { kind: 'linear' | 'radial' | 'conic'; angle: number; blend: 'oklch' | 'oklab' | 'srgb'; stops: Stop[] }
 export interface Shadow { x: number; y: number; blur: number; spread: number; strength: number; layers: number; tint: boolean }
 export interface Corners { mode: 'same' | 'each' | 'blob'; all: number; each: number[]; blob: number[]; smooth: boolean }
-/** Everything a visitor can change. A null part follows the main colour. */
+/** Everything a visitor can change. A null part follows the main color. */
 export interface Design {
   seed: string
   scheme: Scheme
@@ -27,7 +27,7 @@ export const starter = (): Design => ({
   corners: { mode: 'same', all: 28, each: [48, 12, 48, 12], blob: [62, 40, 55, 34], smooth: false },
 })
 
-/** A background made from the main colour, kept either light or dark enough for text to stay readable. */
+/** A background made from the main color, kept either light or dark enough for text to stay readable. */
 export function ownGradient(seed: string, scheme: Scheme): Gradient {
   const a = lch(seed)
   const b = lch(partner(seed, scheme))
@@ -67,7 +67,7 @@ export function radiusCss(c: Corners): string {
 
 export interface Look {
   brand: string[]
-  /** Which step is the chosen colour. */
+  /** Which step is the chosen color. */
   at: number
   second: string[]
   neutral: string[]

@@ -250,7 +250,7 @@ export default function RegexPlayground() {
 function Docs() {
   return (
     <>
-      <h2>Which regex flavour is this?</h2>
+      <h2>Which regex flavor is this?</h2>
       <p>
         Patterns run on your browser's own JavaScript engine, so results match Chrome, Node.js and other JavaScript code exactly. Python,
         PCRE and Go are close but not identical. Python writes named groups as <code>(?P&lt;name&gt;...)</code>, and Go has no lookaheads or

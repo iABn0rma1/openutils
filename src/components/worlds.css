@@ -1,4 +1,4 @@
-/* Each tool has a world of its own. Panels keep the site's light or dark colours unless a world replaces them. */
+/* Each tool has a world of its own. Panels keep the site's light or dark colors unless a world replaces them. */
 .world { background: var(--stage); color: var(--stage-ink); overflow: clip; }
 .world > * :focus-visible { outline-color: var(--accent); }
 

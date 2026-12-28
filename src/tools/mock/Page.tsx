@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Editor } from '../../components/Editor'
-import { Shell } from '../../components/Layout'
+import { Shell, Title } from '../../components/Layout'
+import { toolById } from '../../site'
 import { SupportBand, Thanks, useThanks } from '../../components/Support'
 import { CopyButton, Note, ShareButton } from '../../components/ui'
 import { download } from '../../lib/download'
@@ -254,7 +255,7 @@ export default function MockApiGenerator() {
       <section aria-label="Mock API Generator" className="board">
         <div className="mx-auto max-w-[100rem] px-4 pt-3 pb-8 sm:px-6">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="mr-3 text-lg font-extrabold tracking-tight">Mock API Generator</h1>
+            <Title page={toolById('mock')} className="mr-3 text-lg tracking-tight" rest="max-lg:sr-only font-normal text-sm" />
             <button type="button" className="btn" onClick={reset}>{fresh ? 'Replay example' : 'Start again'}</button>
             <label className="btn focus-within:outline-2 focus-within:outline-accent">Open project<input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => (openFile(e.target.files?.[0]), (e.target.value = ''))} /></label>
             <button type="button" className="btn" onClick={() => download('mock-api.json', pretty(project), 'application/json')}>Save project</button>

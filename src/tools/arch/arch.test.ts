@@ -16,7 +16,7 @@ describe('parts', () => {
       for (const c of ['any', 'gcp', 'azure'] as const) expect(official(p, c)).toBeUndefined()
     }
   })
-  it('has readable colours', () => { for (const f of Object.values(FAMILIES)) expect(contrast('#ffffff', f.color), f.name).toBeGreaterThanOrEqual(4.5) })
+  it('has readable colors', () => { for (const f of Object.values(FAMILIES)) expect(contrast('#ffffff', f.color), f.name).toBeGreaterThanOrEqual(4.5) })
   it('names every part on every cloud, or says it has no match', () => {
     for (const id of PART_IDS) for (const c of ['any', 'aws', 'gcp', 'azure'] as const) expect(serviceName(id, c)).toBeTruthy()
     expect(PART_IDS.filter((p) => lacks(p, 'gcp'))).toEqual(['search', 'email'])

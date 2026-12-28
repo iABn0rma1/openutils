@@ -29,7 +29,7 @@ export async function difference(before: string, after: string): Promise<number 
     for (let i = 0; i < x.length; i += 4) {
       if (!x[i + 3] && !y[i + 3]) continue
       drawn++
-      // Colour under a see-through pixel does not show, so weigh it by how solid it is.
+      // Color under a see-through pixel does not show, so weigh it by how solid it is.
       const off = Math.max(Math.abs(x[i + 3] - y[i + 3]), ...[0, 1, 2].map((k) => Math.abs(x[i + k] * x[i + 3] - y[i + k] * y[i + 3]) / 255))
       if (off > 32) changed++
     }

@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { site, tools, type ToolId } from './site'
+import { site, toolById, tools, views, type Tool, type ToolId, type View } from './site'
 
 export interface Route {
   path: string
@@ -7,7 +7,9 @@ export interface Route {
   description: string
   /** Source file, used to preload the page's script from the build manifest. */
   file: string
-  load: () => Promise<{ default: ComponentType }>
+  load: () => Promise<{ default: ComponentType<{ view?: View }> }>
+  tool?: Tool
+  view?: View
 }
 
 const pages: Record<ToolId, Pick<Route, 'file' | 'load'>> = {
@@ -29,9 +31,9 @@ const pages: Record<ToolId, Pick<Route, 'file' | 'load'>> = {
 export const routes: Route[] = [
   {
     path: '/',
-    title: `${site.name}: free developer tools that run in your browser`,
+    title: `Free Online Developer Tools: JSON, JWT, Regex, SQL | ${site.name}`,
     description:
-      'Free, open-source tools for JSON, Markdown, AI prompts, architecture diagrams, design, mock APIs, GitHub profiles, focus time, JWTs, regular expressions, cron, SQL and HTTP APIs. No account, no uploads.',
+      'Free online tools for developers: format JSON, decode a JWT, test a regex, build a cron schedule, run SQL, mock an API and more. No account, no uploads.',
     file: 'src/pages/Home.tsx',
     load: () => import('./pages/Home'),
   },
@@ -39,7 +41,16 @@ export const routes: Route[] = [
     path: t.path,
     title: `${t.title} | ${site.name}`,
     description: t.description,
+    tool: t,
     ...pages[t.id],
+  })),
+  ...views.map((v) => ({
+    path: v.path,
+    title: `${v.title} | ${site.name}`,
+    description: v.description,
+    tool: toolById(v.tool),
+    view: v,
+    ...pages[v.tool],
   })),
 ]
 

@@ -11,7 +11,7 @@ const of = (s: string) => {
   return 'hex' in c ? c.hex : c.problem
 }
 
-describe('colours', () => {
+describe('colors', () => {
   it('matches published OKLCH values', () => {
     const red = lch('#ff0000')
     expect(red.l).toBeCloseTo(0.628, 3)
@@ -36,7 +36,7 @@ describe('colours', () => {
     expect(of('#ff000080')).toMatch(/See-through/)
     expect(of('rgb(1 2 3 / 50%)')).toMatch(/See-through/)
     expect(of('#12345')).toMatch(/3 or 6 digits/)
-    for (const s of ['', 'tomato-ish', 'rgb(1 2)', 'rgb(a b c)', 'url(x)']) expect(of(s)).toMatch(/Use a colour/)
+    for (const s of ['', 'tomato-ish', 'rgb(1 2)', 'rgb(a b c)', 'url(x)']) expect(of(s)).toMatch(/Use a color/)
   })
 })
 
@@ -54,11 +54,11 @@ describe('contrast', () => {
     for (const s of seeds) for (const b of seeds) { const f = nearestReadable(s, b, 4.5); expect(f && contrast(f, b)).toBeGreaterThanOrEqual(4.5) }
   })
   it('says when nothing can pass', () => expect(nearestReadable('#808080', '#808080', 7)).toBeNull())
-  it('always finds readable ink for one colour', () => { for (const s of seeds) expect(inkOn(s).ratio).toBeGreaterThanOrEqual(4.5) })
+  it('always finds readable ink for one color', () => { for (const s of seeds) expect(inkOn(s).ratio).toBeGreaterThanOrEqual(4.5) })
 })
 
 describe('palette', () => {
-  it('keeps the chosen colour and runs from light to dark', () => {
+  it('keeps the chosen color and runs from light to dark', () => {
     for (const s of seeds) {
       const { colors, at } = scale(s)
       expect(colors[at]).toBe(s)
@@ -69,11 +69,11 @@ describe('palette', () => {
   })
   it('keeps greys grey', () => { for (const c of scale('#808080').colors) expect(lch(c).c).toBeLessThan(0.002) })
   it('has text that reads on its own surface', () => { for (const seed of seeds) { const l = look({ ...starter(), seed }); expect(contrast(l.text, l.surface), seed).toBeGreaterThan(7) } })
-  it('turns the hue for the second colour', () => expect(lch(partner('#0a56b8', 'opposite')).h).toBeCloseTo((lch('#0a56b8').h + 180) % 360, -1))
+  it('turns the hue for the second color', () => expect(lch(partner('#0a56b8', 'opposite')).h).toBeCloseTo((lch('#0a56b8').h + 180) % 360, -1))
 })
 
 describe('gradient', () => {
-  it('stays readable across its whole width for any colour', () => {
+  it('stays readable across its whole width for any color', () => {
     for (const seed of seeds) for (const scheme of Object.keys(SCHEMES) as Scheme[]) expect(look({ ...starter(), seed, scheme }).inkReadable, `${seed} ${scheme}`).toBe(true)
   })
   it('knows when text cannot be read on it', () => {
@@ -86,7 +86,7 @@ describe('gradient', () => {
     expect(gradientCss(g, 'srgb')).toBe('linear-gradient(90deg, #000000 0%, #ffffff 100%)')
     expect(gradientCss({ ...g, kind: 'radial' })).toContain('circle at 50% 30% in oklab')
   })
-  it('blends the short way round the colour wheel', () => expect(between('#ff0000', '#ff00aa').map((c) => lch(c).h).every((h) => h > 330 || h < 40)).toBe(true))
+  it('blends the short way round the color wheel', () => expect(between('#ff0000', '#ff00aa').map((c) => lch(c).h).every((h) => h > 330 || h < 40)).toBe(true))
 })
 
 describe('shadow and corners', () => {
@@ -124,7 +124,7 @@ describe('saved designs', () => {
     const random = () => (n = (n * 16807) % 2147483647) / 2147483647
     for (let i = 0; i < 40; i++) { const d = { ...surprise(random), gradient: ownGradient('#0a56b8', 'near') }; expect(readDesign(JSON.parse(JSON.stringify(d)))).toEqual(d) }
   })
-  it('cannot carry anything but numbers and colours', () => {
+  it('cannot carry anything but numbers and colors', () => {
     expect(readDesign(null)).toBeNull()
     expect(readDesign({ seed: 'url(https://x)' })).toBeNull()
     const d = readDesign({ seed: '#fff', scheme: 'constructor', gradient: { angle: '1;}', stops: [{ color: 'red;}' }, { color: '#000' }] }, shadow: { blur: 1e9, layers: 1e9 }, corners: { each: ['x', -5] } })!

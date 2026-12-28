@@ -85,7 +85,7 @@ describe('report', () => {
     expect(r.kinds).toEqual([{ name: 'Pushes', count: 3 }])
     expect(analyze(profile({})).days).toEqual([])
   })
-  it('keeps language colours visible on dark wood', () => { for (const l of ['C', 'Lua', 'Ruby', 'JavaScript', 'Unknown']) expect(contrast(languageColor(l), '#33241a')).toBeGreaterThan(3) })
+  it('keeps language colors visible on dark wood', () => { for (const l of ['C', 'Lua', 'Ruby', 'JavaScript', 'Unknown']) expect(contrast(languageColor(l), '#33241a')).toBeGreaterThan(3) })
 })
 
 describe('rings', () => {

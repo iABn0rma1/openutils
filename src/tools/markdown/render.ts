@@ -38,7 +38,7 @@ export const slug = (text: string) =>
 const plain = (tokens: Token[] = []): string =>
   tokens.map((t) => ('tokens' in t && t.tokens ? plain(t.tokens) : t.type === 'image' ? '' : t.type === 'escape' || t.type === 'text' || t.type === 'codespan' ? (t as Tokens.Text).text : '')).join('')
 
-/** Turns GitHub-flavoured Markdown into blocks. The HTML still needs sanitizing. */
+/** Turns GitHub-flavored Markdown into blocks. The HTML still needs sanitizing. */
 export function render(source: string): Block[] {
   const slugs = new Map<string, number>()
   const notes = new Map<string, Token[]>()

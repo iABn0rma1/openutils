@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Shell } from '../../components/Layout'
+import { Shell, Title } from '../../components/Layout'
+import { toolById } from '../../site'
 import { SupportBand, Thanks, useThanks } from '../../components/Support'
 import { CopyButton, Note } from '../../components/ui'
 import { readShare } from '../../lib/share'
@@ -86,7 +87,7 @@ export default function GitHubProfileAnalyzer() {
       <section aria-label="GitHub Profile Analyzer" className="grove">
         <div className="mx-auto grid max-w-[92rem] grid-cols-1 items-center gap-x-12 gap-y-8 px-4 py-8 sm:px-6 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
           <div>
-            <h1 className="text-sm font-bold text-soft">GitHub Profile Analyzer</h1>
+            <Title page={toolById('github')} className="text-sm text-soft" />
             {example ? (
               <>
                 <p className="mt-3 text-5xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl">Code grows in rings. See yours.</p>

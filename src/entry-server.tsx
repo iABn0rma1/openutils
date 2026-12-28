@@ -6,5 +6,5 @@ export { site, tools } from './site'
 
 export async function render(route: Route) {
   const { default: Page } = await route.load()
-  return renderToString(<Page />)
+  return renderToString(<Page view={route.view} />)
 }

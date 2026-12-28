@@ -30,7 +30,7 @@ export const templates: Template[] = [
     pass: ['192.168.1.10', '0.0.0.0'], fail: ['1.2.3', 'localhost'],
   },
   {
-    name: 'Hex colour', source: '#(?:[\\da-f]{6}|[\\da-f]{3})\\b', flags: 'gi',
+    name: 'Hex color', source: '#(?:[\\da-f]{6}|[\\da-f]{3})\\b', flags: 'gi',
     text: 'color: #0088f8; background: #FFF; not: #12345', replacement: 'var(--color)',
     pass: ['#0088f8', '#FFF'], fail: ['#12345', '0088f8'],
   },

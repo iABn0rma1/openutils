@@ -7,9 +7,11 @@ import { byteLength, bytes } from '../../lib/bytes'
 import { download } from '../../lib/download'
 import { useDebounced } from '../../lib/hooks'
 import { readShare } from '../../lib/share'
+import type { View } from '../../site'
 import { toCsv, toTable } from './csv'
 import { diff } from './diff'
 import { format, JsonError, minify, parse, type Parsed } from './parse'
+import { GUIDES } from './guides'
 import { ShapeView } from './ShapeView'
 import { Tree } from './Tree'
 
@@ -35,6 +37,7 @@ function read(text: string): Result {
 const INDENTS = { '2': '  ', '4': '    ', tab: '\t' }
 /** What a first-time visitor sees, so the page is never empty. */
 const FIRST = format(parse(SAMPLE).root, '  ')
+const FIRST_B = format(parse(SAMPLE_B).root, '  ')
 const PREVIEW_ROWS = 100
 const LIST_LIMIT = 500
 
@@ -46,10 +49,10 @@ function Problem({ error, where }: { error: JsonError; where?: string }) {
   )
 }
 
-export default function JsonStudio() {
+export default function JsonStudio({ view }: { view?: View }) {
   const [text, setText] = useState(FIRST)
-  const [other, setOther] = useState(SAMPLE_B)
-  const [tab, setTab] = useState<Tab>('shape')
+  const [other, setOther] = useState(FIRST_B)
+  const [tab, setTab] = useState<Tab>((view?.start as Tab) ?? 'shape')
   const [indent, setIndent] = useState<keyof typeof INDENTS>('2')
   const [sort, setSort] = useState(false)
   const [path, setPath] = useState('$.store.books[?@.price > 10].title')
@@ -111,7 +114,7 @@ export default function JsonStudio() {
   ) : null
 
   return (
-    <ToolPage id="json" headline="See the shape of your data." pitch="No account, no file limit to pay your way past, no number quietly changed." band="#14120a" docs={<Docs />}>
+    <ToolPage id="json" view={view} headline="See the shape of your data." pitch="No account, no file limit to pay your way past, no number quietly changed." band="#14120a" docs={GUIDES[view?.path ?? ''] ?? <Docs />}>
       <div className="grid gap-4 lg:grid-cols-2">
         <section
           className="panel flex flex-col"

@@ -493,7 +493,7 @@ function Docs() {
       </p>
       <h2>Are these the official icons?</h2>
       <p>
-        On AWS, yes. Amazon shares its <a href={SOURCE}>architecture icons</a> under <a href={LICENCE}>a licence</a> that allows anyone to pass them on unchanged, with credit. If you publish
+        On AWS, yes. Amazon shares its <a href={SOURCE}>architecture icons</a> under <a href={LICENCE}>a license</a> that allows anyone to pass them on unchanged, with credit. If you publish
         an exported diagram, keep a credit such as "AWS Architecture Icons, CC BY-ND 2.0" near it.
       </p>
       <p>

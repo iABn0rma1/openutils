@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Shell } from '../components/Layout'
 import { openTool } from '../lib/share'
-import { site, toolById, tools } from '../site'
+import { site, toolById, tools, views } from '../site'
 import type { Answer } from './detect'
 import { EXAMPLES, FIRST } from './examples'
 
@@ -67,7 +67,8 @@ export default function Home() {
       <section className="hero text-white">
         <div className="mx-auto grid max-w-7xl items-center gap-x-14 gap-y-10 px-4 py-14 sm:px-6 lg:min-h-[calc(100dvh-6rem)] lg:grid-cols-[1fr_1.05fr] lg:py-16">
           <div>
-            <h1 className="text-[2.3rem] leading-[1.04] font-extrabold tracking-tight sm:text-6xl lg:text-5xl xl:text-[3.5rem]"><span className="block">Paste something in.</span> <span className="block">Get an answer out.</span></h1>
+            <h1 className="mb-4 text-lg font-semibold text-[#dbe9ff]">Free online developer tools</h1>
+            <p className="text-[2.3rem] leading-[1.04] font-extrabold tracking-tight sm:text-6xl lg:text-5xl xl:text-[3.5rem]"><span className="block">Paste something in.</span> <span className="block">Get an answer out.</span></p>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-[#dbe9ff]">
               Try it here. This box works out what you pasted and tells you what matters. Thirteen free tools take it from there, all in your browser.
             </p>
@@ -76,18 +77,23 @@ export default function Home() {
         </div>
       </section>
       <div className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
-        <h2 className="mb-6 text-3xl font-extrabold tracking-tight">Thirteen tools, no sign-up</h2>
+        <h2 className="mb-6 text-3xl font-extrabold tracking-tight">Thirteen free developer tools, no sign-up</h2>
         <ul className="border-t border-line">
           {tools.map((t) => (
             <li key={t.id} className="border-b border-line">
               <a href={t.path} className="group -mx-4 grid gap-x-8 gap-y-3 px-4 py-6 hover:bg-panel md:grid-cols-[13rem_1fr] lg:grid-cols-[15rem_1fr_1fr]">
                 <h3 className="text-xl font-bold group-hover:text-accent">{t.name}</h3>
-                <p className="leading-relaxed text-soft">{t.lead}</p>
+                <p className="leading-relaxed text-soft">{t.lead} <span className="block text-sm first-letter:uppercase">{t.what}</span></p>
                 <div className="min-w-0 font-mono text-sm md:col-start-2 lg:col-start-3">
                   <p className="break-words text-soft">{t.sample[0]}</p>
                   <p className="mt-1 break-words text-accent">{t.sample[1]}</p>
                 </div>
               </a>
+              {views.some((v) => v.tool === t.id) && (
+                <p className="-mt-2 flex flex-wrap gap-x-5 pb-5 text-sm font-medium md:pl-[15rem] lg:pl-[17rem]">
+                  {views.filter((v) => v.tool === t.id).map((v) => <a key={v.path} href={v.path} className="py-1.5 underline decoration-line underline-offset-4 hover:text-accent">{v.name}</a>)}
+                </p>
+              )}
             </li>
           ))}
         </ul>

@@ -1,4 +1,4 @@
-/* The desk sets the site's colour variables, so every control inside follows the chosen style. */
+/* The desk sets the site's color variables, so every control inside follows the chosen style. */
 .desk {
   color-scheme: dark; color: var(--ink);
   --bg: #0a1a37; --panel: #11264c; --sunk: #17305d; --line: #2c4677; --ink: #eef4fc; --soft: #a9bcd8;

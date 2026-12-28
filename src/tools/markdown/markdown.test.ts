@@ -6,7 +6,7 @@ import { WELCOME } from './welcome'
 const html = (s: string) => render(s).map((b) => b.html).join('')
 
 describe('render', () => {
-  it('covers GitHub-flavoured Markdown', () => {
+  it('covers GitHub-flavored Markdown', () => {
     expect(html('~~a~~ https://x.test')).toContain('<del>a</del>')
     expect(html('| a | b |\n|:-:|--:|\n| 1 | 2 |')).toContain('<th align="center">a</th>')
     expect(html('- [x] done')).toContain('type="checkbox" checked')

@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const dist = 'dist'
-const { routes, notFound, render, site, tools } = await import(
+const { routes, notFound, render, site } = await import(
   pathToFileURL('dist-ssr/entry-server.js').href
 )
 const template = await readFile(join(dist, 'index.html'), 'utf8')
@@ -26,7 +26,7 @@ function preloads(file) {
   }
   visit(file)
   return [
-    ...[...js].map((f) => `<link rel="modulepreload" crossorigin href="/${f}" />`),
+    ...[...js].map((f) => `<link rel="modulepreload" fetchpriority="low" crossorigin href="/${f}" />`),
     ...[...css]
       .filter((f) => !template.includes(f))
       .map((f) => `<link rel="stylesheet" crossorigin href="/${f}" />`),
@@ -53,19 +53,37 @@ function policy(tool) {
   ].join('; ')
 }
 
+/** Each page has its own preview picture. Made by scripts/og.mjs. */
+const image = (route) => `${site.url}/og/${route.path.slice(1) || 'home'}.jpg`
+
 async function write(route, outFile, { index = true } = {}) {
-  const tool = tools.find((t) => t.path === route.path)
+  const { tool, view } = route
+  const page = view ?? tool
   const url = site.url + (route.path === '/' ? '/' : route.path)
-  const ld = tool && {
+  const crumbs = [{ name: site.name, path: '/' }, tool, view].filter(Boolean)
+  const ld = !index ? null : {
     '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: `${tool.name} by ${site.name}`,
-    url,
-    description: tool.description,
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Any',
-    isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    '@graph': page
+      ? [
+          {
+            '@type': 'WebApplication',
+            name: page.name,
+            url,
+            description: page.description,
+            image: image(route),
+            applicationCategory: tool.id === 'focus' ? 'ProductivityApplication' : tool.id === 'design' ? 'DesignApplication' : 'DeveloperApplication',
+            operatingSystem: 'Any',
+            browserRequirements: 'Requires JavaScript',
+            isAccessibleForFree: true,
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+            author: { '@type': 'Person', name: site.author.name, url: site.author.url },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: site.url + c.path })),
+          },
+        ]
+      : [{ '@type': 'WebSite', name: site.name, url, description: route.description }],
   }
   const head = [
     `<meta http-equiv="Content-Security-Policy" content="${policy(tool)}" />`,
@@ -79,7 +97,10 @@ async function write(route, outFile, { index = true } = {}) {
           `<meta property="og:title" content="${esc(route.title)}" />`,
           `<meta property="og:description" content="${esc(route.description)}" />`,
           `<meta property="og:url" content="${url}" />`,
-          `<meta property="og:image" content="${site.url}/og.png" />`,
+          `<meta property="og:image" content="${image(route)}" />`,
+          `<meta property="og:image:width" content="1200" />`,
+          `<meta property="og:image:height" content="630" />`,
+          `<meta property="og:image:alt" content="${esc(page ? `${page.name}: ${page.what}` : `${site.name}, free online developer tools`)}" />`,
           `<meta name="twitter:card" content="summary_large_image" />`,
         ]
       : [`<meta name="robots" content="noindex" />`]),

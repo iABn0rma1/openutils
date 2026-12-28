@@ -4,7 +4,7 @@ import { H, nameOf, W, type Diagram, type Item, type Line } from './model'
 import { official } from './official'
 import { labelSpot, pathLength, route, shorten, TEXT, toPath, type Point } from './route'
 
-// Colours are written into the drawing itself, so the saved picture looks the same as the page.
+// Colors are written into the drawing itself, so the saved picture looks the same as the page.
 export const PAPERS = {
   light: { paper: '#f6fbfa', card: '#ffffff', edge: '#bccfcb', ink: '#10201e', soft: '#4d605c', line: '#58706b', zone: '#0b776c' },
   dark: { paper: '#0f1c1b', card: '#1a2c2a', edge: '#3e5854', ink: '#e9f5f3', soft: '#abc1bd', line: '#8aa5a0', zone: '#63d8ca' },
@@ -80,7 +80,7 @@ function Wire({ l, points, c, k, broken, selected, traffic, label, focus, onGrab
   )
 }
 
-/** The provider's own icon where its licence allows, and ours everywhere else. */
+/** The provider's own icon where its license allows, and ours everywhere else. */
 export function Icon({ part, cloud, size, x = 0, y = 0 }: { part: Item['part']; cloud: Cloud; size: number; x?: number; y?: number }) {
   const theirs = official(part, cloud)
   return (

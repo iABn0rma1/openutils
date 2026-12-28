@@ -46,7 +46,7 @@ export function stagePrint(paper: HTMLElement, title: string): () => void {
   const box = document.createElement('div')
   box.id = 'print'
   // The backdrop repeats on every sheet, and the empty head and foot rows leave
-  // a margin on each one, so coloured pages reach the edge of the paper.
+  // a margin on each one, so colored pages reach the edge of the paper.
   const back = document.createElement('div')
   back.className = `${paper.className.split(' ').filter((n) => n.startsWith('paper')).join(' ')} print-back`
   const table = document.createElement('table')

@@ -13,7 +13,7 @@ export interface Report {
   days: { date: string; count: number }[]; kinds: { name: string; count: number }[]
 }
 
-/** The colours GitHub uses, so they are the ones people already know. */
+/** The colors GitHub uses, so they are the ones people already know. */
 const COLORS: Record<string, string> = {
   JavaScript: '#f1e05a', TypeScript: '#3178c6', Python: '#3572a5', Java: '#b07219', C: '#555555', 'C++': '#f34b7d', 'C#': '#178600', Go: '#00add8', Rust: '#dea584', Ruby: '#701516',
   PHP: '#4f5d95', Swift: '#f05138', Kotlin: '#a97bff', Dart: '#00b4ab', Shell: '#89e051', HTML: '#e34c26', CSS: '#663399', SCSS: '#c6538c', Vue: '#41b883', Svelte: '#ff3e00', Lua: '#000080',
@@ -98,7 +98,7 @@ function score(user: Profile['user'], repos: Repo[], own: Repo[], stars: number,
     part('Introduces itself', 15, 1 - missing.length / basics.length, missing.length ? `Missing ${missing.join(', ')}` : 'Says who they are, where, and where to find more', `Add ${missing.join(', ')}.`),
     part('Explains its projects', 15, share((r) => r.description), outOf((r) => r.description, 'have a description'), 'Write one line about each repository. It is the first thing people read.'),
     part('Easy to find', 5, share((r) => r.topics.length), outOf((r) => r.topics.length, 'have topics'), 'Add topics to repositories, so searches can find them.'),
-    part('Safe to reuse', 15, share((r) => r.license), outOf((r) => r.license, 'have a licence'), 'Add a licence. Without one, nobody is allowed to reuse the code.'),
+    part('Safe to reuse', 15, share((r) => r.license), outOf((r) => r.license, 'have a license'), 'Add a license. Without one, nobody is allowed to reuse the code.'),
     part('Active now', 20, !last ? 0 : quiet <= 30 ? 1 : quiet <= 90 ? 0.75 : quiet <= 365 ? 0.4 : 0.1, !last ? 'Nothing pushed yet' : quiet < 1 ? 'Last push was today' : `Last push was ${plural(quiet, 'day')} ago`, 'Push something. Full points need a push in the last 30 days.'),
     part('Sticks with things', 15, share(lasting) / 0.6, outOf(lasting, 'were worked on for over a month'), 'Return to an older project. Full points need 60% of them worked on for over a month.'),
     part('Used by others', 15, Math.log10(1 + stars) / 3, `${plural(stars, 'star')} on their own repositories`, 'Share your best project where its users are. Full points come at 1,000 stars.'),

@@ -41,7 +41,7 @@ export function TableDialog({ open, onClose, onInsert }: { open: boolean; onClos
               {align.map((a, c) => (
                 <td key={c}>
                   <select className="field w-full min-w-28" aria-label={`Column ${c + 1} alignment`} value={a} onChange={(e) => setAlign(align.map((x, i) => (i === c ? (e.target.value as Align) : x)))}>
-                    <option value="">Default</option><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option>
+                    <option value="">Default</option><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option>
                   </select>
                 </td>
               ))}
