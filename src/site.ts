@@ -11,7 +11,7 @@ export const site = {
   supportUrl: '',
 }
 
-export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api' | 'markdown' | 'mock'
+export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api' | 'markdown' | 'mock' | 'design'
 
 export interface Tool {
   id: ToolId
@@ -37,6 +37,7 @@ export const tools: Tool[] = [
     id: 'json',
     path: '/json-studio',
     name: 'JSON Studio',
+    short: 'JSON',
     title: 'JSON Formatter, Validator, Diff and JSONPath',
     description:
       'Format, validate, minify and compare JSON, explore it as a tree, query it with JSONPath and convert it to CSV. Runs in your browser; nothing is uploaded.',
@@ -47,12 +48,24 @@ export const tools: Tool[] = [
     id: 'markdown',
     path: '/markdown-studio',
     name: 'Markdown Studio',
+    short: 'Markdown',
     title: 'Markdown Editor with Live Preview, PDF and Diagrams',
     description:
       'Write Markdown and watch it become a finished page. GitHub-flavoured, with diagrams, a table maker, four page styles, and PDF and HTML export. Free, no account.',
     lead: 'Write plain text and watch it become a finished page.',
     sample: ['# Field notes', 'A typeset page, a PDF or one HTML file'],
     images: true,
+  },
+  {
+    id: 'design',
+    path: '/design-toolkit',
+    name: 'Design Toolkit',
+    short: 'Design',
+    title: 'Palette, Gradient, Contrast, Shadow and SVG Tools',
+    description:
+      'Pick one colour and get a palette, gradient, readable text, shadows and corners that belong together, as CSS or Tailwind. Shrink SVG files too. Free, no account.',
+    lead: 'Pick one colour and get a whole look, ready to paste into your code.',
+    sample: ['#f2542d', '33 colours, a gradient, a shadow and readable text'],
   },
   {
     id: 'mock',
@@ -69,6 +82,7 @@ export const tools: Tool[] = [
     id: 'jwt',
     path: '/jwt-inspector',
     name: 'JWT Inspector',
+    short: 'JWT',
     title: 'JWT Decoder and Claims Inspector',
     description:
       'Decode a JSON Web Token, read its claims in plain language and see when it expires. The token never leaves your browser.',
@@ -79,6 +93,7 @@ export const tools: Tool[] = [
     id: 'regex',
     path: '/regex-playground',
     name: 'Regex Playground',
+    short: 'Regex',
     title: 'Regex Tester with Plain-Language Explanations',
     description:
       'Test JavaScript regular expressions live, see every match and group, preview replacements, run test cases and read what each part of the pattern does.',
@@ -89,6 +104,7 @@ export const tools: Tool[] = [
     id: 'cron',
     path: '/cron-builder',
     name: 'Cron Builder',
+    short: 'Cron',
     title: 'Cron Expression Builder and Next Run Times',
     description:
       'Build a cron expression visually, read it in plain English and check its next run times in any timezone.',
@@ -99,6 +115,7 @@ export const tools: Tool[] = [
     id: 'sql',
     path: '/sql-studio',
     name: 'SQL Studio',
+    short: 'SQL',
     title: 'SQL Formatter, Converter and SQLite Playground',
     description:
       'Format SQL, convert common syntax between dialects, get a query explained and run it against a sample SQLite database in your browser.',

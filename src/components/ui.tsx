@@ -6,8 +6,8 @@ export const USED_EVENT = 'openutils:used'
 export const markUsed = () => window.dispatchEvent(new Event(USED_EVENT))
 
 export function CopyButton({
-  text, label = 'Copy', className = 'btn', disabled,
-}: { text: string | (() => string); label?: string; className?: string; disabled?: boolean }) {
+  text, label = 'Copy', className = 'btn', disabled, onCopied,
+}: { text: string | (() => string); label?: string; className?: string; disabled?: boolean; onCopied?: () => void }) {
   const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle')
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -21,6 +21,7 @@ export function CopyButton({
           await navigator.clipboard.writeText(typeof text === 'function' ? text() : text)
           setState('done')
           markUsed()
+          onCopied?.()
         } catch {
           setState('failed')
         }

@@ -1,4 +1,5 @@
 import { relative } from '../lib/time'
+import { contrast, parseColor, ratioText } from '../tools/design/color'
 import { toolById, type ToolId } from '../site'
 import { CronError, describe, nextRuns, parseCron } from '../tools/cron/cron'
 import { JsonError, parse } from '../tools/json/parse'
@@ -22,6 +23,18 @@ const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 export function detect(input: string, now: number, zone: string): Answer | null {
   const text = input.trim()
   if (!text) return null
+
+  if (/^#([\da-f]{3}|[\da-f]{6})$|^(rgb|hsl|oklch)\([^()]*\)$/i.test(text)) {
+    const c = parseColor(text)
+    if ('hex' in c) {
+      const white = contrast(c.hex, '#ffffff')
+      const ok = white >= 4.5
+      return { tool: 'design', tone: 'good', state: { color: c.hex }, headline: `${ok ? 'White' : 'Black'} text reads best on ${c.hex}`, detail: `White text on it has a contrast of ${ratioText(white)} to 1, and body text needs 4.5. Open it to get a palette, a gradient and more.` }
+    }
+  }
+
+  if (/^(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*(<!doctype[^>]*>\s*)?<svg[\s>]/i.test(text))
+    return { tool: 'design', tone: 'good', state: { svg: input }, headline: `An SVG of ${count(new TextEncoder().encode(input).length, 'byte')}`, detail: 'Shrink it and check that the picture still looks the same.' }
 
   if (/^(authorization:\s*)?(bearer\s+)?["']?ey[\w-]+\.[\w-]*(\.[\w-]*)*["']?$/i.test(text)) {
     const state = { token: clean(text) }

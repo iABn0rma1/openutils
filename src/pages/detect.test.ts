@@ -12,6 +12,7 @@ it.each<[string, string, string]>([
   ['https://api.test/x?y=1', 'api', 'api.test'], ['DELETE FROM users', 'sql', 'Check'], ['select a from t', 'sql', '2 steps'],
   ['/^\\d+$/g', 'regex', 'regular'], ['^[a-z]+$', 'regex', 'regular'], ['/(/', 'regex', 'not valid'], ['\\bfoo\\b', 'regex', 'regular'],
   ['# Hi\n\nthere', 'markdown', 'Markdown'], ['Just a sentence here now', 'markdown', 'Words'], ['[link](http://x.test) and more', 'markdown', 'Markdown'],
+  ['#ffcc00', 'design', 'Black text'], ['rgb(10, 20, 30)', 'design', 'White text'], ['<svg><g/></svg>', 'design', '15 bytes'], ['#12345', 'markdown', 'Words'],
   ['Select a seat from the list and set it', 'sql', ''], ['5 people came to dinner', 'markdown', 'Words'], ['a.b.c', 'markdown', 'Words'],
 ])('%s is %s', (s, tool, head) => {
   expect(d(s)?.tool).toBe(tool)
