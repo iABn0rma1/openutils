@@ -147,7 +147,7 @@ export function draw(s: Snap, o: Options): string {
   let used = 0
   for (const [i, l] of s.languages.slice(0, 3).entries()) {
     const text = `${l.name} ${Math.round(l.share * 100)}%`
-    used += wide(text) * 12 + 24
+    used += wide(text) * 12 + 16
     if (i && used > room + 8) break
     named.push(`<tspan${i ? ' dx="9"' : ''} fill="${colors[i]}">●</tspan><tspan dx="4">${esc(text)}</tspan>`)
   }
