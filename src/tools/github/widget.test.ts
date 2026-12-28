@@ -54,7 +54,8 @@ group('picture', () => {
   it('works for an empty account', () => {
     const empty: Snap = { ...s, stars: 0, repos: 0, languages: [], years: [{ year: 2026, repos: [], stars: 0 }] }
     parse(draw(empty, { look: 'card', theme: 'light', score: true }))
-    expect(describe(empty)).toContain('0 stars, 0 repositories over 1 year')
+    expect(describe(empty)).toContain('GitHub: 0 repositories over 1 year')
+    expect(draw(empty, { look: 'card', theme: 'dark', score: false })).not.toContain('stars')
   })
   it('text can be read on both themes', () => {
     for (const [bg, ...inks] of [['#46301f', '#fbf3ea', '#cdb9a6', '#ffb547'], ['#f8ecd9', '#2a1a0e', '#6b523c', '#8f4a00']]) for (const ink of inks) expect(contrast(ink, bg)).toBeGreaterThan(4.5)

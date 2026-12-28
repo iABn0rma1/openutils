@@ -121,7 +121,7 @@ function trunk(s: Snap, theme: Theme, px: number) {
 export const SIZES: Record<Look, { w: number; h: number }> = { card: { w: 500, h: 220 }, rings: { w: 320, h: 320 } }
 
 export const describe = (s: Snap) =>
-  `${s.name} on GitHub: ${plural(s.stars, 'star')}, ${plural(s.repos, 'repository', 'repositories')} over ${plural(s.years.length, 'year')}, drawn as tree rings`
+  `${s.name} on GitHub: ${s.stars ? `${plural(s.stars, 'star')}, ` : ''}${plural(s.repos, 'repository', 'repositories')} over ${plural(s.years.length, 'year')}, drawn as tree rings`
 
 export function draw(s: Snap, o: Options): string {
   const t = THEMES[o.theme]
@@ -132,7 +132,8 @@ export function draw(s: Snap, o: Options): string {
   const room = 240
   const name = fit(s.name, 25, 15, room)
   const login = fit(`@${s.login}`, 13, 10, room)
-  const facts = [[short(s.stars), s.stars === 1 ? 'star' : 'stars'], [short(s.repos), s.repos === 1 ? 'repo' : 'repos'], [String(s.years.length), s.years.length === 1 ? 'year' : 'years'], ...(o.score ? [[String(s.score), 'of 100']] : [])]
+  // Nobody wants a zero on their profile.
+  const facts = [...(s.stars ? [[short(s.stars), s.stars === 1 ? 'star' : 'stars']] : []), [short(s.repos), s.repos === 1 ? 'repo' : 'repos'], [String(s.years.length), s.years.length === 1 ? 'year' : 'years'], ...(o.score ? [[String(s.score), 'of 100']] : [])]
   const colors = s.languages.map((l) => (o.theme === 'light' ? onPale(languageColor(l.name)) : languageColor(l.name)))
   const total = Math.max(1, s.languages.reduce((n, l) => n + l.share, 0))
   let at = x

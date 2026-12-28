@@ -14,7 +14,7 @@ export const GUIDES: Record<string, ReactNode> = {
       <h2>What the picture shows</h2>
       <p>
         Each ring is a year since you joined, wider in years with more new repositories. Each dot is a repository, placed by the month it began, colored by its language and bigger with more stars.
-        The card adds your stars, repositories, years and main languages. Forks are not counted.
+        The card adds your stars, repositories, years and main languages. Forks are not counted, and stars are left out until you have one.
       </p>
       <h2>How often it updates</h2>
       <p>
