@@ -30,6 +30,7 @@ export function Widget({ profile: given, report: read, example, start, onType, o
   const [picked, setPicked] = useState<Look | null>(null)
   const [theme, setTheme] = useState<Theme | 'auto'>('auto')
   const [score, setScore] = useState(false)
+  const [still, setStill] = useState(false)
   const [open, setOpen] = useState(false)
   const packed = useMemo(() => pack(report, profile.fetchedAt), [report, profile])
   const shown = useMemo(() => unpack(user.login, user.name || user.login, packed)!, [user, packed])
@@ -39,7 +40,7 @@ export function Widget({ profile: given, report: read, example, start, onType, o
   const look = picked ?? idea.look
   // Still pictures: six at once would be a lot of movement.
   const samples = useMemo(() => (Object.keys(LOOKS) as Look[]).map((l) => ({ look: l, src: picture(shown, l, 'dark', false).replace(/animation%3A/g, 'x%3A') })), [shown])
-  const code = embed(user, packed, { look, theme, score })
+  const code = embed(user, packed, { look, theme, score, still })
   // It has a README of its own name when the profile already shows one.
   const has = profile.repos.some((r) => r.name.toLowerCase() === user.login.toLowerCase())
   const themes: Theme[] = theme === 'auto' ? ['light', 'dark'] : [theme]
@@ -59,12 +60,13 @@ export function Widget({ profile: given, report: read, example, start, onType, o
         {themes.map((t) => (
           <figure key={t} className="rounded-lg border" style={t === 'dark' ? { background: '#0d1117', borderColor: '#3d444d', color: '#d1d7e0' } : { background: '#fff', borderColor: '#d1d9e0', color: '#1f2328' }}>
             <figcaption className="border-b px-4 py-2 font-mono text-xs" style={{ borderColor: 'inherit' }}>{example ? 'you' : user.login}/README.md, {t} mode</figcaption>
-            <div className="p-3"><Live svg={draw(parts, { look, theme: t, score })} label={describe(shown, look)} width={SIZES[look].w} report={report} /></div>
+            <div className="p-3"><Live svg={draw(parts, { look, theme: t, score, still })} label={describe(shown, look)} width={SIZES[look].w} report={report} /></div>
           </figure>
         ))}
       </div>
       <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
         <Choice label="Colors" value={theme} onChange={setTheme} options={[['auto', 'Match the reader'], ['light', 'Light'], ['dark', 'Dark']]} />
+        <Choice label="Motion" value={still ? 'still' : 'gentle'} onChange={(v) => setStill(v === 'still')} options={[['gentle', 'Gentle'], ['still', 'Still']]} />
         {look === 'card' && <label className="flex min-h-10 items-center gap-2 text-sm font-semibold"><input type="checkbox" className="size-4 accent-(--accent)" checked={score} onChange={(e) => setScore(e.target.checked)} />Show the score</label>}
       </div>
       {example ? (

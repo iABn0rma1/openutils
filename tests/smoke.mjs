@@ -719,9 +719,10 @@ Object.assign(checks, {
     assert.equal(await p.getByRole('tooltip').count(), 0)
     await design.getByRole('button', { name: 'Rings only' }).click()
     await p.getByRole('button', { name: 'Dark', exact: true }).click()
+    await p.getByRole('button', { name: 'Still', exact: true }).click()
     await p.getByRole('button', { name: 'See the code' }).click()
     const code = await p.getByRole('textbox', { name: 'Code for your README' }).inputValue()
-    assert.match(code, /card\/bo\.svg\?look=rings&amp;name=Bo&amp;s=1_/)
+    assert.match(code, /card\/bo\.svg\?look=rings&amp;still=1&amp;name=Bo&amp;s=1_/)
     assert.equal(await p.locator('figure svg').count(), 1)
     // The picture itself comes from the server, which only the deployed site has.
     if (!base.includes('localhost')) {

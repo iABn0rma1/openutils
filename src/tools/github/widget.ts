@@ -29,7 +29,7 @@ export const LOOKS: Record<Look, { name: string; as: string; about: string }> = 
 export const isLook = (s: string | null): s is Look => !!s && Object.hasOwn(LOOKS, s)
 export type { Theme }
 export { longDate }
-export interface Options { look: Look; theme: Theme; score: boolean; /** Say how old the numbers are. */ dated?: boolean }
+export interface Options { look: Look; theme: Theme; score: boolean; /** Say how old the numbers are. */ dated?: boolean; /** No movement at all. */ still?: boolean }
 
 const ABC = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
 const MAX_DOTS = 400
@@ -91,7 +91,7 @@ export function unpack(login: string, name: string, s: string): Snap | null {
 }
 
 // Everything is visible without the animation, so a reader that ignores it still shows the picture.
-const GROW = `.r{transform-origin:${SIZE / 2}px ${SIZE / 2}px;animation:r .8s cubic-bezier(.2,.9,.3,1) both}@keyframes r{from{transform:scale(.35);opacity:0}}.d{animation:d .5s ease-out both}@keyframes d{from{opacity:0}}@media(prefers-reduced-motion:reduce){.r,.d{animation:none}}`
+const GROW = `.r{transform-origin:${SIZE / 2}px ${SIZE / 2}px;animation:r .8s cubic-bezier(.2,.9,.3,1) both}@keyframes r{from{transform:scale(.35);opacity:0}}.d{animation:d .5s ease-out both}@keyframes d{from{opacity:0}}.h{transform-origin:${SIZE / 2}px ${SIZE / 2}px;opacity:0;animation:h 8s ease-out 2.5s infinite}@keyframes h{0%{transform:scale(.05);opacity:.9}55%,100%{transform:scale(1);opacity:0}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}`
 
 function trunk(s: Snap, theme: Theme, px: number) {
   const t = THEMES[theme]
@@ -111,6 +111,8 @@ function trunk(s: Snap, theme: Theme, px: number) {
       return `<g class="r" style="animation-delay:${Math.round(i * step)}ms"><path d="${r.outer}" fill="${t.wood[i % 2]}" stroke="${i === last ? t.bark : t.line}" stroke-width="${i === last ? 9 : 2.4}"/>${r.grain.filter((_, n) => n % 2 === 0).map((g) => `<path d="${g}" fill="none" stroke="${t.grain}" stroke-width="1.6"/>`).join('')}</g>`
     }),
     `<circle cx="${SIZE / 2}" cy="${SIZE / 2}" r="7" fill="${t.bark}"/>`,
+    // A ring of light that travels from the first year to this one.
+    `<circle class="h" cx="${SIZE / 2}" cy="${SIZE / 2}" r="300" fill="none" stroke="${t.accent}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`,
     ...dots.map((d) => `<circle class="d"${mark(d.repo)} style="animation-delay:${Math.round(500 + (d.year - rings[0].year) * step)}ms" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${(d.r * bigger).toFixed(1)}" fill="${paint(d.repo.language)}" stroke="${t.gap}" stroke-width="2.4"/>`),
   ].join('')
 }
@@ -129,16 +131,18 @@ export function suggest(s: Snap): { look: Look; why: string } {
 export const describe = (s: Snap, look: Look = 'card') =>
   `${s.name} on GitHub: ${s.stars ? `${plural(s.stars, 'star')}, ` : ''}${plural(s.repos, 'repository', 'repositories')} over ${plural(s.years.length, 'year')}, drawn as ${LOOKS[look].as}`
 
+const STILL = '*{animation:none!important}'
 export function draw(s: Snap, o: Options): string {
+  const calm = o.still ? STILL : ''
   const t = THEMES[o.theme]
   const { w, h } = SIZES[o.look]
-  if (o.look === 'rings') return wrap(w, h, describe(s), `<g transform="scale(${w / SIZE})">${trunk(s, o.theme, w)}</g>`, GROW)
+  if (o.look === 'rings') return wrap(w, h, describe(s), `<g transform="scale(${w / SIZE})">${trunk(s, o.theme, w)}</g>`, GROW + calm)
 
   const foot = `${o.dated ? `As of ${longDate(s.date)} · ` : ''}${site.url.replace('https://', '')}`
   const scene = { garden, stars: starChart, skyline, languages }[o.look as 'garden']
   if (scene) {
     const { body, css } = scene(s, o.theme, foot)
-    return wrap(w, h, describe(s, o.look), body, css)
+    return wrap(w, h, describe(s, o.look), body, css + calm)
   }
 
   const x = 238
@@ -176,7 +180,7 @@ export function draw(s: Snap, o: Options): string {
     named.length ? `<text x="${x}" y="170" font-size="12">${named.join('')}</text>` : '',
     `<text x="${x}" y="202" font-size="10.5" fill="${t.soft}">${foot}</text>`,
     '</g>',
-  ].join(''), GROW)
+  ].join(''), GROW + calm)
 }
 
 /** A card with only words, for when there is nothing to draw. */
@@ -192,6 +196,7 @@ export function address(user: Pick<User, 'login' | 'name'>, packed: string, o: O
   if (o.look !== 'card') q.set('look', o.look)
   if (o.theme !== 'dark') q.set('theme', o.theme)
   if (o.score && o.look === 'card') q.set('score', '1')
+  if (o.still) q.set('still', '1')
   if (user.name && user.name !== user.login) q.set('name', user.name.slice(0, 80))
   q.set('s', packed)
   return `${site.url}/card/${user.login}.svg?${q}`

@@ -74,7 +74,7 @@ export function garden(s: Snap, theme: Theme, foot: string): Scene {
   const known = names(s, 190, 12)
   const since = s.years[0].year
   return {
-    css: `.p{transform-origin:0 0;animation:p .9s cubic-bezier(.2,1.3,.4,1) both}@keyframes p{from{transform:scale(0)}}${STILL}`,
+    css: `.p{transform-origin:0 0;animation:p .9s cubic-bezier(.2,1.3,.4,1) both,w 6s ease-in-out infinite}@keyframes p{from{transform:scale(0)}}@keyframes w{0%,100%{rotate:0deg}30%{rotate:2.6deg}70%{rotate:-2deg}}${STILL}`,
     body: [
       `<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${c.sky[0]}"/><stop offset="1" stop-color="${c.sky[1]}"/></linearGradient></defs>`,
       frame(`<rect width="${W}" height="${H}" fill="url(#g)"/>`),
@@ -122,11 +122,11 @@ export function starChart(s: Snap, theme: Theme, foot: string): Scene {
     const a = p.size * 2.1
     const b = p.size * 0.42
     const ray = `M0 ${n1(-a)}L${n1(b)} ${n1(-b)}L${n1(a)} 0L${n1(b)} ${n1(b)}L0 ${n1(a)}L${n1(-b)} ${n1(b)}L${n1(-a)} 0L${n1(-b)} ${n1(-b)}Z`
-    return `<g transform="translate(${n1(p.x)} ${n1(p.y)})"><g class="s"${mark(p.r)} style="animation-delay:${Math.round((i * 1400) / many)}ms"><circle r="${n1(p.size * 2)}" fill="${paint(p.r)}" opacity="0.16"/><path d="${ray}" fill="${paint(p.r)}"/><circle r="${n1(p.size * 0.62)}" fill="${paint(p.r)}"/></g></g>`
+    return `<g transform="translate(${n1(p.x)} ${n1(p.y)})"><g class="s"${mark(p.r)} style="animation-delay:${Math.round((i * 1400) / many)}ms"><circle r="${n1(p.size * 2)}" fill="${paint(p.r)}" opacity="0.16"/><path class="t" style="animation-duration:${(3 + (i % 4) * 0.8).toFixed(1)}s" d="${ray}" fill="${paint(p.r)}"/><circle r="${n1(p.size * 0.62)}" fill="${paint(p.r)}"/></g></g>`
   }
   const known = names(s, 170, 12)
   return {
-    css: `.s{animation:s .7s cubic-bezier(.3,1.6,.5,1) both}@keyframes s{from{transform:scale(0)}}.l{stroke-dasharray:1;animation:l 1.5s linear both}@keyframes l{from{stroke-dashoffset:1}}${STILL}`,
+    css: `.s{animation:s .7s cubic-bezier(.3,1.6,.5,1) both}@keyframes s{from{transform:scale(0)}}.t{animation:t 4s ease-in-out infinite;animation-delay:inherit}@keyframes t{0%,100%{opacity:1}50%{opacity:.45}}.l{stroke-dasharray:1;animation:l 1.5s linear both}@keyframes l{from{stroke-dashoffset:1}}${STILL}`,
     body: [
       `<defs><radialGradient id="g" cx="0.7" cy="0.4" r="0.8"><stop stop-color="${c.bg[0]}"/><stop offset="1" stop-color="${c.bg[1]}"/></radialGradient></defs>`,
       frame(`<rect width="${W}" height="${H}" fill="url(#g)"/>`),
@@ -177,15 +177,17 @@ export function skyline(s: Snap, theme: Theme, foot: string): Scene {
     const rows = b.repos.map((r, f) => `<g${mark(r)}>${Array.from({ length: panes }, (_, k) => {
       const px = w / 2 - (panes * (pane + 2.5) - 2.5) / 2 + k * (pane + 2.5)
       // One window at least is lit on every floor.
-      const lit = k === (f + i) % panes || random() > 0.35
-      return `<rect x="${n1(px)}" y="${n1(-(f + 1) * floor - 1)}" width="${n1(pane)}" height="${n1(floor * 0.62)}" rx="1" fill="${lit ? paint(r) : c.off}"/>`
+      const always = k === (f + i) % panes
+      const lit = always || random() > 0.35
+      const blinks = lit && !always && (i * 7 + f * 3 + k * 5) % 4 === 0
+      return `<rect x="${n1(px)}" y="${n1(-(f + 1) * floor - 1)}" width="${n1(pane)}" height="${n1(floor * 0.62)}" rx="1" fill="${lit ? paint(r) : c.off}"${blinks ? ` class="o" style="animation-delay:${((i * 37 + f * 53 + k * 29) % 90) / 10 + 2}s"` : ''}/>`
     }).join('')}</g>`).join('')
     const roof = h > 60 && i % 3 === 0 ? `<path d="M${n1(w / 2)} ${n1(-h)}v-12" stroke="${c.wall[i % 2]}" stroke-width="2"/>` : i % 3 === 1 ? `<rect x="${n1(w * 0.25)}" y="${n1(-h - 5)}" width="${n1(w * 0.5)}" height="6" fill="${c.wall[i % 2]}"/>` : ''
     return `<g transform="translate(${n1(x)} ${base})"><g class="b" ${delay}>${roof}<rect y="${n1(-h)}" width="${n1(w)}" height="${n1(h)}" rx="1.5" fill="${c.wall[i % 2]}"${theme === 'light' ? ` stroke="${c.edge}" stroke-width="0.8"` : ''}/>${rows}</g></g>`
   }
   const crane = `<g transform="translate(${W / 2} ${base})"><g class="b"><path d="M0 0V-70M-26 -70H44M0 -84L-26 -70M0 -84L44 -70M0 -84V-70M34 -70v26" fill="none" stroke="${c.ink}" stroke-width="2.5"/><rect x="26" y="-44" width="16" height="9" fill="${c.sun}"/></g></g>`
   return {
-    css: `.b{transform-origin:0 0;animation:b .8s cubic-bezier(.2,.9,.3,1) both}@keyframes b{from{transform:scaleY(0)}}${STILL}`,
+    css: `.b{transform-origin:0 0;animation:b .8s cubic-bezier(.2,.9,.3,1) both}@keyframes b{from{transform:scaleY(0)}}.o{animation:o 11s linear infinite}@keyframes o{0%,48%,92%,100%{opacity:1}52%,88%{opacity:.15}}${STILL}`,
     body: [
       `<defs><linearGradient id="g" x2="0" y2="${c.stop}"><stop stop-color="${c.bg[0]}"/><stop offset="1" stop-color="${c.bg[1]}"/></linearGradient></defs>`,
       frame(`<rect width="${W}" height="${H}" fill="url(#g)"/>`),
@@ -217,6 +219,7 @@ export function languages(s: Snap, theme: Theme, foot: string): Scene {
   const spare = tall - gap * (list.length - 1) - least * list.length
   const total = list.reduce((n, l) => n + l.share, 0) || 1
   let y = 22
+  let shape = ''
   const layers = list.map((l, i) => {
     const h = least + (spare * l.share) / total
     const size = Math.min(26, Math.max(13, h * 0.42))
@@ -226,18 +229,19 @@ export function languages(s: Snap, theme: Theme, foot: string): Scene {
     const name = fit(l.name, size, 11, w - 36 - wide(share) * Math.min(size, 16))
     const mid = y + h / 2
     const row = `<g class="y" data-language="${esc(l.name)}" style="animation-delay:${i * 110}ms"><rect x="${x}" y="${n1(y)}" width="${w}" height="${n1(h)}" rx="5" fill="${color}"/>${text(x + 14, Math.round(mid + name.px * 0.35), name.px, on, name.text, ' font-weight="800"')}${text(x + w - 14, Math.round(mid + Math.min(size, 16) * 0.35), Math.min(size, 16), on, share, ' font-weight="700" text-anchor="end"')}</g>`
+    shape += `<rect x="${x}" y="${n1(y)}" width="${w}" height="${n1(h)}" rx="5"/>`
     y += h + gap
     return row
   }).join('')
   const none = `<rect x="${x}" y="22" width="${w}" height="${tall}" rx="5" fill="${c.off}"/>${text(x + w / 2, 106, 16, c.ink, 'First language', ' font-weight="800" text-anchor="middle"')}${text(x + w / 2, 126, 12, c.soft, 'coming soon', ' text-anchor="middle"')}`
   return {
-    css: `.y{animation:y .6s cubic-bezier(.2,.9,.3,1) both}@keyframes y{from{transform:translateX(40px);opacity:0}}${STILL}`,
+    css: `.y{animation:y .6s cubic-bezier(.2,.9,.3,1) both}@keyframes y{from{transform:translateX(40px);opacity:0}}.h{opacity:0;animation:h 9s ease-in-out 2s infinite}@keyframes h{0%{transform:none;opacity:1}30%,100%{transform:translateX(420px);opacity:1}}${STILL}`,
     body: [
       frame(`<rect width="${W}" height="${H}" fill="${c.bg}"/>`),
       heading(s, 24, 48, 174, c.ink, c.soft),
       text(24, 118, 30, c.ink, short(s.repos), ' font-weight="800"'), text(24, 137, 12, c.soft, s.repos === 1 ? 'repository' : 'repositories'),
       list.length > 1 ? text(24, 164, 12, c.ink, `${plural(s.languages.length, 'main language')}`, ' font-weight="600"') : '',
-      list.length ? layers : none,
+      list.length ? `${layers}<clipPath id="k">${shape}</clipPath><linearGradient id="g"><stop stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><g clip-path="url(#k)"><path class="h" d="M${x - 90} 0h70l-40 220h-70Z" fill="url(#g)"/></g>` : none,
       text(24, 198, 10.5, c.soft, foot),
       border(c.edge),
     ].join(''),

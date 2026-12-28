@@ -52,6 +52,15 @@ group('every design', () => {
     expect(suggest({ ...stage('some'), repos: 10 }).look).toBe('stars')
   })
   it('plants one flower for each repository', () => expect(draw(stage('new'), { look: 'garden', theme: 'dark', score: false }).match(/class="p"/g)).toHaveLength(5))
+  it('moves gently, unless it is told not to or the reader wants less motion', () => {
+    for (const look of looks) {
+      const svg = draw(stage('some'), { look, theme: 'dark', score: false })
+      expect(svg, look).toMatch(/ infinite[;}]/)
+      expect(svg).toContain('@media(prefers-reduced-motion:reduce){*{animation:none!important}}')
+      expect(svg).not.toMatch(/}\*{animation:none!important}<\/style>/)
+      expect(draw(stage('some'), { look, theme: 'dark', score: false, still: true })).toMatch(/}\*{animation:none!important}<\/style>/)
+    }
+  })
   it('names every part on the page, without changing the picture', () => {
     const r = analyze(STAGES.some)
     const plain = stage('some')
@@ -160,6 +169,7 @@ group('server', () => {
     expect((await ask('user=ada&look=garden')).svg).toContain('drawn as a garden')
     expect((await ask('user=ada&look=nope')).svg).toContain('drawn as tree rings')
   })
+  it('keeps still when asked', async () => expect((await ask('user=ada&look=garden&still=1')).svg).toContain('}*{animation:none!important}</style>'))
   it('uses the token only when there is one', async () => {
     await ask('user=ada')
     expect(seen[0]).not.toContain('Bearer')

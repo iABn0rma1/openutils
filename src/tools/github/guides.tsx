@@ -33,6 +33,10 @@ export const GUIDES: Record<string, ReactNode> = {
         "Match the reader" gives GitHub two pictures and lets it choose the one that fits the theme each visitor uses. That needs a little HTML, which GitHub allows in a README. Choose Light or Dark
         for a single picture, which also works in places that only accept an image address.
       </p>
+      <h2>Can I turn the movement off?</h2>
+      <p>
+        Yes. Choose "Still" under Motion, or add "still=1" to the address of the picture. Visitors who have asked their device for less motion see a still picture either way.
+      </p>
       <h2>Is it safe to add?</h2>
       <p>
         Yes. It is only a picture. It reads public numbers, never asks for a token and cannot run anything on your profile. GitHub loads it on behalf of your visitors, so we never see who they are.

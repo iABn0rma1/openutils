@@ -47,7 +47,7 @@ export async function card(url: URL, get: typeof fetch, now: () => number): Prom
   const theme: Theme = q.get('theme') === 'light' ? 'light' : 'dark'
   const wanted = q.get('look')
   const look: Look = isLook(wanted) ? wanted : 'card'
-  const options = { look, theme, score: q.get('score') === '1' }
+  const options = { look, theme, score: q.get('score') === '1', still: q.get('still') === '1' }
   // GitHub shows a broken picture for anything but a 200, so every answer is a picture.
   const send = (svg: string, seconds: number) => new Response(svg, {
     headers: {
