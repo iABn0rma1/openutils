@@ -11,7 +11,7 @@ export const site = {
   supportUrl: '',
 }
 
-export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api' | 'markdown' | 'mock' | 'design' | 'github' | 'prompt' | 'arch' | 'portfolio' | 'focus'
+export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api' | 'markdown' | 'mock' | 'design' | 'github' | 'prompt' | 'arch' | 'focus'
 
 export interface Tool {
   id: ToolId
@@ -99,19 +99,6 @@ export const tools: Tool[] = [
       'Enter a GitHub username and see the account as tree rings: every year, project, language and star, with a score that shows its working. Free, no sign-in.',
     lead: 'See any GitHub account as tree rings, with a score that shows its working.',
     sample: ['torvalds', 'Years as rings, projects as dots, a score with reasons'],
-    network: 'https://api.github.com',
-    images: 'https://avatars.githubusercontent.com',
-  },
-  {
-    id: 'portfolio',
-    path: '/portfolio-generator',
-    name: 'Portfolio Generator',
-    short: 'Portfolio',
-    title: 'Free Developer Portfolio Generator from GitHub',
-    description:
-      'Turn a GitHub username into a portfolio website. Edit the words, try four themes and download one HTML file to host anywhere, free. No account, no badge.',
-    lead: 'Type a GitHub username, pick a look and download a finished website.',
-    sample: ['github.com/you', 'One index.html, ready to put online'],
     network: 'https://api.github.com',
     images: 'https://avatars.githubusercontent.com',
   },

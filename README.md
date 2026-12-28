@@ -14,7 +14,6 @@ Free developer tools that run in your browser. No account, no uploads.
 | [Architecture Diagram Builder](https://openutils.vercel.app/architecture-diagram-builder) | Draw a system, switch it between AWS, Google Cloud and Azure, see what breaks when a part fails, export PNG, SVG, JSON or Mermaid |
 | [Design Toolkit](https://openutils.vercel.app/design-toolkit) | Turn one colour into a palette, gradient, readable text, shadow and corners, as CSS or Tailwind, and shrink SVG files |
 | [GitHub Profile Analyzer](https://openutils.vercel.app/github-profile-analyzer) | See any GitHub account as tree rings, with languages, activity and a score that shows its working |
-| [Portfolio Generator](https://openutils.vercel.app/portfolio-generator) | Turn a GitHub username into a portfolio website, edit it, pick one of four themes and download it as one HTML file |
 | [Focus Dashboard](https://openutils.vercel.app/focus-dashboard) | A timer where night falls as you focus, with tasks, habits, a daily goal and statistics kept in your browser |
 | [Mock API Generator](https://openutils.vercel.app/mock-api-generator) | Turn one JSON record into a working REST API, try it in the page and download it as a server |
 | [JWT Inspector](https://openutils.vercel.app/jwt-inspector) | Read a token like a travel pass, with a live countdown, and find out why it was rejected |
@@ -25,7 +24,7 @@ Free developer tools that run in your browser. No account, no uploads.
 
 ## Why another set of tools
 
-- **Your input stays with you.** Every page ships a [content security policy](scripts/prerender.mjs) that stops scripts from connecting to other sites, with three exceptions: API Playground, and GitHub Profile Analyzer and Portfolio Generator, which may only contact GitHub's public API. Markdown Studio may also load pictures your document links to. API Playground sends requests straight to the API you choose, never through a server of ours.
+- **Your input stays with you.** Every page ships a [content security policy](scripts/prerender.mjs) that stops scripts from connecting to other sites, with two exceptions: API Playground, and GitHub Profile Analyzer, which may only contact GitHub's public API. Markdown Studio may also load pictures your document links to. API Playground sends requests straight to the API you choose, never through a server of ours.
 - **Your data is not changed.** JSON Studio has its own parser, so `12345678901234567890` stays exactly that. Formatters built on `JSON.parse` round it.
 - **Runaway code gets stopped.** Patterns and queries run in a worker and are stopped if they take too long.
 - **No guessing.** The SQL converter lists what it could not convert instead of producing something that looks right. The SVG optimizer compares the picture before and after, and tells you if it changed.

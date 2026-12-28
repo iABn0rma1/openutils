@@ -2,8 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Shell } from '../../components/Layout'
 import { SupportBand, Thanks, useThanks } from '../../components/Support'
 import { CopyButton, Note } from '../../components/ui'
-import { openTool, readShare } from '../../lib/share'
-import { toolById } from '../../site'
+import { readShare } from '../../lib/share'
 import { recall, remember } from './cache'
 import { drawCard } from './card'
 import { EXAMPLE } from './example'
@@ -127,7 +126,6 @@ export default function GitHubProfileAnalyzer() {
                 <>
                   <button type="button" className="btn btn-main min-h-11 px-4 font-bold" onClick={saveImage}>Save as picture</button>
                   <CopyButton className="btn min-h-11 px-4" text={() => `${location.origin}${location.pathname}#user=${user.login}`} label="Copy link" onCopied={thanks.show} />
-                  <button type="button" className="btn min-h-11 px-4" onClick={() => openTool(toolById('portfolio').path, { user: user.login })}>Make a portfolio from this</button>
                 </>
               )}
             </div>

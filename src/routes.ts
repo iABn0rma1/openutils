@@ -17,7 +17,6 @@ const pages: Record<ToolId, Pick<Route, 'file' | 'load'>> = {
   arch: { file: 'src/tools/arch/Page.tsx', load: () => import('./tools/arch/Page') },
   design: { file: 'src/tools/design/Page.tsx', load: () => import('./tools/design/Page') },
   github: { file: 'src/tools/github/Page.tsx', load: () => import('./tools/github/Page') },
-  portfolio: { file: 'src/tools/portfolio/Page.tsx', load: () => import('./tools/portfolio/Page') },
   focus: { file: 'src/tools/focus/Page.tsx', load: () => import('./tools/focus/Page') },
   mock: { file: 'src/tools/mock/Page.tsx', load: () => import('./tools/mock/Page') },
   jwt: { file: 'src/tools/jwt/Page.tsx', load: () => import('./tools/jwt/Page') },
@@ -32,7 +31,7 @@ export const routes: Route[] = [
     path: '/',
     title: `${site.name}: free developer tools that run in your browser`,
     description:
-      'Free, open-source tools for JSON, Markdown, AI prompts, architecture diagrams, design, mock APIs, GitHub profiles, portfolios, focus time, JWTs, regular expressions, cron, SQL and HTTP APIs. No account, no uploads.',
+      'Free, open-source tools for JSON, Markdown, AI prompts, architecture diagrams, design, mock APIs, GitHub profiles, focus time, JWTs, regular expressions, cron, SQL and HTTP APIs. No account, no uploads.',
     file: 'src/pages/Home.tsx',
     load: () => import('./pages/Home'),
   },

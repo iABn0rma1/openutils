@@ -74,9 +74,9 @@ export function Shell({ current, children }: { current?: ToolId; children: React
 }
 
 /** A tool in a world of its own: a headline, the tool itself, then what is worth knowing about it. */
-export function ToolPage({ id, headline, pitch, band, demo, privacy, children, docs }: {
+export function ToolPage({ id, headline, pitch, band, demo, children, docs }: {
   id: ToolId; headline: string; /** Starts the "Free, without the catch" section. */ pitch: string; /** Colour of that section. */ band: string
-  demo?: boolean; /** Replaces the line about where input goes. */ privacy?: string; children: ReactNode; docs: ReactNode
+  demo?: boolean; children: ReactNode; docs: ReactNode
 }) {
   const tool = toolById(id)
   const thanks = useThanks()
@@ -96,7 +96,7 @@ export function ToolPage({ id, headline, pitch, band, demo, privacy, children, d
               <p className="mt-1.5 text-[2.6rem] leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl">{headline}</p>
             </div>
             <p className="max-w-sm leading-relaxed">
-              {tool.lead} {privacy ? privacy : tool.network ? 'Requests go straight from your browser to the API.' : 'Your input stays in this browser.'}
+              {tool.lead} {tool.network ? 'Requests go straight from your browser to the API.' : 'Your input stays in this browser.'}
             </p>
           </div>
           <div className="mt-7 text-ink">{children}</div>

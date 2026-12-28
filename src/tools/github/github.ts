@@ -24,7 +24,7 @@ const pick = <T extends object, K extends keyof T>(o: T, keys: readonly K[]) => 
 const REPO_KEYS = ['id', 'name', 'html_url', 'description', 'fork', 'archived', 'created_at', 'pushed_at', 'homepage', 'has_pages', 'stargazers_count', 'forks_count', 'language', 'topics', 'license'] as const
 const USER_KEYS = ['login', 'name', 'type', 'avatar_url', 'html_url', 'bio', 'company', 'location', 'blog', 'public_repos', 'followers', 'created_at'] as const
 
-export async function fetchProfile(name: string, now: () => number, get: typeof fetch = fetch, signal?: AbortSignal, withEvents = true): Promise<Profile> {
+export async function fetchProfile(name: string, now: () => number, get: typeof fetch = fetch, signal?: AbortSignal): Promise<Profile> {
   const ask = async (path: string): Promise<{ data: any; more: boolean }> => {
     let r: Response
     try {
@@ -57,7 +57,7 @@ export async function fetchProfile(name: string, now: () => number, get: typeof 
     all(`/users/${name}/repos?type=owner&sort=pushed&per_page=100`, REPO_PAGES),
     // Large accounts do not fit in the pages above, so make sure their best-known work is there.
     user.public_repos > REPO_PAGES * 100 ? ask(`/search/repositories?q=user:${name}&sort=stars&per_page=100`).then((r) => r.data.items as Repo[], () => []) : [],
-    withEvents ? all(`/users/${name}/events/public?per_page=100`, 3).catch(() => []) : [],
+    all(`/users/${name}/events/public?per_page=100`, 3).catch(() => []),
   ])
   if (signal?.aborted) throw new DOMException('Stopped', 'AbortError')
   const repos = [...new Map([...recent, ...best].map((r: Repo) => [r.id, r])).values()]

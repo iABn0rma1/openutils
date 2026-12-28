@@ -36,7 +36,7 @@ function preloads(file) {
 /**
  * The privacy promise, enforced: scripts can only talk to this site, so the browser
  * itself blocks sending your input anywhere else. API Playground may contact any
- * address, and the two tools that read GitHub profiles may contact GitHub's public API.
+ * address, and GitHub Profile Analyzer may contact GitHub's public API.
  * Markdown Studio may also show pictures that a document links to.
  */
 function policy(tool) {

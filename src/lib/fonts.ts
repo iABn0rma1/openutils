@@ -23,10 +23,6 @@ const address = (r: CSSFontFaceRule) => {
   return url && new URL(url, r.parentStyleSheet?.href ?? location.href).href
 }
 
-/** Font families as links back to this site, for previews shown inside it. */
-export const linkFonts = (wanted: readonly string[]) =>
-  faces(wanted).map((r) => (address(r) ? r.cssText.replace(/src:[^;]+;/, `src: url("${address(r)}") format("woff2");`) : '')).join('\n')
-
 /** Font families packed into CSS, for files that have to look right anywhere. Only alphabets that the page has loaded are included. */
 export async function packFonts(wanted: readonly string[]): Promise<string> {
   const loaded = [...document.fonts].filter((f) => f.status === 'loaded')
