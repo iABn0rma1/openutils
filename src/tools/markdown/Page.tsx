@@ -4,11 +4,11 @@ import type { EditorView } from '@codemirror/view'
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Editor } from '../../components/Editor'
 import { Shell } from '../../components/Layout'
+import { SupportBand, Thanks, useThanks } from '../../components/Support'
 import { CopyButton, ShareButton } from '../../components/ui'
 import { download } from '../../lib/download'
 import { readShare } from '../../lib/share'
 import { relative } from '../../lib/time'
-import { site } from '../../site'
 import { insertBlock, link, prefix, wrap, writing } from './commands'
 import { Diagram } from './Diagram'
 import { stagePrint, standalone } from './output'
@@ -55,7 +55,7 @@ export default function MarkdownStudio() {
   const [saved, setSaved] = useState<'' | 'saving' | 'saved' | 'failed'>('')
   const [docs, setDocs] = useState<Doc[]>([])
   const [table, setTable] = useState(false)
-  const [thanks, setThanks] = useState<'no' | 'show' | 'closed'>('no')
+  const thanks = useThanks()
   const [message, setMessage] = useState('')
   const editor = useRef<EditorView>(null)
   const scroller = useRef<HTMLDivElement>(null)
@@ -278,7 +278,7 @@ export default function MarkdownStudio() {
     }
   }, [])
 
-  const done = () => setThanks((t) => (t === 'closed' ? t : 'show'))
+  const done = thanks.show
   const exportHtml = async () => {
     download(`${fileName(title)}.html`, await standalone(paper.current!, title, style), 'text/html')
     done()
@@ -400,19 +400,7 @@ export default function MarkdownStudio() {
           </div>
         </div>
 
-        {thanks === 'show' && (
-          <aside className="absolute right-4 bottom-14 left-4 z-10 rounded-lg border border-line bg-panel p-5 shadow-2xl sm:left-auto sm:w-96">
-            <h2 className="text-lg font-bold">Your page is ready to go</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-soft">
-              Markdown Studio is free, with no watermark and nothing held back. {site.supportUrl ? 'If it saved you some time, you can help pay for the next tool.' : 'If it saved you some time, a star on GitHub helps other people find it.'}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {site.supportUrl && <a className="btn btn-main" href={site.supportUrl} target="_blank" rel="noopener">Buy me a coffee</a>}
-              <a className={site.supportUrl ? 'btn' : 'btn btn-main'} href={site.repo} target="_blank" rel="noopener">Star on GitHub</a>
-              <button type="button" className="btn" onClick={() => setThanks('closed')}>Close</button>
-            </div>
-          </aside>
-        )}
+        {thanks.open && <Thanks title="Your page is ready to go" name="Markdown Studio" onClose={thanks.close} />}
 
         <dialog ref={library} aria-labelledby="library-title" className="m-auto max-h-[80dvh] w-[min(36rem,94vw)] overflow-auto rounded-lg border border-line bg-panel p-5 text-ink backdrop:bg-black/60">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -466,18 +454,7 @@ function Below({ onChoose, text }: { onChoose: (s: StyleId) => void; text: strin
         </ul>
       </section>
 
-      <section className="mt-20 grid items-center gap-x-16 gap-y-6 rounded-xl bg-[#0a1a37] px-6 py-10 text-[#eef4fc] sm:px-12 md:grid-cols-[1fr_auto]">
-        <div className="max-w-xl">
-          <h2 className="text-3xl font-extrabold tracking-tight">Free, without the catch</h2>
-          <p className="mt-3 text-lg leading-relaxed text-[#b9cae2]">
-            No account, no watermark, no paid tier waiting behind an export button. One developer builds these tools in the open. {site.supportUrl ? 'Support from people who use them pays for the next one.' : 'If you like this one, telling someone about it is the best help there is.'}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          {site.supportUrl && <a className="btn btn-main min-h-12 px-5 text-base" href={site.supportUrl}>Buy me a coffee</a>}
-          <a className="btn min-h-12 border-transparent bg-white px-5 text-base text-[#0a1a37]" href={site.repo}>Star on GitHub</a>
-        </div>
-      </section>
+      <SupportBand color="#0a1a37">No account, no watermark, no paid tier waiting behind an export button.</SupportBand>
 
       <div className="prose-tool mt-20 max-w-2xl">
         <h2>What it supports</h2>

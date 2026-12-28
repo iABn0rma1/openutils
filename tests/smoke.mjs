@@ -9,7 +9,7 @@ const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 
 
 const checks = {
   '/': async (p) => {
-    assert.equal(await p.locator('main li a').count(), 7)
+    assert.equal(await p.locator('main li a').count(), 8)
     await p.getByRole('button', { name: 'A risky query' }).click()
     await p.getByText('There is no WHERE').waitFor()
     await p.getByRole('textbox', { name: 'Paste anything' }).fill('0 0 * * 0')
@@ -111,6 +111,54 @@ const checks = {
     await p.getByRole('button', { name: 'Use Press' }).click()
     if (shots) await p.screenshot({ path: `${shots}/markdown-whole.png`, fullPage: true })
     p.expected = /\/x\b|404/
+  },
+  '/mock-api-generator': async (p) => {
+    // The demo plays by itself until someone clicks.
+    await p.getByText('Demo running').waitFor()
+    await p.locator('.lamp-hit').first().waitFor()
+    if (shots) await p.waitForTimeout(3300), await p.screenshot({ path: `${shots}/mock-first.png` })
+    await p.getByRole('heading', { name: 'Recent requests' }).click()
+    await p.getByText('Demo running').waitFor({ state: 'detached' })
+    const reply = p.getByRole('textbox', { name: 'Response', exact: true })
+
+    // A new record changes the data straight away.
+    await p.getByRole('button', { name: 'Add data' }).click()
+    await p.getByRole('textbox', { name: 'Name of this data' }).fill('books')
+    await p.getByRole('textbox', { name: 'Example record' }).fill('{"id":7,"title":"Kindred","price":11.5,"orderId":1042}')
+    await p.getByRole('button', { name: 'GET /books', exact: true }).click()
+    await reply.getByText('Kindred').waitFor()
+    await p.getByText('25 in total').waitFor()
+    await p.getByRole('button', { name: 'POST /books', exact: true }).click()
+    await p.getByText('/books/32').waitFor()
+    await p.getByRole('textbox', { name: 'Example record' }).fill('{"id":7,}')
+    await p.getByText('Remove the trailing comma').waitFor()
+
+    // Fields and endpoint settings.
+    await p.getByRole('button', { name: 'Fields', exact: true }).click()
+    await p.getByLabel('title kind of data').selectOption('company')
+    await p.getByRole('button', { name: 'Settings for GET /books', exact: true }).click()
+    await p.getByLabel('Status code').selectOption('503')
+    await p.getByRole('button', { name: 'GET /books Always 503' }).click()
+    await reply.getByText('Service unavailable').waitFor()
+    await p.getByRole('button', { name: 'Add endpoint' }).click()
+    await p.getByRole('textbox', { name: 'Path', exact: true }).fill('/hello/:who')
+    await p.getByRole('textbox', { name: 'Response JSON' }).fill('{"hi":"{{params.who}}"}')
+    await p.getByRole('textbox', { name: 'Request path' }).fill('/hello/zoe')
+    await p.getByLabel('Method').last().selectOption('GET')
+    await p.getByRole('button', { name: 'Send', exact: true }).click()
+    await reply.getByText('zoe').waitFor()
+
+    // It is still there after a reload, and downloads.
+    await p.waitForTimeout(500)
+    await p.reload()
+    await p.getByRole('button', { name: 'books', exact: true }).waitFor()
+    const [d] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Download server' }).click()])
+    assert.equal(d.suggestedFilename(), 'mock-server.mjs')
+    const code = await readFile(await d.path(), 'utf8')
+    assert.ok(code.includes('/hello/:who') && code.includes('export function createMock'))
+    await p.getByText('Your server is ready to run').waitFor()
+    if (shots) await p.screenshot({ path: `${shots}/mock-whole.png`, fullPage: true })
+    await p.getByRole('button', { name: 'Close', exact: true }).click()
   },
   '/jwt-inspector': async (p) => {
     await p.getByRole('button', { name: 'Sample' }).click()

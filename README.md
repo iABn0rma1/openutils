@@ -10,6 +10,7 @@ Free developer tools that run in your browser. No account, no uploads.
 |---|---|
 | [JSON Studio](https://openutils.vercel.app/json-studio) | Format, validate, minify, compare, explore as a tree, query with JSONPath, convert to CSV |
 | [Markdown Studio](https://openutils.vercel.app/markdown-studio) | Write Markdown as a finished page, with diagrams, a table maker, four styles, and PDF and HTML export |
+| [Mock API Generator](https://openutils.vercel.app/mock-api-generator) | Turn one JSON record into a working REST API, try it in the page and download it as a server |
 | [JWT Inspector](https://openutils.vercel.app/jwt-inspector) | Decode a token, read its claims and find out why it was rejected |
 | [Regex Playground](https://openutils.vercel.app/regex-playground) | Live matches, plain-language explanations, replacements and test cases |
 | [Cron Builder](https://openutils.vercel.app/cron-builder) | Build a schedule visually and see its next runs in any timezone |
@@ -57,7 +58,6 @@ The logic in each tool folder does not depend on React, so it can be tested and 
 
 Planned, roughly in this order. [Open an issue](https://github.com/iABn0rma1/openutils/issues/new/choose) to suggest something or argue for a different order.
 
-- Mock API Generator: define endpoints and export a runnable mock server
 - Design Toolkit: palettes, gradients, contrast, shadows, SVG optimizer
 - GitHub Profile Analyzer
 - Prompt Studio

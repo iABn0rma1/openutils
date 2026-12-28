@@ -11,12 +11,14 @@ export const site = {
   supportUrl: '',
 }
 
-export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api' | 'markdown'
+export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'api' | 'markdown' | 'mock'
 
 export interface Tool {
   id: ToolId
   path: string
   name: string
+  /** Shorter name for the menu. */
+  short?: string
   /** <title>, written for the search the page answers. */
   title: string
   description: string
@@ -51,6 +53,17 @@ export const tools: Tool[] = [
     lead: 'Write plain text and watch it become a finished page.',
     sample: ['# Field notes', 'A typeset page, a PDF or one HTML file'],
     images: true,
+  },
+  {
+    id: 'mock',
+    path: '/mock-api-generator',
+    name: 'Mock API Generator',
+    short: 'Mock API',
+    title: 'Mock API Generator: Build a Fake REST API from JSON',
+    description:
+      'Paste one JSON record and get a working REST API with realistic data. Try it in the page, then download a mock server that runs with Node.js. Free, no account.',
+    lead: 'Show it one record and get a working API to build against.',
+    sample: ['{"id":1042,"status":"paid"}', 'GET /orders  POST /orders  GET /orders/:id'],
   },
   {
     id: 'jwt',

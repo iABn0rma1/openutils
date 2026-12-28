@@ -48,7 +48,7 @@ export function Shell({ current, children }: { current?: ToolId; children: React
                 aria-current={t.id === current ? 'page' : undefined}
                 className="flex min-h-11 items-center px-2.5 text-sm whitespace-nowrap text-soft -outline-offset-2 hover:text-ink aria-[current]:font-semibold aria-[current]:text-accent xl:min-h-14"
               >
-                {t.name}
+                {t.short ?? t.name}
               </a>
             ))}
           </nav>

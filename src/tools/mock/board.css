@@ -1,0 +1,21 @@
+.board {
+  color-scheme: dark; color: var(--ink);
+  --bg: #04282b; --panel: #0a3a3d; --sunk: #11494c; --line: #29666a; --ink: #ecf8f6; --soft: #a5cbc8;
+  --accent: #ffc55c; --on-accent: #2b1b00; --wash: #1d6467; --good: #8ff0c4; --good-wash: #0f5445; --warn: #ffd98f; --warn-wash: #4d3c14; --bad: #ffaea3; --bad-wash: #5b2926;
+  --t-key: #8fe3dc; --t-str: #ffd58c; --t-num: #ffab8a; --t-atom: #c9b8ff;
+  background: radial-gradient(60rem 34rem at 50% -6rem, #0f6468, transparent 72%), var(--bg);
+}
+.board .cm-editor { background: transparent; }
+.board .cm-editor .cm-gutters { background: transparent; border: 0; }
+.m-GET { color: #8ff0c4; } .m-POST { color: #ffc55c; } .m-PUT, .m-PATCH { color: #9fd0ff; } .m-DELETE { color: #ffaea3; }
+
+/* Each endpoint is a line on a switchboard. A request lights its lamp and runs along the row. */
+.lamp { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #0b1f20; box-shadow: inset 0 0 0 1.5px var(--line); flex: none; }
+.lamp-hit { animation: lamp 1.5s ease-out; }
+.sweep { position: absolute; inset: 0; pointer-events: none; animation: sweep 0.9s ease-out both; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hit) 34%, transparent) 50%, transparent) no-repeat; background-size: 45% 100%; }
+@keyframes lamp {
+  0%, 45% { background: var(--hit); box-shadow: 0 0 0 1.5px var(--hit), 0 0 18px 5px color-mix(in srgb, var(--hit) 65%, transparent); }
+}
+@keyframes sweep { from { background-position: 190% 0; opacity: 1; } 80% { opacity: 1; } to { background-position: -90% 0; opacity: 0; } }
+.arrive { animation: arrive 0.35s ease-out; }
+@keyframes arrive { from { opacity: 0; transform: translateX(-10px); } }
