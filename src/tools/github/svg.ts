@@ -18,6 +18,8 @@ export function fit(s: string, size: number, least: number, room: number) {
   while (t.length > 1 && wide(t.join('')) * px > room) t = t.slice(0, -1)
   return { px: Math.round(px * 10) / 10, text: t.length < [...s].length ? `${t.slice(0, -1).join('').trimEnd()}…` : s }
 }
+/** Names a part of the picture after its repository, when the name is known. */
+export const mark = (r: { name?: string }) => (r.name ? ` data-repo="${esc(r.name)}"` : '')
 export const short = (n: number) => (n < 10_000 ? n.toLocaleString('en-US') : Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n))
 /** Same hue, dark enough to see on pale wood. */
 export const onPale = (c: string) => {

@@ -290,7 +290,7 @@ const checks = {
     await p.getByText('Try again in 20 minutes').waitFor()
     await name.fill('https://github.com/ada-l')
     await go.click()
-    await p.getByText('@Ada-L').waitFor()
+    await p.getByRole('link', { name: '@Ada-L' }).waitFor()
     assert.ok(p.url().endsWith('#user=Ada-L'))
     assert.equal(await p.locator('.dot').count(), 1, 'forks should not be drawn')
     await p.getByRole('group', { name: 'Show one language' }).getByRole('button', { name: 'Go' }).click()
@@ -305,12 +305,12 @@ const checks = {
     await p.getByRole('button', { name: 'Copy link' }).click()
     assert.ok((await p.evaluate(() => navigator.clipboard.readText())).endsWith('/github-profile-analyzer#user=Ada-L'))
     await p.getByRole('link', { name: 'Add to my GitHub profile' }).click()
-    assert.equal(await p.locator('#widget figure img').count(), 2)
+    assert.equal(await p.locator('#widget figure [role=img] svg').count(), 2)
     await p.locator('#widget').getByRole('button', { name: 'Copy the code' }).click()
     assert.match(await p.evaluate(() => navigator.clipboard.readText()), /<picture>[^]*\/card\/Ada-L\.svg\?look=garden&amp;name=Ada&amp;s=1_/)
     const before = asked
     await p.reload()
-    await p.getByText('@Ada-L').waitFor()
+    await p.getByRole('link', { name: '@Ada-L' }).waitFor()
     assert.equal(asked, before, 'a reload asked GitHub again')
   },
   '/jwt-inspector': async (p) => {
@@ -695,7 +695,7 @@ const tool = (p, name) => p.getByRole('group', { name: 'Tools' }).getByRole('but
 Object.assign(checks, {
   '/github-profile-widget': async (p) => {
     await p.getByRole('button', { name: 'A few years in' }).click()
-    assert.match(await p.locator('figure img').first().getAttribute('alt'), /drawn as a city skyline/)
+    assert.match(await p.locator('figure [role=img]').first().getAttribute('aria-label'), /drawn as a city skyline/)
     await p.getByRole('button', { name: 'Make mine' }).click()
     assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'GitHub username')
     const cors = { 'access-control-allow-origin': '*', 'access-control-expose-headers': '*' }
@@ -711,12 +711,18 @@ Object.assign(checks, {
     // One repository: the garden suits it.
     assert.equal(await design.getByRole('button', { name: 'Suggested for you' }).textContent(), 'GardenSuggested for you')
     assert.equal(await design.getByRole('button', { name: 'Garden' }).getAttribute('aria-pressed'), 'true')
+    // Pointing at a flower says which repository it is.
+    await p.waitForTimeout(1200)
+    await p.locator('figure [data-repo]').first().hover({ force: true })
+    await p.getByRole('tooltip').getByText('Created March 2025').waitFor()
+    await p.mouse.move(2, 2)
+    assert.equal(await p.getByRole('tooltip').count(), 0)
     await design.getByRole('button', { name: 'Rings only' }).click()
     await p.getByRole('button', { name: 'Dark', exact: true }).click()
     await p.getByRole('button', { name: 'See the code' }).click()
     const code = await p.getByRole('textbox', { name: 'Code for your README' }).inputValue()
     assert.match(code, /card\/bo\.svg\?look=rings&amp;name=Bo&amp;s=1_/)
-    assert.ok(await p.locator('figure img').evaluate((i) => i.decode().then(() => i.naturalWidth)) === 320)
+    assert.equal(await p.locator('figure svg').count(), 1)
     // The picture itself comes from the server, which only the deployed site has.
     if (!base.includes('localhost')) {
       const r = await p.request.get(base + new URL(/src="([^"]+)"/.exec(code)[1].replaceAll('&amp;', '&')).href.replace('https://openutils.vercel.app', ''))

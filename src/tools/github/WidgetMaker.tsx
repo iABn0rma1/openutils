@@ -3,7 +3,8 @@ import { CopyButton } from '../../components/ui'
 import type { Profile } from './github'
 import { STAGES, type Stage } from './example'
 import { analyze, type Report } from './report'
-import { describe, draw, embed, LOOKS, pack, SIZES, suggest, unpack, type Look, type Snap, type Theme } from './widget'
+import { Live } from './Live'
+import { describe, draw, embed, LOOKS, named, pack, SIZES, suggest, unpack, type Look, type Snap, type Theme } from './widget'
 
 function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (v: T) => void }) {
   return (
@@ -32,6 +33,8 @@ export function Widget({ profile: given, report: read, example, start, onType, o
   const [open, setOpen] = useState(false)
   const packed = useMemo(() => pack(report, profile.fetchedAt), [report, profile])
   const shown = useMemo(() => unpack(user.login, user.name || user.login, packed)!, [user, packed])
+  const parts = useMemo(() => named(shown, report), [shown, report])
+  const [near, setNear] = useState<Look | null>(null)
   const idea = suggest(shown)
   const look = picked ?? idea.look
   // Still pictures: six at once would be a lot of movement.
@@ -45,18 +48,18 @@ export function Widget({ profile: given, report: read, example, start, onType, o
       {example && <div className="mb-4"><Choice label="Show" value={stage} onChange={(v) => { setStage(v); setPicked(null) }} options={[['new', 'Just started'], ['some', 'A few years in'], ['long', 'A long history']]} /></div>}
       <div role="group" aria-label="Design" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         {samples.map((x) => (
-          <button key={x.look} type="button" aria-pressed={x.look === look} title={LOOKS[x.look].about} onClick={() => setPicked(x.look)} className="group rounded-lg border-2 border-line p-1.5 text-left hover:border-soft aria-pressed:border-accent">
-            <img src={x.src} alt="" width="250" height="110" className="block aspect-[25/11] h-auto w-full rounded object-contain" />
+          <button key={x.look} type="button" aria-pressed={x.look === look} title={LOOKS[x.look].about} onClick={() => setPicked(x.look)} onPointerEnter={(e) => e.pointerType === 'mouse' && setNear(x.look)} onPointerLeave={() => setNear(null)} className="group rounded-lg border-2 border-line p-1.5 text-left transition-transform duration-200 hover:border-soft motion-safe:hover:-translate-y-1 aria-pressed:border-accent">
+            <img src={near === x.look ? picture(shown, x.look, 'dark', false) : x.src} alt="" width="250" height="110" className="block aspect-[25/11] h-auto w-full rounded object-contain" />
             <span className="flex flex-wrap items-baseline justify-between gap-x-2 px-1 pt-1.5 text-sm font-semibold">{LOOKS[x.look].name}{x.look === idea.look && <span className="text-xs text-accent">{example ? 'Suggested' : 'Suggested for you'}</span>}</span>
           </button>
         ))}
       </div>
-      <p className="mt-3 mb-4 text-sm text-soft" aria-live="polite">{look === idea.look ? idea.why : LOOKS[look].about}</p>
+      <p className="mt-3 mb-4 text-sm text-soft" aria-live="polite">{look === idea.look ? idea.why : LOOKS[look].about}{look !== 'languages' && shown.repos > 0 && ' Point at the picture to see which is which.'}</p>
       <div className={`grid gap-3 ${look === 'rings' && themes.length > 1 ? 'grid-cols-2' : ''}`}>
         {themes.map((t) => (
-          <figure key={t} className="overflow-hidden rounded-lg border" style={t === 'dark' ? { background: '#0d1117', borderColor: '#3d444d', color: '#d1d7e0' } : { background: '#fff', borderColor: '#d1d9e0', color: '#1f2328' }}>
+          <figure key={t} className="rounded-lg border" style={t === 'dark' ? { background: '#0d1117', borderColor: '#3d444d', color: '#d1d7e0' } : { background: '#fff', borderColor: '#d1d9e0', color: '#1f2328' }}>
             <figcaption className="border-b px-4 py-2 font-mono text-xs" style={{ borderColor: 'inherit' }}>{example ? 'you' : user.login}/README.md, {t} mode</figcaption>
-            <img className="mx-auto block h-auto max-w-full p-3" alt={describe(shown, look)} width={SIZES[look].w + 24} height={SIZES[look].h + 24} src={picture(shown, look, t, score)} />
+            <div className="p-3"><Live svg={draw(parts, { look, theme: t, score })} label={describe(shown, look)} width={SIZES[look].w} report={report} /></div>
           </figure>
         ))}
       </div>

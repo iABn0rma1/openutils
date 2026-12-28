@@ -3,7 +3,7 @@ import type { Repo, User } from './github.js'
 import { languageColor, OTHER, plural, type Report, type Year } from './report.js'
 import { garden, languages, skyline, starChart } from './looks.js'
 import { grow, SIZE } from './rings.js'
-import { esc, fit, longDate, onPale, short, THEMES, wide, wrap, type Theme } from './svg.js'
+import { esc, fit, longDate, mark, onPale, short, THEMES, wide, wrap, type Theme } from './svg.js'
 
 /**
  * The picture people put on their GitHub profile. The page draws it for the preview and
@@ -39,22 +39,34 @@ const start = (year: number) => Date.UTC(year, 0)
 export const snap = (user: Pick<User, 'login' | 'name'>, report: Report, at: number): Snap =>
   unpack(user.login, user.name || user.login, pack(report, at))!
 
+/** Each year's repositories with their three letters, in the order they are drawn. */
+function letters(report: Report): { repo: Repo; code: string }[][] {
+  const languages = report.languages.filter((l) => l.name !== 'Other')
+  let left = MAX_DOTS
+  return report.years.map(({ year, repos }) => {
+    const kept = [...repos].sort((a, b) => b.stargazers_count - a.stargazers_count).slice(0, left)
+    left -= kept.length
+    return kept.map((repo) => {
+      const when = Math.floor(((Date.parse(repo.created_at) - start(year)) / (start(year + 1) - start(year))) * 62)
+      const stars = Math.min(61, Math.round(Math.log10(1 + repo.stargazers_count) * 9))
+      const language = languages.findIndex((l) => l.name === repo.language)
+      return { repo, code: ABC[when] + ABC[stars] + (language < 0 ? 'z' : language) }
+    }).sort((a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : 0)) // By date, because the alphabet is in order.
+  })
+}
+
 /** Everything the picture needs, short enough for a web address: three letters for each repository. */
 export function pack(report: Report, at: number): string {
   const languages = report.languages.filter((l) => l.name !== 'Other')
-  let left = MAX_DOTS
-  const years = report.years.map(({ year, repos }) => {
-    const kept = [...repos].sort((a, b) => b.stargazers_count - a.stargazers_count).slice(0, left)
-    left -= kept.length
-    return kept.map((r) => {
-      const when = Math.floor(((Date.parse(r.created_at) - start(year)) / (start(year + 1) - start(year))) * 62)
-      const stars = Math.min(61, Math.round(Math.log10(1 + r.stargazers_count) * 9))
-      const language = languages.findIndex((l) => l.name === r.language)
-      return ABC[when] + ABC[stars] + (language < 0 ? 'z' : language)
-    }).sort().join('') // By date, because the alphabet is in order.
-  })
+  const years = letters(report).map((y) => y.map((r) => r.code).join(''))
   return [1, new Date(at).toISOString().slice(0, 10).replace(/-/g, ''), report.stars, report.own.length, report.score, report.years[0].year, years.join('.'),
     ...languages.flatMap((l) => [l.name, Math.round(l.share * 100)])].join('_')
+}
+
+/** The same picture with its parts named, so the page can say what the pointer is on. GitHub shows a plain picture. */
+export function named(s: Snap, report: Report): Snap {
+  const all = letters(report)
+  return { ...s, years: s.years.map((y, i) => ({ ...y, repos: y.repos.map((r, k) => ({ ...r, name: all[i][k].repo.name })) })) }
 }
 
 /** Reads a snapshot back. It comes from a web address, so anything odd is refused. */
@@ -99,7 +111,7 @@ function trunk(s: Snap, theme: Theme, px: number) {
       return `<g class="r" style="animation-delay:${Math.round(i * step)}ms"><path d="${r.outer}" fill="${t.wood[i % 2]}" stroke="${i === last ? t.bark : t.line}" stroke-width="${i === last ? 9 : 2.4}"/>${r.grain.filter((_, n) => n % 2 === 0).map((g) => `<path d="${g}" fill="none" stroke="${t.grain}" stroke-width="1.6"/>`).join('')}</g>`
     }),
     `<circle cx="${SIZE / 2}" cy="${SIZE / 2}" r="7" fill="${t.bark}"/>`,
-    ...dots.map((d) => `<circle class="d" style="animation-delay:${Math.round(500 + (d.year - rings[0].year) * step)}ms" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${(d.r * bigger).toFixed(1)}" fill="${paint(d.repo.language)}" stroke="${t.gap}" stroke-width="2.4"/>`),
+    ...dots.map((d) => `<circle class="d"${mark(d.repo)} style="animation-delay:${Math.round(500 + (d.year - rings[0].year) * step)}ms" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${(d.r * bigger).toFixed(1)}" fill="${paint(d.repo.language)}" stroke="${t.gap}" stroke-width="2.4"/>`),
   ].join('')
 }
 
@@ -192,7 +204,8 @@ export function embed(user: Pick<User, 'login' | 'name'>, packed: string, o: Omi
   const link = `${site.url}/github-profile-analyzer#user=${user.login}`
   const alt = `${user.login}'s GitHub repositories, drawn as ${LOOKS[o.look].as}`
   const src = (theme: Theme) => attr(address(user, packed, { ...o, theme }))
-  const image = `<img alt="${attr(alt)}" src="${src(o.theme === 'auto' ? 'light' : o.theme)}" width="${SIZES[o.look].w}">`
+  // The tooltip is all a picture on GitHub can do when the pointer is on it.
+  const image = `<img alt="${attr(alt)}" title="${attr(`Open ${user.login}'s report`)}" src="${src(o.theme === 'auto' ? 'light' : o.theme)}" width="${SIZES[o.look].w}">`
   return o.theme === 'auto'
     ? `<a href="${link}">\n  <picture>\n    <source media="(prefers-color-scheme: dark)" srcset="${src('dark')}">\n    ${image}\n  </picture>\n</a>`
     : `<a href="${link}">\n  ${image}\n</a>`

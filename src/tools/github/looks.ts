@@ -1,7 +1,7 @@
 import type { Repo } from './github.js'
 import { languageColor, plural } from './report.js'
 import { chance, seedOf } from './rings.js'
-import { esc, fit, onPale, short, wide, type Theme } from './svg.js'
+import { esc, fit, mark, onPale, short, wide, type Theme } from './svg.js'
 import type { Snap } from './widget.js'
 
 /** Card designs that look finished with one repository as well as with fifty. All are 500 by 220. */
@@ -67,7 +67,7 @@ export function garden(s: Snap, theme: Theme, foot: string): Scene {
         ? `<path d="M-7 -9Q-8 4 0 5Q8 4 7 -9L3.4 -4L0 -11L-3.4 -4Z" fill="${color}"/>`
         : Array.from({ length: 5 }, (_, k) => `<circle cx="0" cy="-5" r="4.6" fill="${color}" transform="rotate(${k * 72})"/>`).join('') + `<circle r="3" fill="${c.heart}"/>`
     const leafAt = -tall * 0.38
-    return `<g transform="translate(${n1(x)} ${ground + 1})"><g class="p" style="animation-delay:${Math.min(1200, i * 80)}ms"><path d="M0 0Q0 ${n1(-tall / 2)} ${n1(lean)} ${n1(-tall)}" fill="none" stroke="${c.stem}" stroke-width="${n1(2.4 * size)}" stroke-linecap="round"/><path d="M0 ${n1(leafAt)}q${i % 2 ? '9 -9 15 -3q-7 7 -15 3' : '-9 -9 -15 -3q7 7 15 3'}Z" fill="${c.leaf}"/><g transform="translate(${n1(lean)} ${n1(-tall)}) scale(${n1(size * 1.12)})">${petals}</g></g></g>`
+    return `<g transform="translate(${n1(x)} ${ground + 1})"><g class="p"${mark(r)} style="animation-delay:${Math.min(1200, i * 80)}ms"><path d="M0 0Q0 ${n1(-tall / 2)} ${n1(lean)} ${n1(-tall)}" fill="none" stroke="${c.stem}" stroke-width="${n1(2.4 * size)}" stroke-linecap="round"/><path d="M0 ${n1(leafAt)}q${i % 2 ? '9 -9 15 -3q-7 7 -15 3' : '-9 -9 -15 -3q7 7 15 3'}Z" fill="${c.leaf}"/><g transform="translate(${n1(lean)} ${n1(-tall)}) scale(${n1(size * 1.12)})">${petals}</g></g></g>`
   }
   const grass = Array.from({ length: 34 }, (_, i) => { const x = 8 + i * 14.6 + random() * 8; const h = 4 + random() * 6; return `M${n1(x)} ${ground + 1}q${n1(random() * 4 - 2)} ${n1(-h / 2)} ${n1(random() * 6 - 3)} ${n1(-h)}` }).join('')
   const bare = `<g transform="translate(${W / 2} ${ground + 1})"><g class="p"><path d="M0 0Q-1 -12 0 -24" fill="none" stroke="${c.stem}" stroke-width="3" stroke-linecap="round"/><path d="M0 -22q-6 -14 -20 -11q4 13 20 11ZM0 -22q5 -16 20 -14q-3 15 -20 14Z" fill="${c.leaf}"/></g></g>`
@@ -122,7 +122,7 @@ export function starChart(s: Snap, theme: Theme, foot: string): Scene {
     const a = p.size * 2.1
     const b = p.size * 0.42
     const ray = `M0 ${n1(-a)}L${n1(b)} ${n1(-b)}L${n1(a)} 0L${n1(b)} ${n1(b)}L0 ${n1(a)}L${n1(-b)} ${n1(b)}L${n1(-a)} 0L${n1(-b)} ${n1(-b)}Z`
-    return `<g transform="translate(${n1(p.x)} ${n1(p.y)})"><g class="s" style="animation-delay:${Math.round((i * 1400) / many)}ms"><circle r="${n1(p.size * 2)}" fill="${paint(p.r)}" opacity="0.16"/><path d="${ray}" fill="${paint(p.r)}"/><circle r="${n1(p.size * 0.62)}" fill="${paint(p.r)}"/></g></g>`
+    return `<g transform="translate(${n1(p.x)} ${n1(p.y)})"><g class="s"${mark(p.r)} style="animation-delay:${Math.round((i * 1400) / many)}ms"><circle r="${n1(p.size * 2)}" fill="${paint(p.r)}" opacity="0.16"/><path d="${ray}" fill="${paint(p.r)}"/><circle r="${n1(p.size * 0.62)}" fill="${paint(p.r)}"/></g></g>`
   }
   const known = names(s, 170, 12)
   return {
@@ -174,12 +174,12 @@ export function skyline(s: Snap, theme: Theme, foot: string): Scene {
     const h = b.repos.length * floor + 10
     const panes = Math.max(1, Math.min(4, Math.floor(w / 11)))
     const pane = Math.min(7, (w - 6) / panes - 2.5)
-    const rows = b.repos.map((r, f) => Array.from({ length: panes }, (_, k) => {
+    const rows = b.repos.map((r, f) => `<g${mark(r)}>${Array.from({ length: panes }, (_, k) => {
       const px = w / 2 - (panes * (pane + 2.5) - 2.5) / 2 + k * (pane + 2.5)
       // One window at least is lit on every floor.
       const lit = k === (f + i) % panes || random() > 0.35
       return `<rect x="${n1(px)}" y="${n1(-(f + 1) * floor - 1)}" width="${n1(pane)}" height="${n1(floor * 0.62)}" rx="1" fill="${lit ? paint(r) : c.off}"/>`
-    }).join('')).join('')
+    }).join('')}</g>`).join('')
     const roof = h > 60 && i % 3 === 0 ? `<path d="M${n1(w / 2)} ${n1(-h)}v-12" stroke="${c.wall[i % 2]}" stroke-width="2"/>` : i % 3 === 1 ? `<rect x="${n1(w * 0.25)}" y="${n1(-h - 5)}" width="${n1(w * 0.5)}" height="6" fill="${c.wall[i % 2]}"/>` : ''
     return `<g transform="translate(${n1(x)} ${base})"><g class="b" ${delay}>${roof}<rect y="${n1(-h)}" width="${n1(w)}" height="${n1(h)}" rx="1.5" fill="${c.wall[i % 2]}"${theme === 'light' ? ` stroke="${c.edge}" stroke-width="0.8"` : ''}/>${rows}</g></g>`
   }
@@ -225,7 +225,7 @@ export function languages(s: Snap, theme: Theme, foot: string): Scene {
     const share = `${Math.round(l.share * 100)}%`
     const name = fit(l.name, size, 11, w - 36 - wide(share) * Math.min(size, 16))
     const mid = y + h / 2
-    const row = `<g class="y" style="animation-delay:${i * 110}ms"><rect x="${x}" y="${n1(y)}" width="${w}" height="${n1(h)}" rx="5" fill="${color}"/>${text(x + 14, Math.round(mid + name.px * 0.35), name.px, on, name.text, ' font-weight="800"')}${text(x + w - 14, Math.round(mid + Math.min(size, 16) * 0.35), Math.min(size, 16), on, share, ' font-weight="700" text-anchor="end"')}</g>`
+    const row = `<g class="y" data-language="${esc(l.name)}" style="animation-delay:${i * 110}ms"><rect x="${x}" y="${n1(y)}" width="${w}" height="${n1(h)}" rx="5" fill="${color}"/>${text(x + 14, Math.round(mid + name.px * 0.35), name.px, on, name.text, ' font-weight="800"')}${text(x + w - 14, Math.round(mid + Math.min(size, 16) * 0.35), Math.min(size, 16), on, share, ' font-weight="700" text-anchor="end"')}</g>`
     y += h + gap
     return row
   }).join('')

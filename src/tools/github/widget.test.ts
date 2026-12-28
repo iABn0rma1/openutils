@@ -2,7 +2,7 @@ import { beforeEach, describe as group, expect, it, vi } from 'vitest'
 import { contrast } from '../design/color'
 import { EXAMPLE, STAGES } from './example'
 import { analyze, highlights, languageColor } from './report'
-import { address, describe, draw, embed, isLook, LOOKS, pack, snap, suggest, unpack, type Look, type Snap } from './widget'
+import { address, describe, draw, embed, isLook, LOOKS, named, pack, snap, suggest, unpack, type Look, type Snap } from './widget'
 
 const report = analyze(EXAMPLE)
 const at = Date.UTC(2026, 11, 28)
@@ -52,6 +52,25 @@ group('every design', () => {
     expect(suggest({ ...stage('some'), repos: 10 }).look).toBe('stars')
   })
   it('plants one flower for each repository', () => expect(draw(stage('new'), { look: 'garden', theme: 'dark', score: false }).match(/class="p"/g)).toHaveLength(5))
+  it('names every part on the page, without changing the picture', () => {
+    const r = analyze(STAGES.some)
+    const plain = stage('some')
+    for (const look of ['garden', 'stars', 'skyline', 'card', 'rings'] as const) {
+      const o = { look, theme: 'dark', score: false } as const
+      const svg = draw(named(plain, r), o)
+      expect([...svg.matchAll(/data-repo="([^"]+)"/g)].map((m) => m[1]).sort()).toEqual(r.own.map((x) => x.name).sort())
+      expect(svg.replace(/ data-repo="[^"]+"/g, '')).toBe(draw(plain, o))
+      expect(draw(plain, o)).not.toContain('data-repo')
+    }
+  })
+  it('gives each part the right name', () => {
+    const r = analyze(EXAMPLE)
+    named(snap({ login: 'a', name: null }, r, at), r).years.forEach((y) => y.repos.forEach((x) => {
+      const real = r.own.find((o) => o.name === x.name)!
+      expect(Math.abs(Date.parse(real.created_at) - Date.parse(x.created_at))).toBeLessThan(6 * 86_400_000)
+      expect(Math.abs(Math.log10(1 + real.stargazers_count) - Math.log10(1 + x.stargazers_count))).toBeLessThan(0.1)
+    }))
+  })
   it('knows only its own names', () => expect([isLook('garden'), isLook('constructor'), isLook(''), isLook(null)]).toEqual([true, false, false, false]))
 })
 
