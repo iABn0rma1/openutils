@@ -86,7 +86,7 @@ export default function GitHubProfileAnalyzer({ view }: { view?: View }) {
   }
 
   const widget = (
-    <Widget profile={profile} report={report} example={example} onCopied={thanks.show}
+    <Widget key={profile.user.login} start={view ? 'new' : 'long'} profile={profile} report={report} example={example} onCopied={thanks.show}
       onType={() => { box.current?.scrollIntoView({ block: 'center' }); box.current?.focus({ preventScroll: true }) }} />
   )
   return (
@@ -119,7 +119,7 @@ export default function GitHubProfileAnalyzer({ view }: { view?: View }) {
             <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-soft">
               Or try {TRY.map((t) => <button key={t} type="button" className="min-h-8 font-semibold text-ink underline decoration-line underline-offset-4 hover:decoration-ink" onClick={() => open(t)}>{t}</button>)}
             </p>
-            <Facts report={report} followers={user.followers} />
+            {!(view && example) && <Facts report={report} followers={user.followers} />}
             {!view && <div className="mt-6">
               <div role="group" aria-label="Show one language" className="flex flex-wrap gap-1.5">
                 {report.languages.map((l) => (
@@ -130,7 +130,7 @@ export default function GitHubProfileAnalyzer({ view }: { view?: View }) {
               </div>
             </div>}
             <div className="mt-7 flex flex-wrap items-center gap-2">
-              {example ? <p className="text-sm text-soft">This is an example. {user.name} is not a real person.</p> : (
+              {example ? <p className="text-sm text-soft">{view ? 'The people in the examples are made up.' : `This is an example. ${user.name} is not a real person.`}</p> : (
                 <>
                   {view ? <a className="btn min-h-11 px-4" href={`${toolById('github').path}#user=${user.login}`}>See the full report</a> : <a className="btn btn-main min-h-11 px-4 font-bold" href="#widget" onClick={(e) => (e.preventDefault(), document.getElementById('widget')!.scrollIntoView({ behavior: 'smooth' }))}>Add to my GitHub profile</a>}
                   <button type="button" className="btn min-h-11 px-4" onClick={saveImage}>Save as picture</button>
@@ -154,8 +154,8 @@ export default function GitHubProfileAnalyzer({ view }: { view?: View }) {
           <section id="widget" aria-label="Widget for your GitHub profile" className="grove mt-16 scroll-mt-4">
             <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-x-14 gap-y-8 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
               <div className="lg:sticky lg:top-8">
-                <h2 className="text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl">Wear your rings on your profile.</h2>
-                <p className="mt-4 max-w-md text-lg leading-relaxed text-soft">A living picture for your GitHub README. It grows when you do, and matches light and dark mode.</p>
+                <h2 className="text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl">Wear your work on your profile.</h2>
+                <p className="mt-4 max-w-md text-lg leading-relaxed text-soft">A living picture for your GitHub README. Six designs, so a first project looks as good as a long career. It grows when you do.</p>
               </div>
               {widget}
             </div>

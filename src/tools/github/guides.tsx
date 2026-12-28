@@ -7,14 +7,21 @@ export const GUIDES: Record<string, ReactNode> = {
       <h2>How to add a stats card to your GitHub profile</h2>
       <ul>
         <li>Type your username above and press "Make my widget".</li>
-        <li>Pick the shape and colors, then copy the code.</li>
+        <li>Pick a design and colors, then copy the code. One is suggested to suit your account.</li>
         <li>Paste it into the README of the repository that has the same name as your username. GitHub shows that file at the top of your profile.</li>
       </ul>
       <p>No such repository yet? Create one, make it public and tick "Add a README file". If your username is ada, the repository is ada/ada.</p>
-      <h2>What the picture shows</h2>
+      <h2>Which design suits your profile?</h2>
+      <ul>
+        <li><strong>Garden</strong>, for a first year. Every repository is a flower, so a few already look good. With no repositories yet, there is a sprout.</li>
+        <li><strong>Constellation</strong>, for a handful of projects. Each is a star in the order you made them, bigger if others starred it.</li>
+        <li><strong>Skyline</strong>, once you build regularly. Each building is a few months or a year, and each repository adds a floor.</li>
+        <li><strong>Languages</strong>, for any stage. It shows what you build with and leaves out stars and years.</li>
+        <li><strong>Tree rings</strong>, for a long history. Each ring is a year since you joined, and each dot is a repository.</li>
+      </ul>
       <p>
-        Each ring is a year since you joined, wider in years with more new repositories. Each dot is a repository, placed by the month it began, colored by its language and bigger with more stars.
-        The card adds your stars, repositories, years and main languages. Forks are not counted, and stars are left out until you have one.
+        Colors stand for languages. Forks are not counted, and stars are left out until you have one. Garden has room for 26 flowers and Constellation for 22 stars. After that they show your best-known
+        repositories. To change design later, copy the new code, or change the word after "look=" in the old one.
       </p>
       <h2>How often it updates</h2>
       <p>

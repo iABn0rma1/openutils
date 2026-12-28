@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { CopyButton } from '../../components/ui'
 import type { Profile } from './github'
-import type { Report } from './report'
-import { describe, draw, embed, pack, SIZES, unpack, type Look, type Theme } from './widget'
+import { STAGES, type Stage } from './example'
+import { analyze, type Report } from './report'
+import { describe, draw, embed, LOOKS, pack, SIZES, suggest, unpack, type Look, type Snap, type Theme } from './widget'
 
 function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (v: T) => void }) {
   return (
@@ -17,31 +18,49 @@ function Choice<T extends string>({ label, value, options, onChange }: { label: 
   )
 }
 
+const picture = (s: Snap, look: Look, theme: Theme, score: boolean) => `data:image/svg+xml,${encodeURIComponent(draw(s, { look, theme, score }))}`
+
 /** Builds the picture for a GitHub profile README and the code that shows it. */
-export function Widget({ profile, report, example, onType, onCopied }: { profile: Profile; report: Report; example: boolean; onType: () => void; onCopied: () => void }) {
+export function Widget({ profile: given, report: read, example, start, onType, onCopied }: { profile: Profile; report: Report; example: boolean; /** Which made-up account to show first. */ start: Stage; onType: () => void; onCopied: () => void }) {
+  const [stage, setStage] = useState(start)
+  const profile = example ? STAGES[stage] : given
+  const report = useMemo(() => (example ? analyze(profile) : read), [example, profile, read])
   const { user } = profile
-  const [look, setLook] = useState<Look>('card')
+  const [picked, setPicked] = useState<Look | null>(null)
   const [theme, setTheme] = useState<Theme | 'auto'>('auto')
   const [score, setScore] = useState(false)
   const [open, setOpen] = useState(false)
   const packed = useMemo(() => pack(report, profile.fetchedAt), [report, profile])
   const shown = useMemo(() => unpack(user.login, user.name || user.login, packed)!, [user, packed])
+  const idea = suggest(shown)
+  const look = picked ?? idea.look
+  // Still pictures: six at once would be a lot of movement.
+  const samples = useMemo(() => (Object.keys(LOOKS) as Look[]).map((l) => ({ look: l, src: picture(shown, l, 'dark', false).replace(/animation%3A/g, 'x%3A') })), [shown])
   const code = embed(user, packed, { look, theme, score })
   // It has a README of its own name when the profile already shows one.
   const has = profile.repos.some((r) => r.name.toLowerCase() === user.login.toLowerCase())
   const themes: Theme[] = theme === 'auto' ? ['light', 'dark'] : [theme]
   return (
     <div>
+      {example && <div className="mb-4"><Choice label="Show" value={stage} onChange={(v) => { setStage(v); setPicked(null) }} options={[['new', 'Just started'], ['some', 'A few years in'], ['long', 'A long history']]} /></div>}
+      <div role="group" aria-label="Design" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        {samples.map((x) => (
+          <button key={x.look} type="button" aria-pressed={x.look === look} title={LOOKS[x.look].about} onClick={() => setPicked(x.look)} className="group rounded-lg border-2 border-line p-1.5 text-left hover:border-soft aria-pressed:border-accent">
+            <img src={x.src} alt="" width="250" height="110" className="block aspect-[25/11] h-auto w-full rounded object-contain" />
+            <span className="flex flex-wrap items-baseline justify-between gap-x-2 px-1 pt-1.5 text-sm font-semibold">{LOOKS[x.look].name}{x.look === idea.look && <span className="text-xs text-accent">{example ? 'Suggested' : 'Suggested for you'}</span>}</span>
+          </button>
+        ))}
+      </div>
+      <p className="mt-3 mb-4 text-sm text-soft" aria-live="polite">{look === idea.look ? idea.why : LOOKS[look].about}</p>
       <div className={`grid gap-3 ${look === 'rings' && themes.length > 1 ? 'grid-cols-2' : ''}`}>
         {themes.map((t) => (
           <figure key={t} className="overflow-hidden rounded-lg border" style={t === 'dark' ? { background: '#0d1117', borderColor: '#3d444d', color: '#d1d7e0' } : { background: '#fff', borderColor: '#d1d9e0', color: '#1f2328' }}>
             <figcaption className="border-b px-4 py-2 font-mono text-xs" style={{ borderColor: 'inherit' }}>{example ? 'you' : user.login}/README.md, {t} mode</figcaption>
-            <img className="mx-auto block h-auto max-w-full p-3 sm:p-5" alt={describe(shown)} width={SIZES[look].w + 40} height={SIZES[look].h + 40} src={`data:image/svg+xml,${encodeURIComponent(draw(shown, { look, theme: t, score }))}`} />
+            <img className="mx-auto block h-auto max-w-full p-3" alt={describe(shown, look)} width={SIZES[look].w + 24} height={SIZES[look].h + 24} src={picture(shown, look, t, score)} />
           </figure>
         ))}
       </div>
       <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
-        <Choice label="Shape" value={look} onChange={setLook} options={[['card', 'Card'], ['rings', 'Rings only']]} />
         <Choice label="Colors" value={theme} onChange={setTheme} options={[['auto', 'Match the reader'], ['light', 'Light'], ['dark', 'Dark']]} />
         {look === 'card' && <label className="flex min-h-10 items-center gap-2 text-sm font-semibold"><input type="checkbox" className="size-4 accent-(--accent)" checked={score} onChange={(e) => setScore(e.target.checked)} />Show the score</label>}
       </div>

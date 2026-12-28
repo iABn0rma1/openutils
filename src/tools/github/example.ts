@@ -31,3 +31,12 @@ function make(): Profile {
   }
 }
 export const EXAMPLE = make()
+
+/** The same made-up account at different ages, to show that every card suits someone. */
+const at = (name: string, created_at: string, repos: Repo[]): Profile => ({ ...EXAMPLE, user: { ...EXAMPLE.user, name, created_at, public_repos: repos.length }, repos, events: [] })
+export const STAGES = {
+  new: at('Noor Vance', '2026-03-01T00:00:00Z', EXAMPLE.repos.slice(-5).map((r, i) => ({ ...r, created_at: `2026-0${i + 3}-1${i}T00:00:00Z`, stargazers_count: i % 2, language: ['Python', 'Python', 'JavaScript', 'HTML', 'JavaScript'][i] }))),
+  some: at('Ravi Lindqvist', '2024-02-01T00:00:00Z', EXAMPLE.repos.slice(-18).map((r, i) => ({ ...r, created_at: new Date(Date.UTC(2024, 1 + Math.round(i * 1.85), 12)).toISOString(), stargazers_count: (i * 7) % 12 }))),
+  long: EXAMPLE,
+}
+export type Stage = keyof typeof STAGES

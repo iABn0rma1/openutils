@@ -1,8 +1,9 @@
 import { site } from '../../site.js'
-import { hex, lch } from '../design/color.js'
 import type { Repo, User } from './github.js'
 import { languageColor, OTHER, plural, type Report, type Year } from './report.js'
+import { garden, languages, skyline, starChart } from './looks.js'
 import { grow, SIZE } from './rings.js'
+import { esc, fit, longDate, onPale, short, THEMES, wide, wrap, type Theme } from './svg.js'
 
 /**
  * The picture people put on their GitHub profile. The page draws it for the preview and
@@ -15,8 +16,19 @@ export interface Snap {
   stars: number; repos: number; score: number
   years: Year[]; languages: { name: string; share: number }[]
 }
-export type Look = 'card' | 'rings'
-export type Theme = 'dark' | 'light'
+/** 'card' is the tree rings card. It keeps that name because it is in READMEs already. */
+export type Look = 'garden' | 'stars' | 'skyline' | 'languages' | 'card' | 'rings'
+export const LOOKS: Record<Look, { name: string; as: string; about: string }> = {
+  garden: { name: 'Garden', as: 'a garden', about: 'Every repository is a flower.' },
+  stars: { name: 'Constellation', as: 'a constellation', about: 'Your projects, joined in the order you made them.' },
+  skyline: { name: 'Skyline', as: 'a city skyline', about: 'Every repository adds a floor.' },
+  languages: { name: 'Languages', as: 'layers of languages', about: 'What you build with, and no star count.' },
+  card: { name: 'Tree rings', as: 'tree rings', about: 'A ring for every year.' },
+  rings: { name: 'Rings only', as: 'tree rings', about: 'Just the picture, without words.' },
+}
+export const isLook = (s: string | null): s is Look => !!s && Object.hasOwn(LOOKS, s)
+export type { Theme }
+export { longDate }
 export interface Options { look: Look; theme: Theme; score: boolean; /** Say how old the numbers are. */ dated?: boolean }
 
 const ABC = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
@@ -66,33 +78,6 @@ export function unpack(login: string, name: string, s: string): Snap | null {
   return { login, name: name.slice(0, 80), date, stars: Number(stars), repos: Number(repos), score: Number(score), years, languages }
 }
 
-const THEMES = {
-  dark: { glow: '#46301f', bg: '#150e0a', edge: '#5a4332', ink: '#fbf3ea', soft: '#cdb9a6', accent: '#ffb547', wood: ['#452f1f', '#3a281b'], line: '#6d4d35', bark: '#8a6242', grain: '#5b402b', gap: '#2a1c12' },
-  light: { glow: '#fffaf1', bg: '#f8ecd9', edge: '#d9bf9b', ink: '#2a1a0e', soft: '#6b523c', accent: '#8f4a00', wood: ['#f1dcbc', '#e9cfa8'], line: '#c39e6f', bark: '#80582f', grain: '#dcbd91', gap: '#fff6e6' },
-}
-const FONT = `-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif`
-
-// Characters XML does not allow would break the whole picture.
-const esc = (s: string) => s.replace(/[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-/** Fonts cannot be measured here, so this is a careful guess in units of the font size. */
-const wide = (s: string) => [...s].reduce((n, c) => n + (c.codePointAt(0)! > 0x2e80 ? 1.05 : /[A-Zmw@%]/.test(c) ? 0.76 : /[ilj.,' ]/.test(c) ? 0.33 : 0.59), 0)
-function fit(s: string, size: number, least: number, room: number) {
-  const px = Math.max(least, Math.min(size, room / wide(s)))
-  let t = [...s]
-  while (t.length > 1 && wide(t.join('')) * px > room) t = t.slice(0, -1)
-  return { px: Math.round(px * 10) / 10, text: t.length < [...s].length ? `${t.slice(0, -1).join('').trimEnd()}…` : s }
-}
-const short = (n: number) => (n < 10_000 ? n.toLocaleString('en-US') : Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n))
-/** Same hue, dark enough to see on pale wood. */
-const onPale = (c: string) => {
-  const o = lch(c)
-  return o.l <= 0.58 ? c : hex({ ...o, l: 0.58 })
-}
-export const longDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-
-const wrap = (w: number, h: number, title: string, body: string, css = '') =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(title)}" font-family="${FONT}"><title>${esc(title)}</title>${css && `<style>${css}</style>`}${body}</svg>`
-
 // Everything is visible without the animation, so a reader that ignores it still shows the picture.
 const GROW = `.r{transform-origin:${SIZE / 2}px ${SIZE / 2}px;animation:r .8s cubic-bezier(.2,.9,.3,1) both}@keyframes r{from{transform:scale(.35);opacity:0}}.d{animation:d .5s ease-out both}@keyframes d{from{opacity:0}}@media(prefers-reduced-motion:reduce){.r,.d{animation:none}}`
 
@@ -118,15 +103,31 @@ function trunk(s: Snap, theme: Theme, px: number) {
   ].join('')
 }
 
-export const SIZES: Record<Look, { w: number; h: number }> = { card: { w: 500, h: 220 }, rings: { w: 320, h: 320 } }
+const CARD = { w: 500, h: 220 }
+export const SIZES: Record<Look, { w: number; h: number }> = { garden: CARD, stars: CARD, skyline: CARD, languages: CARD, card: CARD, rings: { w: 320, h: 320 } }
 
-export const describe = (s: Snap) =>
-  `${s.name} on GitHub: ${s.stars ? `${plural(s.stars, 'star')}, ` : ''}${plural(s.repos, 'repository', 'repositories')} over ${plural(s.years.length, 'year')}, drawn as tree rings`
+/** The design that suits what is there, so a new account does not get an empty tree. */
+export function suggest(s: Snap): { look: Look; why: string } {
+  if (s.repos < 8) return { look: 'garden', why: 'It looks full with only a few repositories, and grows with each new one.' }
+  if (s.repos >= 15 && s.years.length >= 5) return { look: 'card', why: `${s.years.length} years make a good set of rings.` }
+  if (s.repos >= 15) return { look: 'skyline', why: `${s.repos} repositories make a real skyline.` }
+  return { look: 'stars', why: `${s.repos} projects make a clear constellation.` }
+}
+
+export const describe = (s: Snap, look: Look = 'card') =>
+  `${s.name} on GitHub: ${s.stars ? `${plural(s.stars, 'star')}, ` : ''}${plural(s.repos, 'repository', 'repositories')} over ${plural(s.years.length, 'year')}, drawn as ${LOOKS[look].as}`
 
 export function draw(s: Snap, o: Options): string {
   const t = THEMES[o.theme]
   const { w, h } = SIZES[o.look]
   if (o.look === 'rings') return wrap(w, h, describe(s), `<g transform="scale(${w / SIZE})">${trunk(s, o.theme, w)}</g>`, GROW)
+
+  const foot = `${o.dated ? `As of ${longDate(s.date)} · ` : ''}${site.url.replace('https://', '')}`
+  const scene = { garden, stars: starChart, skyline, languages }[o.look as 'garden']
+  if (scene) {
+    const { body, css } = scene(s, o.theme, foot)
+    return wrap(w, h, describe(s, o.look), body, css)
+  }
 
   const x = 238
   const room = 240
@@ -161,7 +162,7 @@ export function draw(s: Snap, o: Options): string {
     ...facts.map(([n, what], i) => `<text x="${x + (i * room) / facts.length}" y="104" font-size="22" font-weight="800" fill="${i ? t.ink : t.accent}">${n}</text><text x="${x + (i * room) / facts.length}" y="121" font-size="12" fill="${t.soft}">${what}</text>`),
     bar,
     named.length ? `<text x="${x}" y="170" font-size="12">${named.join('')}</text>` : '',
-    `<text x="${x}" y="202" font-size="10.5" fill="${t.soft}">${o.dated ? `As of ${longDate(s.date)} · ` : ''}${site.url.replace('https://', '')}</text>`,
+    `<text x="${x}" y="202" font-size="10.5" fill="${t.soft}">${foot}</text>`,
     '</g>',
   ].join(''), GROW)
 }
@@ -169,7 +170,7 @@ export function draw(s: Snap, o: Options): string {
 /** A card with only words, for when there is nothing to draw. */
 export function sayOnCard(title: string, text: string, theme: Theme): string {
   const t = THEMES[theme]
-  const { w, h } = SIZES.card
+  const { w, h } = CARD
   return wrap(w, h, `${title}. ${text}`, `<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="12" fill="${t.bg}" stroke="${t.edge}"/><text x="32" y="104" font-size="22" font-weight="800" fill="${t.ink}">${esc(title)}</text><text x="32" y="132" font-size="14" fill="${t.soft}">${esc(text)}</text>`)
 }
 
@@ -189,7 +190,7 @@ const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
 /** What to paste into the README. */
 export function embed(user: Pick<User, 'login' | 'name'>, packed: string, o: Omit<Options, 'theme'> & { theme: Theme | 'auto' }): string {
   const link = `${site.url}/github-profile-analyzer#user=${user.login}`
-  const alt = `${user.login}'s GitHub years as tree rings`
+  const alt = `${user.login}'s GitHub repositories, drawn as ${LOOKS[o.look].as}`
   const src = (theme: Theme) => attr(address(user, packed, { ...o, theme }))
   const image = `<img alt="${attr(alt)}" src="${src(o.theme === 'auto' ? 'light' : o.theme)}" width="${SIZES[o.look].w}">`
   return o.theme === 'auto'

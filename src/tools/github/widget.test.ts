@@ -1,8 +1,8 @@
 import { beforeEach, describe as group, expect, it, vi } from 'vitest'
 import { contrast } from '../design/color'
-import { EXAMPLE } from './example'
+import { EXAMPLE, STAGES } from './example'
 import { analyze, highlights, languageColor } from './report'
-import { address, describe, draw, embed, pack, snap, unpack, type Snap } from './widget'
+import { address, describe, draw, embed, isLook, LOOKS, pack, snap, suggest, unpack, type Look, type Snap } from './widget'
 
 const report = analyze(EXAMPLE)
 const at = Date.UTC(2026, 11, 28)
@@ -28,6 +28,31 @@ group('snapshot', () => {
     expect(snap({ login: 'a', name: null }, many, at).years[0].repos).toHaveLength(400)
   })
   it.each(['', 'x', packed.replace('1_', '2_'), packed.replace(/_\d+_20/, '_x_20'), `${packed}_x`, packed + '_Go_900', packed.replace('.', '.!!!'), '1_20269999_1_1_1_2020_', '1_20260101_1_1_101_2020_', `1_20260101_1_1_1_2020_${'.'.repeat(80)}`])('refuses %s', (bad) => expect(unpack('a', 'a', bad)).toBeNull())
+})
+
+const looks = Object.keys(LOOKS) as Look[]
+const stage = (k: keyof typeof STAGES) => snap(STAGES[k].user, analyze(STAGES[k]), at)
+const nobody: Snap = { ...s, stars: 0, repos: 0, languages: [], years: [{ year: 2026, repos: [], stars: 0 }] }
+const crowd: Snap = { ...s, name: '田中太郎'.repeat(9), login: 'x'.repeat(39), repos: 400, years: Array.from({ length: 19 }, (_, i) => ({ year: 2008 + i, stars: 0, repos: Array.from({ length: 21 }, (_, k) => ({ ...EXAMPLE.repos[k], language: 'Jupyter Notebook', created_at: `${2008 + i}-0${1 + (k % 9)}-05T00:00:00Z` })) })), languages: [{ name: 'Jupyter Notebook', share: 1 }] }
+
+group('every design', () => {
+  for (const look of looks) for (const theme of ['dark', 'light'] as const) it(`${look} in ${theme} works for any account`, () => {
+    for (const x of [nobody, stage('new'), stage('some'), stage('long'), { ...stage('new'), name: '</text><script>' }, crowd]) {
+      const svg = draw(x, { look, theme, score: true, dated: true })
+      parse(svg)
+      expect(svg).not.toMatch(/NaN|undefined|Infinity|<script|href=/)
+      expect(svg.length).toBeLessThan(140_000)
+      if (look !== 'rings' && x.stars === 0) expect(svg).not.toMatch(/>0 (star|repo)/)
+      if (look !== 'rings') expect(svg).toContain('As of 28 Dec 2026')
+      expect(draw(x, { look, theme, score: true, dated: true })).toBe(svg)
+    }
+  })
+  it('suggests a design that suits the account', () => {
+    expect([nobody, stage('new'), stage('some'), stage('long')].map((x) => suggest(x).look)).toEqual(['garden', 'garden', 'skyline', 'card'])
+    expect(suggest({ ...stage('some'), repos: 10 }).look).toBe('stars')
+  })
+  it('plants one flower for each repository', () => expect(draw(stage('new'), { look: 'garden', theme: 'dark', score: false }).match(/class="p"/g)).toHaveLength(5))
+  it('knows only its own names', () => expect([isLook('garden'), isLook('constructor'), isLook(''), isLook(null)]).toEqual([true, false, false, false]))
 })
 
 group('picture', () => {
@@ -111,6 +136,10 @@ group('server', () => {
     expect(seen).toHaveLength(2)
     await ask('user=ADA&theme=light&bust=1')
     expect(seen).toHaveLength(2)
+  })
+  it('draws the design in the address, and the first one for a name it does not know', async () => {
+    expect((await ask('user=ada&look=garden')).svg).toContain('drawn as a garden')
+    expect((await ask('user=ada&look=nope')).svg).toContain('drawn as tree rings')
   })
   it('uses the token only when there is one', async () => {
     await ask('user=ada')

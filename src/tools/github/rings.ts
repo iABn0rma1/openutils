@@ -9,8 +9,8 @@ const EDGE = 318
 export interface Ring { year: number; outer: string; grain: string[]; label: { x: number; y: number }; width: number }
 export interface Dot { repo: Repo; year: number; x: number; y: number; r: number }
 
-const seedOf = (s: string) => [...s.toLowerCase()].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261)
-const chance = (seed: number) => () => {
+export const seedOf = (s: string) => [...s.toLowerCase()].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261)
+export const chance = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) >>> 0
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t

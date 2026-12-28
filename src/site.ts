@@ -281,8 +281,8 @@ export const views: View[] = [
   {
     path: '/github-profile-widget', tool: 'github', start: 'widget', name: 'GitHub Profile Widget', what: 'a stats card for your README',
     title: 'GitHub README Stats Card and Profile Widget',
-    description: 'Add a stats card to your GitHub profile README: stars, repositories and languages, drawn as tree rings. Updates itself. Free, with no token or sign-in.',
-    headline: 'Put your years on your profile.', lead: 'A stats card for your GitHub README, drawn as tree rings. Type your username, copy the code, paste it. It updates itself.',
+    description: 'Add a stats card to your GitHub profile README. Six designs, for a first repository or a long history. Updates itself. Free, with no token or sign-in.',
+    headline: 'Your GitHub, drawn for your profile.', lead: 'Six designs, for your first repository or your twentieth year. Type a username, copy the code, paste it in your README.',
   },
   {
     path: '/sql-formatter', tool: 'sql', start: 'explain', name: 'SQL Formatter', what: 'beautify SQL online',

@@ -305,9 +305,9 @@ const checks = {
     await p.getByRole('button', { name: 'Copy link' }).click()
     assert.ok((await p.evaluate(() => navigator.clipboard.readText())).endsWith('/github-profile-analyzer#user=Ada-L'))
     await p.getByRole('link', { name: 'Add to my GitHub profile' }).click()
-    assert.equal(await p.locator('#widget img').count(), 2)
+    assert.equal(await p.locator('#widget figure img').count(), 2)
     await p.locator('#widget').getByRole('button', { name: 'Copy the code' }).click()
-    assert.match(await p.evaluate(() => navigator.clipboard.readText()), /<picture>[^]*\/card\/Ada-L\.svg\?name=Ada&amp;s=1_/)
+    assert.match(await p.evaluate(() => navigator.clipboard.readText()), /<picture>[^]*\/card\/Ada-L\.svg\?look=garden&amp;name=Ada&amp;s=1_/)
     const before = asked
     await p.reload()
     await p.getByText('@Ada-L').waitFor()
@@ -694,6 +694,8 @@ const checks = {
 const tool = (p, name) => p.getByRole('group', { name: 'Tools' }).getByRole('button', { name, exact: true, pressed: true })
 Object.assign(checks, {
   '/github-profile-widget': async (p) => {
+    await p.getByRole('button', { name: 'A few years in' }).click()
+    assert.match(await p.locator('figure img').first().getAttribute('alt'), /drawn as a city skyline/)
     await p.getByRole('button', { name: 'Make mine' }).click()
     assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'GitHub username')
     const cors = { 'access-control-allow-origin': '*', 'access-control-expose-headers': '*' }
@@ -704,7 +706,12 @@ Object.assign(checks, {
     await p.keyboard.type('bo')
     await p.keyboard.press('Enter')
     await p.getByText('Create a repository').waitFor()
-    await p.getByRole('button', { name: 'Rings only' }).click()
+    const design = p.getByRole('group', { name: 'Design' })
+    assert.equal(await design.getByRole('button').count(), 6)
+    // One repository: the garden suits it.
+    assert.equal(await design.getByRole('button', { name: 'Suggested for you' }).textContent(), 'GardenSuggested for you')
+    assert.equal(await design.getByRole('button', { name: 'Garden' }).getAttribute('aria-pressed'), 'true')
+    await design.getByRole('button', { name: 'Rings only' }).click()
     await p.getByRole('button', { name: 'Dark', exact: true }).click()
     await p.getByRole('button', { name: 'See the code' }).click()
     const code = await p.getByRole('textbox', { name: 'Code for your README' }).inputValue()
@@ -716,6 +723,7 @@ Object.assign(checks, {
       assert.equal(r.status(), 200)
       assert.match(r.headers()['content-type'], /svg/)
       assert.match(await r.text(), /class="r"/)
+      for (const look of ['garden', 'stars', 'skyline', 'languages']) assert.match(await (await p.request.get(`${base}/card/torvalds.svg?look=${look}`)).text(), /drawn as [a-z ]+"/)
     }
   },
   '/json-diff': async (p) => {

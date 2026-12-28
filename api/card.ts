@@ -1,7 +1,7 @@
 // Draws the profile picture for GitHub READMEs: /card/NAME.svg. The only code of ours that runs on a server.
 import { fetchProfile, readName } from '../src/tools/github/github.js'
 import { analyze } from '../src/tools/github/report.js'
-import { draw, sayOnCard, snap, unpack, type Look, type Snap, type Theme } from '../src/tools/github/widget.js'
+import { draw, isLook, sayOnCard, snap, unpack, type Look, type Snap, type Theme } from '../src/tools/github/widget.js'
 
 const HOUR = 3_600_000
 const known = new Map<string, { snap: Snap; at: number }>()
@@ -45,7 +45,8 @@ async function read(name: string, get: typeof fetch, now: () => number): Promise
 export async function card(url: URL, get: typeof fetch, now: () => number): Promise<Response> {
   const q = url.searchParams
   const theme: Theme = q.get('theme') === 'light' ? 'light' : 'dark'
-  const look: Look = q.get('look') === 'rings' ? 'rings' : 'card'
+  const wanted = q.get('look')
+  const look: Look = isLook(wanted) ? wanted : 'card'
   const options = { look, theme, score: q.get('score') === '1' }
   // GitHub shows a broken picture for anything but a 200, so every answer is a picture.
   const send = (svg: string, seconds: number) => new Response(svg, {

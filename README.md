@@ -13,7 +13,7 @@ Free developer tools that run in your browser. No account, no uploads.
 | [Prompt Studio](https://openutils.vercel.app/prompt-studio) | Keep AI prompts as templates with fill-in blanks, compare versions word by word, export as Markdown or JSON |
 | [Architecture Diagram Builder](https://openutils.vercel.app/architecture-diagram-builder) | Draw a system, switch it between AWS, Google Cloud and Azure, see what breaks when a part fails, export PNG, SVG, JSON or Mermaid |
 | [Design Toolkit](https://openutils.vercel.app/design-toolkit) | Turn one color into a palette, gradient, readable text, shadow and corners, as CSS or Tailwind, and shrink SVG files |
-| [GitHub Profile Analyzer](https://openutils.vercel.app/github-profile-analyzer) | See any GitHub account as tree rings, with languages, activity and a score that shows its working. Put the rings on your own profile |
+| [GitHub Profile Analyzer](https://openutils.vercel.app/github-profile-analyzer) | See any GitHub account as tree rings, with languages, activity and a score that shows its working. Put your own on your profile, in one of six designs |
 | [Focus Dashboard](https://openutils.vercel.app/focus-dashboard) | A timer where night falls as you focus, with tasks, habits, a daily goal and statistics kept in your browser |
 | [Mock API Generator](https://openutils.vercel.app/mock-api-generator) | Turn one JSON record into a working REST API, try it in the page and download it as a server |
 | [JWT Inspector](https://openutils.vercel.app/jwt-inspector) | Read a token like a travel pass, with a live countdown, and find out why it was rejected |
