@@ -9,7 +9,7 @@ const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 
 
 const checks = {
   '/': async (p) => {
-    assert.equal(await p.locator('main li a').count(), 12)
+    assert.equal(await p.locator('main li a').count(), 13)
     await p.getByRole('button', { name: 'A prompt' }).click()
     await p.getByText('A prompt with 3 blanks').waitFor()
     await p.getByRole('button', { name: 'A risky query' }).click()
@@ -306,6 +306,11 @@ const checks = {
     await p.reload()
     await p.getByText('@Ada-L').waitFor()
     assert.equal(asked, before, 'a reload asked GitHub again')
+    await p.getByRole('button', { name: 'Make a portfolio from this' }).click()
+    await p.getByText('first draft from Ada-L').waitFor()
+    assert.equal(asked, before, 'the portfolio should reuse the report')
+    await p.goBack()
+    await p.getByText('@Ada-L').waitFor()
   },
   '/jwt-inspector': async (p) => {
     await p.getByText('Not expired.').waitFor()
@@ -505,6 +510,106 @@ const checks = {
     await p.getByRole('button', { name: 'Dark paper' }).click()
     await p.evaluate(() => scrollTo(0, 0))
     await p.waitForTimeout(1500)
+  },
+  '/portfolio-generator': async (p) => {
+    const site = p.frameLocator('iframe')
+    const theme = (name) => p.getByRole('group', { name: 'Theme' }).getByRole('button', { name })
+    await site.getByRole('heading', { name: 'Mara Lindqvist' }).waitFor()
+    if (shots) await p.waitForTimeout(500), await p.screenshot({ path: `${shots}/portfolio-first.png` })
+    await site.locator('main.console').waitFor({ timeout: 10000 })
+    await p.keyboard.press('Shift')
+    await site.locator('main.poster').waitFor()
+    assert.equal(await p.evaluate(() => localStorage.getItem('openutils:portfolio')), null, 'the demo was saved')
+
+    // The preview uses the real fonts, and clicking a link in it goes nowhere.
+    await p.waitForFunction(() => [...document.querySelector('iframe').contentDocument.fonts].some((f) => f.family.includes('Bricolage') && f.status === 'loaded'))
+    await site.getByRole('link', { name: 'Tideline' }).click()
+    await site.getByRole('heading', { name: 'Mara Lindqvist' }).waitFor()
+    for (const t of ['Journal', 'Console', 'Index', 'Poster']) {
+      await theme(t).click()
+      await site.locator(`main.${t.toLowerCase()}`).waitFor()
+      if (shots) await p.waitForTimeout(700), await p.locator('.window').screenshot({ path: `${shots}/portfolio-${t.toLowerCase()}.png` })
+      const extra = await p.evaluate(() => { const d = document.querySelector('iframe').contentDocument.documentElement; return d.scrollWidth - d.clientWidth })
+      assert.ok(extra <= 0, `${t} scrolls sideways by ${extra}px`)
+    }
+
+    // Import, with a made-up GitHub.
+    const cors = { 'access-control-allow-origin': '*', 'access-control-expose-headers': '*' }
+    const user = { login: 'Ada-L', name: 'Ada <Lace>', avatar_url: 'https://avatars.githubusercontent.com/u/1?v=4', html_url: '', bio: 'Computes.', blog: 'ada.test', location: 'London', company: null, public_repos: 3, followers: 5, created_at: '2024-02-01T00:00:00Z' }
+    const repo = (id, o) => ({ id, name: `repo-${id}`, html_url: '', description: 'Counts things', fork: false, archived: false, created_at: '2024-03-01T00:00:00Z', pushed_at: '2025-03-01T00:00:00Z', homepage: null, stargazers_count: 0, forks_count: 0, language: 'Go', topics: [], license: null, ...o })
+    await p.route('https://avatars.githubusercontent.com/**', (r) => r.fulfill({ contentType: 'image/svg+xml', headers: cors, body: '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="60"><rect width="90" height="60" fill="#c33"/></svg>' }))
+    const asked = []
+    await p.route('https://api.github.com/**', (r) => {
+      const url = r.request().url()
+      asked.push(url)
+      if (/nobody/.test(url)) return r.fulfill({ status: 404, body: '{}', headers: cors })
+      return r.fulfill({ headers: cors, json: /repos/.test(url) ? [repo(1, { stargazers_count: 41 }), repo(2), repo(3, { fork: true })] : user })
+    })
+    p.expected = /status of 404/
+    const box = p.getByRole('textbox', { name: 'GitHub username' })
+    await box.fill('nobody')
+    await p.getByRole('button', { name: 'Build my page' }).click()
+    await p.getByText('no GitHub account called nobody').waitFor()
+    await box.fill('github.com/Ada-L')
+    await p.getByRole('button', { name: 'Build my page' }).click()
+    await p.getByText('first draft from Ada-L, with 2 of 3').waitFor()
+    await site.getByRole('heading', { name: 'Ada <Lace>' }).waitFor()
+    assert.ok(!asked.some((u) => /events/.test(u)), 'it asked for activity it does not use')
+    assert.equal(await site.locator('img.photo').count(), 1)
+    await p.getByRole('button', { name: 'Undo' }).click()
+    await site.getByRole('heading', { name: 'Mara Lindqvist' }).waitFor()
+    await p.getByRole('button', { name: 'Build my page' }).click()
+    await site.getByRole('heading', { name: 'Ada <Lace>' }).waitFor()
+
+    // Editing. A comma being typed has to survive, and an unsafe link must not become one.
+    await p.getByLabel('What you do').fill('Engine programmer')
+    await site.getByText('Engine programmer').waitFor()
+    await p.getByRole('button', { name: 'repo-1', exact: true }).click()
+    await p.getByRole('textbox', { name: 'Made with' }).fill('')
+    await p.getByRole('textbox', { name: 'Made with' }).pressSequentially('Brass, Steam')
+    await site.getByText('Steam').waitFor()
+    await p.getByLabel('Link', { exact: true }).fill('javascript:alert(1)')
+    await p.getByText('This is not a web address').waitFor()
+    assert.equal(await site.getByRole('link', { name: 'repo-1' }).count(), 0)
+    await p.getByRole('button', { name: 'Move repo-1 down' }).click()
+    assert.deepEqual(await site.locator('.project h3').allTextContents(), ['repo-2', 'repo-1'])
+
+    // The download is one file that works by itself.
+    const [file] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Download website' }).click()])
+    assert.equal(file.suggestedFilename(), 'index.html')
+    const html = await readFile(await file.path(), 'utf8')
+    assert.ok(html.includes('data:font/woff2') && html.includes('data:image/jpeg') && html.includes('Ada &lt;Lace&gt;'))
+    await p.getByRole('region', { name: 'Put it online' }).getByText('https://ada-l.github.io').waitFor()
+    await p.getByText('Glad that helped').waitFor()
+    await p.getByRole('button', { name: 'Close' }).click()
+    const alone = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+    const page = await alone.newPage()
+    const outside = []
+    page.on('request', (r) => /^https?:/.test(r.url()) && outside.push(r.url()))
+    await page.setContent(html, { waitUntil: 'load' })
+    await page.evaluate(() => document.fonts.ready)
+    assert.ok(await page.evaluate(() => [...document.fonts].some((f) => f.status === 'loaded') && document.querySelector('img').naturalWidth === 480))
+    const [w, h] = await page.locator('img').evaluate((i) => [i.offsetWidth, i.offsetHeight])
+    assert.equal(w, h, 'the photo is stretched')
+    assert.deepEqual(outside, [], 'the downloaded page loads something from elsewhere')
+    if (shots) await page.screenshot({ path: `${shots}/portfolio-download.png`, fullPage: true })
+    await page.setViewportSize({ width: 360, height: 740 })
+    if (shots) await page.screenshot({ path: `${shots}/portfolio-download-phone.png` })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the downloaded page scrolls sideways on a phone')
+    await alone.close()
+
+    // Kept after a reload, and shared without the photo.
+    await p.reload()
+    await site.getByText('Engine programmer').waitFor()
+    await p.getByRole('button', { name: 'Copy share link' }).click()
+    await p.getByText('Link copied').waitFor()
+    const other = await browser.newContext()
+    const guest = await other.newPage()
+    await guest.goto(await p.evaluate(() => navigator.clipboard.readText()))
+    await guest.frameLocator('iframe').getByText('Engine programmer').waitFor()
+    assert.equal(await guest.frameLocator('iframe').locator('img').count(), 0)
+    await other.close()
+    await p.evaluate(() => scrollTo(0, 0))
   },
   '/regex-playground': async (p) => {
     if (shots) await p.screenshot({ path: `${shots}/regex-first.png` })

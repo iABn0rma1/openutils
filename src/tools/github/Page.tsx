@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Shell } from '../../components/Layout'
 import { SupportBand, Thanks, useThanks } from '../../components/Support'
 import { CopyButton, Note } from '../../components/ui'
-import { readShare } from '../../lib/share'
+import { openTool, readShare } from '../../lib/share'
+import { toolById } from '../../site'
+import { recall, remember } from './cache'
 import { drawCard } from './card'
 import { EXAMPLE } from './example'
 import { fetchProfile, GitHubError, readName, type Profile } from './github'
@@ -10,20 +12,9 @@ import { advice, analyze, plural, type Report } from './report'
 import './rings.css'
 import { Trunk } from './Trunk'
 
-const HOUR = 3_600_000
 const TRY = ['torvalds', 'sindresorhus', 'yyx990803']
-const key = (name: string) => `openutils:gh:${name.toLowerCase()}`
 const short = (n: number) => (n < 10_000 ? n.toLocaleString('en-US') : Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n))
 const date = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
-
-function recall(name: string): Profile | null {
-  try {
-    const p = JSON.parse(sessionStorage.getItem(key(name)) ?? 'null') as Profile | null
-    return p && Date.now() - p.fetchedAt < HOUR ? p : null
-  } catch {
-    return null
-  }
-}
 
 export default function GitHubProfileAnalyzer() {
   const [profile, setProfile] = useState<Profile>(EXAMPLE)
@@ -49,11 +40,7 @@ export default function GitHubProfileAnalyzer() {
       if (!p) {
         setWaiting(name)
         p = await fetchProfile(name, Date.now, (...a) => fetch(...a), stop.signal)
-        try {
-          sessionStorage.setItem(key(name), JSON.stringify(p))
-        } catch {
-          /* Storage is full or blocked: the next visit asks GitHub again. */
-        }
+        remember(name, p)
       }
       if (stop.signal.aborted) return
       setOnly('')
@@ -140,6 +127,7 @@ export default function GitHubProfileAnalyzer() {
                 <>
                   <button type="button" className="btn btn-main min-h-11 px-4 font-bold" onClick={saveImage}>Save as picture</button>
                   <CopyButton className="btn min-h-11 px-4" text={() => `${location.origin}${location.pathname}#user=${user.login}`} label="Copy link" onCopied={thanks.show} />
+                  <button type="button" className="btn min-h-11 px-4" onClick={() => openTool(toolById('portfolio').path, { user: user.login })}>Make a portfolio from this</button>
                 </>
               )}
             </div>

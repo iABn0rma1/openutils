@@ -109,3 +109,17 @@ select.blank option { font-size: 1rem; background: var(--panel); }
 @keyframes arch-down { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 .arch-badge { animation: arch-in 0.25s ease-out both; }
 .arch-broken { opacity: 0.35; }
+
+/* Portfolio: a shop window, with the finished site inside it. */
+.w-portfolio { --stage: #c5b3ff; --stage-ink: #150a35; --accent: #5226b8; --on-accent: #ffffff; --wash: #ebe4ff; }
+.dark .w-portfolio { --accent: #c5b3ff; --on-accent: #150a35; --wash: #35275f; }
+/* Sits on the stage itself, so it takes the stage's ink and stays visible in both modes. */
+.on-stage, .on-stage:hover, .on-stage:disabled:hover { background: var(--stage-ink); border-color: var(--stage-ink); color: #ffffff; }
+.window { display: flex; flex-direction: column; overflow: hidden; border-radius: 0.75rem; background: var(--panel); border: 1px solid var(--stage-ink); box-shadow: 0 30px 60px -25px #150a3599; }
+.window:fullscreen { border: 0; border-radius: 0; }
+.window:fullscreen iframe { height: auto; flex: 1; }
+.swatch { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding: 0.3rem 0.9rem 0.3rem 0.35rem; border-radius: 0.5rem; background: var(--panel); border: 2px solid transparent; font-size: 0.95rem; font-weight: 600; }
+.swatch:hover { border-color: var(--accent); }
+.swatch[aria-pressed='true'] { background: var(--stage-ink); color: #ffffff; }
+.swatch span { display: grid; place-items: center; width: 2.6rem; height: 2.3rem; border-radius: 0.25rem; border-bottom: 6px solid; font-size: 1.05rem; line-height: 1; }
+.dark .swatch[aria-pressed='true'] { background: #ffffff; color: var(--stage-ink); }

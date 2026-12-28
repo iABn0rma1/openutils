@@ -48,7 +48,7 @@ export function Shell({ current, children }: { current?: ToolId; children: React
                 key={t.id}
                 href={t.path}
                 aria-current={t.id === current ? 'page' : undefined}
-                className="flex min-h-11 items-center px-2.5 text-sm whitespace-nowrap text-soft -outline-offset-2 hover:text-ink aria-[current]:font-semibold aria-[current]:text-accent xl:min-h-14"
+                className="flex min-h-11 items-center px-2.5 text-sm xl:px-2 whitespace-nowrap text-soft -outline-offset-2 hover:text-ink aria-[current]:font-semibold aria-[current]:text-accent xl:min-h-14"
               >
                 {t.short ?? t.name}
               </a>
@@ -74,9 +74,9 @@ export function Shell({ current, children }: { current?: ToolId; children: React
 }
 
 /** A tool in a world of its own: a headline, the tool itself, then what is worth knowing about it. */
-export function ToolPage({ id, headline, pitch, band, demo, children, docs }: {
+export function ToolPage({ id, headline, pitch, band, demo, privacy, children, docs }: {
   id: ToolId; headline: string; /** Starts the "Free, without the catch" section. */ pitch: string; /** Colour of that section. */ band: string
-  demo?: boolean; children: ReactNode; docs: ReactNode
+  demo?: boolean; /** Replaces the line about where input goes. */ privacy?: string; children: ReactNode; docs: ReactNode
 }) {
   const tool = toolById(id)
   const thanks = useThanks()
@@ -96,7 +96,7 @@ export function ToolPage({ id, headline, pitch, band, demo, children, docs }: {
               <p className="mt-1.5 text-[2.6rem] leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl">{headline}</p>
             </div>
             <p className="max-w-sm leading-relaxed">
-              {tool.lead} {tool.network ? 'Requests go straight from your browser to the API.' : 'Your input stays in this browser.'}
+              {tool.lead} {privacy ? privacy : tool.network ? 'Requests go straight from your browser to the API.' : 'Your input stays in this browser.'}
             </p>
           </div>
           <div className="mt-7 text-ink">{children}</div>
