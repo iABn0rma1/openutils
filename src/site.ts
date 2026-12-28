@@ -3,7 +3,7 @@ export const site = {
   name: 'OpenUtils',
   url: 'https://openutils.vercel.app',
   repo: 'https://github.com/iABn0rma1/openutils',
-  author: { name: 'iAB', url: 'https://iabnormal.com' },
+  author: { name: 'iABnormal', url: 'https://iabnormal.com', email: 'whois@iabnormal.com' },
   /**
    * Donation page (GitHub Sponsors, Buy Me a Coffee or Ko-fi).
    * Leave empty to show only the GitHub star link.

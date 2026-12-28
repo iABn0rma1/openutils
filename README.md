@@ -72,6 +72,10 @@ Planned, roughly in this order. [Open an issue](https://github.com/iABn0rma1/ope
 
 - Cloud Cost Estimator
 
+## Contact
+
+Made by [iABnormal](https://iabnormal.com). Write to [whois@iabnormal.com](mailto:whois@iabnormal.com).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Released under the [MIT License](LICENSE), except the [AWS Architecture Icons](src/tools/arch/aws/README.md), which belong to Amazon Web Services and are shared under CC BY-ND 2.0.

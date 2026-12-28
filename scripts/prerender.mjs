@@ -76,7 +76,7 @@ async function write(route, outFile, { index = true } = {}) {
             browserRequirements: 'Requires JavaScript',
             isAccessibleForFree: true,
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-            author: { '@type': 'Person', name: site.author.name, url: site.author.url },
+            author: { '@type': 'Person', name: site.author.name, url: site.author.url, email: site.author.email },
           },
           {
             '@type': 'BreadcrumbList',
