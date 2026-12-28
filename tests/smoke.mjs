@@ -27,7 +27,7 @@ const checks = {
     await p.goto(base)
   },
   '/json-studio': async (p) => {
-    await p.getByRole('status').getByText('Valid JSON').waitFor()
+    await p.getByRole('status').getByText(/^Valid JSON/).waitFor()
     await p.waitForTimeout(900)
     if (shots) await p.screenshot({ path: `${shots}/json-first.png` })
     await p.getByRole('button', { name: '$.store.books[1]: 4 keys' }).click()
@@ -52,7 +52,7 @@ const checks = {
     const link = await p.evaluate(() => navigator.clipboard.readText())
     const other = await p.context().newPage()
     await other.goto(link)
-    await other.getByText('Valid JSON').waitFor()
+    await other.getByRole('status').getByText(/^Valid JSON/).waitFor()
     await other.close()
     const editor = p.getByRole('textbox', { name: 'JSON input' })
     await editor.fill('{"id":7,"tags":["a","b"],}')
