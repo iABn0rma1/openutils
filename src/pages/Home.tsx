@@ -112,7 +112,7 @@ export default function Home() {
           <section className="prose-tool max-w-2xl">
             <h2>Built in the open, by one developer</h2>
             <p>
-              Every tool is free and complete. {site.supportUrl ? <><a href={site.supportUrl}>Support from people who use them</a> pays for the next one.</> : <>If one saves you time, <a href={site.repo}>a star on GitHub</a> helps other people find it.</>}
+              Every tool is free and complete. {site.supportUrl ? <>If one saves you time, you can <a href={site.supportUrl}>buy me a coffee</a> or <a href={site.sponsorUrl}>sponsor the work on GitHub</a>. That pays for the next one.</> : <>If one saves you time, <a href={site.repo}>a star on GitHub</a> helps other people find it.</>}
             </p>
             <p>
               Something missing? <a href={`${site.repo}/issues/new/choose`}>Open an issue</a> with the job you were trying to do, or see what is

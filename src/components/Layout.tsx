@@ -106,7 +106,8 @@ export function Shell({ current, view, children }: { current?: ToolId; view?: Vi
             <a className="hover:text-ink" href={site.repo}>Source code</a>
             <a className="hover:text-ink" href={`mailto:${site.author.email}`}>{site.author.email}</a>
             <a className="hover:text-ink" href={`${site.repo}/issues/new/choose`}>Report a bug or request a feature</a>
-            {site.supportUrl && <a className="hover:text-ink" href={site.supportUrl}>Support this project</a>}
+            {site.supportUrl && <a className="hover:text-ink" href={site.supportUrl}>Buy me a coffee</a>}
+            {site.supportUrl && <a className="hover:text-ink" href={site.sponsorUrl}>Sponsor on GitHub</a>}
           </p>
         </div>
       </footer>
