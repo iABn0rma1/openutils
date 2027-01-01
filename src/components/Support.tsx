@@ -16,7 +16,7 @@ export function Thanks({ title, name, onClose }: { title: string; name: string; 
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         {site.supportUrl && <a className="btn btn-main" href={site.supportUrl} target="_blank" rel="noopener">Buy me a coffee</a>}
-        {site.supportUrl && <a className="btn" href={site.sponsorUrl} target="_blank" rel="noopener"><span className="text-[#bf3989] dark:text-[#db61a2]" aria-hidden="true">♥</span> Sponsor</a>}
+        {site.supportUrl && <a className="btn" href={site.cupcakeUrl} target="_blank" rel="noopener">Buy me a cupcake</a>}
         <a className={site.supportUrl ? 'btn' : 'btn btn-main'} href={site.repo} target="_blank" rel="noopener">Star on GitHub</a>
         <button type="button" className="btn" onClick={onClose}>Close</button>
       </div>

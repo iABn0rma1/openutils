@@ -32,7 +32,7 @@ Some jobs have a page of their own: [Current Unix Timestamp](https://openutils.v
 
 ## Support
 
-Every tool is free and complete. If one saved you time, you can [buy me a coffee](https://buymeacoffee.com/iabnormal) or [sponsor me on GitHub](https://github.com/sponsors/iABn0rma1).
+Every tool is free and complete. If one saved you time, you can [buy me a coffee](https://ko-fi.com/iabnormal) or [a cupcake](https://buymeacoffee.com/iabnormal).
 
 ## Run it locally
 

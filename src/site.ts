@@ -5,10 +5,11 @@ export const site = {
   repo: 'https://github.com/iABn0rma1/openutils',
   author: { name: 'iABnormal', url: 'https://iabnormal.com', email: 'whois@iabnormal.com' },
   /**
-   * Where people can donate. Leave supportUrl empty to show only the GitHub star link.
+   * Where people can donate: a coffee on Ko-fi, a cupcake on Buy Me a Coffee.
+   * Leave supportUrl empty to show only the GitHub star link.
    */
-  supportUrl: 'https://buymeacoffee.com/iabnormal',
-  sponsorUrl: 'https://github.com/sponsors/iABn0rma1',
+  supportUrl: 'https://ko-fi.com/iabnormal',
+  cupcakeUrl: 'https://buymeacoffee.com/iabnormal',
 }
 
 export type ToolId = 'json' | 'jwt' | 'regex' | 'cron' | 'sql' | 'markdown' | 'mock' | 'design' | 'github' | 'arch' | 'focus' | 'time'
